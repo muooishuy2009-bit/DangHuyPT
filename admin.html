@@ -20,7 +20,6 @@
     * { box-sizing:border-box; }
     body { background:var(--bg); color:var(--silver); font-family:'Be Vietnam Pro',system-ui,sans-serif; overflow-x:hidden; min-height:100vh; margin:0; transition:background .6s ease, color .4s ease; }
 
-    /* Hiệu ứng nền giống index.html: Three.js + Ambient Photo Layer + Vignette */
     #bg-canvas { position:fixed; inset:0; width:100vw; height:100vh; z-index:0; pointer-events:none; }
     .ambient-photo-layer { position:fixed; inset:-4%; z-index:1; pointer-events:none; overflow:hidden; }
     .ambient-photo {
@@ -114,7 +113,6 @@
   <main class="content-layer pt-24 pb-16 px-4 sm:px-6 max-w-7xl mx-auto space-y-6">
     <!-- TAB ADMIN -->
     <section id="tab-admin" class="tab-view active space-y-6">
-      <!-- Thanh hiệu ứng mùa đồng bộ với index.html -->
       <div class="glass-card rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
         <div class="text-xs text-zinc-300">
           <span class="uppercase tracking-[0.18em] accent-text font-semibold mr-2">Style &amp; Hiệu ứng</span>
@@ -153,7 +151,7 @@
         </div>
       </div>
 
-      <!-- Mục 1: Nháp & phân quyền từng ảnh + Gộp Công khai hết / Riêng tư hết -->
+      <!-- Mục 1 -->
       <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4 border border-amber-400/25">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -178,7 +176,7 @@
         <div id="album-draft-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
       </div>
 
-      <!-- Mục 2: Tên tệp & Mã code -->
+      <!-- Mục 2 -->
       <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
         <span class="text-xs tracking-[0.2em] uppercase accent-text font-semibold">Mục 2</span>
         <h3 class="font-serif text-xl text-white font-semibold">Đặt tên tệp &amp; Mã code cho người dùng</h3>
@@ -203,7 +201,7 @@
         </div>
       </div>
 
-      <!-- Mục 3: Danh sách thư mục -->
+      <!-- Mục 3 -->
       <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-3">
         <span class="text-xs tracking-[0.2em] uppercase accent-text font-semibold">Mục 3</span>
         <h3 class="font-serif text-xl text-white font-semibold">Thư mục đã tạo (nhấn đúp để chỉnh từng ảnh)</h3>
@@ -263,6 +261,8 @@
   <script>
     const BRIDGE_KEY = 'danghuy_shared_galleries_v1';
     const LOCAL_KEY = 'danghuy_albums_local_v1';
+    const IDB_NAME = 'danghuy_gallery_idb_v1';
+    const IDB_STORE = 'albums';
     const SB_CFG_KEY = 'danghuy_supabase_cfg_v1';
     const THEME_KEY = 'danghuy_theme_v1';
     const ADMIN_PASS = 'danghuy2009';
@@ -274,6 +274,54 @@
     let activeInspectorFolderId = null;
     let ambientTimer = null;
     let ambientSlot = 0;
+
+    function openIDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => req.result.createObjectStore(IDB_STORE, { keyPath: 'id' });
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function saveIDB(list) {
+      try {
+        const db = await openIDB();
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        const store = tx.objectStore(IDB_STORE);
+        store.clear();
+        list.forEach(item => store.put(item));
+      } catch (_) {}
+    }
+    async function loadIDB() {
+      try {
+        const db = await openIDB();
+        return await new Promise((resolve) => {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const req = tx.objectStore(IDB_STORE).getAll();
+          req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
+          req.onerror = () => resolve([]);
+        });
+      } catch (_) { return []; }
+    }
+
+    function fileToCompressedDataUrl(file, maxSide = 1280, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, maxSide / Math.max(img.width || 1, img.height || 1));
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          URL.revokeObjectURL(url);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.onerror = (e) => { URL.revokeObjectURL(url); reject(e); };
+        img.src = url;
+      });
+    }
 
     function normalizeSupabaseUrl(raw) {
       return String(raw || '').trim().replace(/\/+$/, '').replace(/\/rest\/v1$/i, '');
@@ -290,12 +338,13 @@
       document.getElementById('toast-text').textContent = msg;
       t.classList.add('show');
       clearTimeout(t._tm);
-      t._tm = setTimeout(() => t.classList.remove('show'), 2400);
+      t._tm = setTimeout(() => t.classList.remove('show'), 2600);
     }
     function switchTab(tab) {
       document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
       document.getElementById('tab-' + tab)?.classList.add('active');
       document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      if (tab === 'portfolio') renderPortfolio();
     }
     function verifyAdminPass() {
       const v = (document.getElementById('admin-pass-input').value || '').trim();
@@ -329,8 +378,20 @@
     }
 
     function persistAndBroadcast() {
-      try { localStorage.setItem(BRIDGE_KEY, JSON.stringify(galleries)); } catch (_) {}
-      try { localStorage.setItem(LOCAL_KEY, JSON.stringify(galleries)); } catch (_) {}
+      const clean = galleries.map(g => ({
+        ...g,
+        photos: (g.photos || []).map(p => ({ ...p, img: (p.img || '').startsWith('blob:') ? '' : (p.img || '') }))
+      }));
+      saveIDB(clean);
+      try {
+        const payload = JSON.stringify(clean);
+        localStorage.setItem(BRIDGE_KEY, payload);
+        localStorage.setItem(LOCAL_KEY, payload);
+      } catch (_) {
+        // Fallback metadata nhẹ vào localStorage nếu ảnh base64 vượt quota
+        const lite = clean.map(g => ({ ...g, photos: (g.photos || []).map(p => ({ ...p, img: (p.img || '').startsWith('http') ? p.img : '' })) }));
+        try { localStorage.setItem(BRIDGE_KEY, JSON.stringify(lite)); } catch (_) {}
+      }
       if (bc) { try { bc.postMessage({ type: 'galleries_updated', ts: Date.now() }); } catch (_) {} }
       startAmbientCycle();
     }
@@ -373,7 +434,7 @@
       if (!albumDraftPhotos.length) return showToast('Chưa có ảnh trong tệp nháp.');
       albumDraftPhotos.forEach(p => { p.visibility = vis; });
       renderAlbumDraft();
-      showToast(vis === 'public' ? 'Đã đặt Công khai hết cho bản nháp.' : vis === 'private' ? 'Đã đặt Riêng tư hết cho bản nháp.' : 'Đã Ẩn hết bản nháp.');
+      showToast(vis === 'public' ? 'Đã đặt Công khai hết.' : vis === 'private' ? 'Đã đặt Riêng tư hết.' : 'Đã Ẩn hết.');
     }
     function clearAlbumDraft() {
       albumDraftPhotos.forEach(p => p.previewUrl?.startsWith('blob:') && URL.revokeObjectURL(p.previewUrl));
@@ -471,32 +532,34 @@
     }
 
     async function saveAlbumPackage() {
+      if (!albumDraftPhotos.length) return showToast('Hãy chèn ít nhất 1 ảnh ở Mục 1.');
       const title = (document.getElementById('album-title-input').value || '').trim() || `Bộ ảnh ${galleries.length + 1}`;
       const code = (document.getElementById('album-code-input').value || '').trim().toUpperCase() || ('DH' + Math.random().toString(36).slice(2, 7).toUpperCase());
       const category = document.getElementById('album-category-input').value || 'Chân dung';
       const status = document.getElementById('album-status-input').value || 'public';
       const cfg = getSupabaseCfg();
       const photos = [];
+      let fallbackCount = 0;
+
       for (const p of albumDraftPhotos) {
-        let imgUrl = p.previewUrl;
+        let imgUrl = '';
         if (cfg && p.file) {
-          try { imgUrl = await uploadToStorage(p.file, code, cfg); } catch (_) {}
+          try { imgUrl = await uploadToStorage(p.file, code, cfg); } catch (_) { fallbackCount++; }
         }
-        photos.push({ img: imgUrl, title: p.title || title, desc: p.desc || '', visibility: p.visibility || 'public', sizeBytes: p.sizeBytes || 0 });
+        if (!imgUrl && p.file) {
+          imgUrl = await fileToCompressedDataUrl(p.file).catch(() => '');
+        }
+        photos.push({ img: imgUrl, title: (p.title || title).trim(), desc: (p.desc || '').trim(), visibility: p.visibility || 'public', sizeBytes: p.sizeBytes || 0 });
       }
+
       const album = { id: Date.now(), title, code, category, status, date: new Date().toISOString().slice(0,10), img: photos[0]?.img || '', desc: photos[0]?.desc || '', photos };
       galleries.unshift(album);
-      if (cfg) {
-        await fetch(`${cfg.url}/rest/v1/${encodeURIComponent(cfg.table)}`, {
-          method: 'POST',
-          headers: buildSupabaseHeaders(cfg.anonKey, { 'Content-Type': 'application/json', 'Prefer': 'return=representation' }),
-          body: JSON.stringify({ title: album.title, code: album.code, category: album.category, status: album.status, date: album.date, img: album.img, desc: album.desc })
-        }).catch(() => {});
-      }
       clearAlbumDraft();
       persistAndBroadcast();
-      renderAdmin(); renderPortfolio();
-      showToast(`Đã lưu "${title}" & đồng bộ index.html.`);
+      renderAdmin();
+      activeCategory = 'Tất cả';
+      renderPortfolio();
+      showToast(fallbackCount ? `Đã lưu "${title}" (dùng bộ nhớ nén cục bộ).` : `Đã lưu "${title}" & đồng bộ index.html.`);
     }
 
     function renderAdmin() {
@@ -556,7 +619,7 @@
       persistAndBroadcast();
       openFolderInspector(activeInspectorFolderId);
       renderAdmin(); renderPortfolio();
-      showToast(vis === 'public' ? 'Đã Công khai hết thư mục.' : vis === 'private' ? 'Đã Riêng tư hết thư mục.' : 'Đã Ẩn hết thư mục.');
+      showToast(vis === 'public' ? 'Đã Công khai hết.' : vis === 'private' ? 'Đã Riêng tư hết.' : 'Đã Ẩn hết.');
     }
     function gPhotoEdit(folderId, idx, field, val) {
       const g = galleries.find(x => x.id === folderId);
@@ -587,7 +650,7 @@
       galleries.forEach(g => {
         (g.photos || []).forEach(p => {
           if ((p.visibility || 'public') === 'public' && (activeCategory === 'Tất cả' || g.category === activeCategory)) {
-            items.push({ ...p, albumTitle: g.title });
+            items.push({ ...p, albumId: g.id, albumTitle: g.title });
           }
         });
       });
@@ -597,7 +660,10 @@
       }
       grid.innerHTML = items.map(it => `
         <article class="glass-card rounded-3xl overflow-hidden">
-          <img src="${it.img}" class="w-full aspect-[16/10] object-cover bg-black" />
+          ${it.img
+            ? `<img src="${it.img}" alt="${(it.title||it.albumTitle||'').replace(/"/g,'&quot;')}" onerror="this.outerHTML='<div class=\\'w-full aspect-[16/10] bg-black/80 flex items-center justify-center text-xs text-rose-300 p-4 text-center\\'>Ảnh cũ bị hỏng link — mở Mục 3 để xóa tệp này.</div>'" class="w-full aspect-[16/10] object-cover bg-black" />`
+            : `<div class="w-full aspect-[16/10] bg-black/80 flex items-center justify-center text-xs text-rose-300 p-4 text-center">Ảnh cũ mất dữ liệu — mở Mục 3 để xóa tệp.</div>`
+          }
           <div class="p-4 space-y-1">
             <h3 class="font-serif text-lg text-white font-bold">${it.title || it.albumTitle}</h3>
             <p class="text-sm text-zinc-300">${it.desc || ''}</p>
@@ -664,17 +730,23 @@
       })();
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener('DOMContentLoaded', async () => {
       if (sessionStorage.getItem('danghuy_admin_authed_v1') === '1') {
         document.getElementById('admin-auth-gate')?.remove();
       }
-      const savedTheme = localStorage.getItem(THEME_KEY) || 'default';
-      setTheme(savedTheme);
+      setTheme(localStorage.getItem(THEME_KEY) || 'default');
       initThreeLens();
-      try {
-        const saved = JSON.parse(localStorage.getItem(BRIDGE_KEY) || localStorage.getItem(LOCAL_KEY) || '[]');
-        if (Array.isArray(saved)) galleries = saved;
-      } catch (_) {}
+
+      const idbData = await loadIDB();
+      if (idbData.length) {
+        galleries = idbData;
+      } else {
+        try {
+          const saved = JSON.parse(localStorage.getItem(BRIDGE_KEY) || localStorage.getItem(LOCAL_KEY) || '[]');
+          if (Array.isArray(saved)) galleries = saved;
+        } catch (_) {}
+      }
+
       const cfg = getSupabaseCfg();
       if (cfg) {
         document.getElementById('sb-url').value = cfg.url;
