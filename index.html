@@ -876,7 +876,7 @@
     </div>
   </footer>
 
-  <script>
+<script>
   const THEMES = {
     default: { logo: '1.png', banner: '1.png', accentHex: 0xfacc15, rimHex: 0x9ec5fe, sparkColors: ['#facc15', '#fef08a', '#ffffff', '#f59e0b'] },
     noel:    { logo: '2.png', banner: '2.png', accentHex: 0xe11d48, rimHex: 0x34d399, sparkColors: ['#e11d48', '#fb7185', '#ffffff', '#34d399'] },
@@ -888,6 +888,7 @@
   const LOCAL_KEY = 'danghuy_albums_local_v1';
   const IDB_NAME = 'danghuy_gallery_idb_v1';
   const IDB_STORE = 'albums';
+  const SB_CFG_KEY = 'danghuy_supabase_cfg_v1';
   const THEME_KEY = 'danghuy_theme_v1';
   const bc = ('BroadcastChannel' in window) ? new BroadcastChannel('danghuy_gallery_sync_v1') : null;
 
@@ -915,6 +916,20 @@
 
   function escapeJsSingle(v) {
     return String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+  }
+
+  function getSupabaseCfg() {
+    const shared = window.DANGHUY_SUPABASE_CONFIG;
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(SB_CFG_KEY) || 'null'); } catch (_) {}
+    const base = (shared && shared.url && shared.anonKey) ? shared : saved;
+    if (!base?.url || !base?.anonKey) return null;
+    return {
+      url: String(base.url).trim().replace(/\/+$/, '').replace(/\/rest\/v1$/i, ''),
+      anonKey: String(base.anonKey).trim(),
+      table: (base.table || 'galleries').trim(),
+      bucket: (base.bucket || 'photos').trim()
+    };
   }
 
   function readLocalGalleries() {
@@ -968,6 +983,7 @@
         ...g,
         id,
         code: normCode(g.code || prev?.code),
+        codeLocked: Boolean(g.codeLocked ?? g.code_locked ?? prev?.codeLocked),
         img: g.img || photos[0]?.img || prev?.img || '',
         photos
       });
@@ -1023,10 +1039,9 @@
 
   async function syncGalleriesFromSupabase() {
     try {
-      const cfg = JSON.parse(localStorage.getItem('danghuy_supabase_cfg_v1') || 'null');
-      if (!cfg || !cfg.url || !cfg.anonKey) return;
-      const table = (cfg.table || 'galleries').trim();
-      const res = await fetch(`${cfg.url.replace(/\/+$/, '')}/rest/v1/${encodeURIComponent(table)}?select=*&order=id.asc`, {
+      const cfg = getSupabaseCfg();
+      if (!cfg) return;
+      const res = await fetch(`${cfg.url}/rest/v1/${encodeURIComponent(cfg.table)}?select=*&order=id.asc`, {
         headers: { 'apikey': cfg.anonKey, 'Authorization': `Bearer ${cfg.anonKey}` }
       });
       if (!res.ok) return;
@@ -1042,6 +1057,7 @@
           status: r.status || 'private',
           desc: r.desc || '',
           fav: Boolean(r.fav),
+          codeLocked: Boolean(r.code_locked),
           photos: Array.isArray(r.photos) ? r.photos : (r.img ? [{ img: r.img, title: r.title || 'Ảnh', desc: r.desc || '', visibility: r.status || 'private' }] : [])
         }));
         galleries = mergeGalleries(remote, galleries);
@@ -1133,7 +1149,10 @@
     document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
     document.getElementById('tab-' + tabKey)?.classList.add('active');
     document.querySelectorAll('.nav-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tabKey));
-    if (tabKey === 'portfolio' || tabKey === 'customer') syncFromSharedSources();
+    if (tabKey === 'portfolio' || tabKey === 'customer') {
+      syncFromSharedSources();
+      syncGalleriesFromSupabase();
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -1304,7 +1323,6 @@
     unlockGallery();
   }
 
-  // Tải ảnh giữ nguyên file gốc (không re-encode canvas)
   async function downloadPhotoByKey(key, fallbackName = 'danghuy-photo.jpg') {
     const item = customerPhotoMap.get(key);
     const src = item ? item.img : key;
@@ -1342,6 +1360,7 @@
     const msg = document.getElementById('customer-msg');
     const out = document.getElementById('customer-gallery-result');
     await syncFromSharedSources();
+    await syncGalleriesFromSupabase();
 
     const found = galleries.find(g => normCode(g.code) === code && !g.codeLocked);
     if (customerBgTimer) { clearInterval(customerBgTimer); customerBgTimer = null; }
