@@ -1589,12 +1589,27 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      if (sessionStorage.getItem(ADMIN_AUTH_KEY) === '1') {
-        document.getElementById('admin-auth-gate')?.remove();
-      }
-      loadSavedSupabaseUI();
-      switchTab('admin');
-    });
+  if (sessionStorage.getItem(ADMIN_AUTH_KEY) === '1') {
+    document.getElementById('admin-auth-gate')?.remove();
+  }
+  // 1. Nạp lại album đã lưu trong trình duyệt
+  try {
+    const saved = JSON.parse(localStorage.getItem(ALBUM_STORAGE_KEY) || '[]');
+    if (Array.isArray(saved) && saved.length) {
+      galleries = [...saved, ...galleries.filter(g => !saved.some(s => s.code === g.code))];
+    }
+  } catch (e) {}
+
+  // 2. Nạp cấu hình Supabase và tự kéo dữ liệu mới nhất từ server
+  loadSavedSupabaseUI();
+  const cfg = getSupabaseCfg();
+  if (cfg && cfg.url && cfg.anonKey) {
+    pullFromSupabase();
+  }
+  renderPortfolio();
+  renderAdmin();
+  switchTab('admin');
+});
 </script>
 <script>
     let activeInspectorFolderId = null;
