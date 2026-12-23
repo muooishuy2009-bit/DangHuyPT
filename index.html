@@ -47,7 +47,6 @@
       --silver: #e4e4e7;
     }
 
-    /* 2. Noel Giáng Sinh */
     body[data-theme="noel"] {
       --bg: #11080a;
       --surface: rgba(33, 15, 20, 0.76);
@@ -57,7 +56,6 @@
       --border: rgba(255, 180, 195, 0.18);
     }
 
-    /* 3. Travel Đà Lạt */
     body[data-theme="dalat"] {
       --bg: #081210;
       --surface: rgba(16, 32, 27, 0.76);
@@ -67,7 +65,6 @@
       --border: rgba(167, 215, 197, 0.18);
     }
 
-    /* 4. Tết Holiday */
     body[data-theme="tet"] {
       --bg: #160806;
       --surface: rgba(42, 16, 11, 0.78);
@@ -89,7 +86,6 @@
       transition: background-color 0.45s ease;
     }
 
-    /* Nền 3D Three.js & Fallback 2D */
     #bg-canvas, #fallback-2d-canvas {
       position: fixed;
       inset: 0;
@@ -119,7 +115,6 @@
 
     .content-layer { position: relative; z-index: 10; }
 
-    /* Glassmorphism */
     .glass-card {
       background: var(--surface);
       backdrop-filter: blur(18px);
@@ -183,9 +178,6 @@
       color: transparent;
     }
 
-    /* ===================================================================== */
-    /* LOGO CHUẨN 485x202 — KHÔNG VIỀN CONG, CHỈ HIỆU ỨNG GOLD ĐỔ          */
-    /* ===================================================================== */
     .logo-gold-frame {
       position: relative;
       width: 485px;
@@ -219,7 +211,6 @@
       pointer-events: none;
     }
 
-    /* Lớp ánh vàng (gold) đổ sắc cạnh qua logo */
     .logo-gold-frame::after {
       content: "";
       position: absolute;
@@ -273,9 +264,6 @@
       mix-blend-mode: screen;
     }
 
-    /* ===================================================================== */
-    /* INTRO 3 GIÂY (ĐỘC LẬP)                                                */
-    /* ===================================================================== */
     #intro-overlay {
       position: fixed;
       inset: 0;
@@ -354,9 +342,6 @@
 
     @keyframes introProgress3s { from { width: 0%; } to { width: 100%; } }
 
-    /* ===================================================================== */
-    /* HIỆU ỨNG LUCKY BURST                                                  */
-    /* ===================================================================== */
     .lucky-burst-layer {
       position: fixed;
       inset: 0;
@@ -397,7 +382,6 @@
       100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px))) scale(1.15) rotate(var(--rot, 180deg)); }
     }
 
-    /* Lightbox & Toast */
     #lightbox { opacity: 0; pointer-events: none; transition: opacity 0.28s ease; }
     #lightbox.open { opacity: 1; pointer-events: auto; }
 
@@ -413,7 +397,6 @@
     }
     #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
 
-    /* Nền ảnh công khai sau phần giới thiệu khách hàng */
     .customer-public-backdrop {
       position: absolute;
       inset: 0;
@@ -436,8 +419,7 @@
       inset: 0;
       background: linear-gradient(180deg, rgba(10, 11, 14, 0.72), rgba(10, 11, 14, 0.92));
     }
-  
-    /* Hiệu ứng ảnh nền mờ mờ ngay phần Trang chủ (hiện lên rồi biến mất) */
+
     .home-ambient-photo-wrap {
       position: absolute;
       inset: 0;
@@ -462,7 +444,6 @@
       transform: scale(1.02);
     }
 
-    /* 2 sợi dây băng rôn ảnh công khai chạy chậm */
     .public-ribbon-stack {
       position: relative;
       z-index: 5;
@@ -479,7 +460,6 @@
       border-top: 1px solid rgba(255, 255, 255, 0.1);
       border-bottom: 1px solid rgba(255, 255, 255, 0.1);
       background: rgba(9, 10, 14, 0.42);
-      /* backdrop-filter removed for mobile GPU smoothness */
       padding: 10px 0;
     }
     .public-ribbon-track::before,
@@ -545,14 +525,11 @@
     body.effects-off .public-ribbon-stack {
       display: none !important;
     }
-
   </style>
 </head>
 <body data-theme="default" class="antialiased selection:bg-amber-400/30 selection:text-white">
 
-  <!-- ===================================================================== -->
-  <!-- 1. INTRO 3 GIÂY (TỰ ĐÓNG ĐỘC LẬP)                                      -->
-  <!-- ===================================================================== -->
+  <!-- 1. INTRO 3 GIÂY -->
   <div id="intro-overlay" role="dialog" aria-modal="true" aria-label="Intro DANGHUY Photographer">
     <div class="intro-smoke-layer intro-smoke-1" aria-hidden="true"></div>
     <div class="intro-smoke-layer intro-smoke-2" aria-hidden="true"></div>
@@ -589,7 +566,6 @@
     </div>
   </div>
 
-  <!-- Script độc lập đảm bảo Intro LUÔN tự đóng sau đúng 3000ms -->
   <script>
     (function () {
       var dismissed = false;
@@ -606,21 +582,17 @@
     })();
   </script>
 
-  <!-- Lucky Burst Layer -->
   <div id="lucky-burst-layer" class="lucky-burst-layer" aria-hidden="true"></div>
 
-  <!-- Nền 3D Three.js + Fallback 2D -->
   <canvas id="bg-canvas"></canvas>
   <canvas id="fallback-2d-canvas" style="display:none;"></canvas>
   <div class="cinema-vignette"></div>
 
-  <!-- Toast -->
   <div id="toast" class="px-5 py-2.5 rounded-full glass-card text-sm text-white font-medium flex items-center gap-2">
     <span class="w-2 h-2 rounded-full" style="background: var(--accent);"></span>
     <span id="toast-text">Đã cập nhật!</span>
   </div>
 
-  <!-- Lightbox -->
   <div id="lightbox" class="fixed inset-0 z-[90] bg-black/92 backdrop-blur-md flex items-center justify-center p-4 sm:p-8" onclick="closeLightbox()">
     <div class="relative max-w-5xl w-full flex flex-col items-center gap-4" onclick="event.stopPropagation()">
       <button type="button" onclick="closeLightbox()" class="self-end px-4 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white text-sm border border-white/15">Đóng ✕</button>
@@ -692,8 +664,12 @@
 
     <!-- TAB 1: TRANG CHỦ -->
     <section id="tab-home" class="tab-view active space-y-16 sm:space-y-24">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center min-h-[68vh] pt-4">
-        <div class="lg:col-span-6 text-center lg:text-left space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center min-h-[68vh] pt-4 relative">
+        <div class="home-ambient-photo-wrap" aria-hidden="true">
+          <img id="home-ambient-img" class="home-ambient-photo" alt="" />
+        </div>
+
+        <div class="lg:col-span-6 text-center lg:text-left space-y-5 relative z-10">
           <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-white/15 bg-black/45 backdrop-blur-md">
             <span class="w-2 h-2 rounded-full animate-pulse" style="background: var(--accent);"></span>
             <span class="text-xs sm:text-sm tracking-[0.2em] uppercase accent-text font-medium">Photographer &nbsp;|&nbsp; Visual Storyteller</span>
@@ -711,8 +687,7 @@
           </div>
         </div>
 
-        <!-- Khung Logo 485x202 kế bên phần giới thiệu (nhấn đúp đổi mùa + Lucky) -->
-        <div class="lg:col-span-6 flex justify-center lg:justify-end">
+        <div class="lg:col-span-6 flex justify-center lg:justify-end relative z-10">
           <div
             id="hero-logo-frame"
             class="logo-gold-frame"
@@ -731,7 +706,16 @@
         </div>
       </div>
 
-      <!-- Lời giới thiệu -->
+      <!-- 2 sợi dây băng rôn ảnh công khai -->
+      <div class="public-ribbon-stack" aria-label="Dải ảnh công khai">
+        <div class="public-ribbon-track">
+          <div id="ribbon-top-strip" class="public-ribbon-strip ribbon-ltr"></div>
+        </div>
+        <div class="public-ribbon-track">
+          <div id="ribbon-bottom-strip" class="public-ribbon-strip ribbon-rtl"></div>
+        </div>
+      </div>
+
       <div class="glass-card rounded-3xl p-7 sm:p-12 tilt-card" data-tilt>
         <div class="tilt-inner max-w-4xl">
           <div class="flex items-center gap-3 mb-4">
@@ -745,7 +729,6 @@
         </div>
       </div>
 
-      <!-- 4 Thẻ Phong cách & Định hướng -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <article class="glass-card rounded-3xl p-7 tilt-card" data-tilt>
           <div class="tilt-inner">
@@ -773,7 +756,6 @@
         </article>
       </div>
 
-      <!-- Phụ lục 5.png -->
       <div class="glass-card rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-6">
         <img
           src="5.png"
@@ -806,26 +788,22 @@
       <div id="portfolio-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
     </section>
 
-    <!-- TAB 3: BỘ ẢNH CỦA TÔI (KHÁCH HÀNG / QR + NỀN ẢNH CÔNG KHAI) -->
+    <!-- TAB 3: BỘ ẢNH CỦA TÔI -->
     <section id="tab-customer" class="tab-view space-y-8">
       <div class="glass-card rounded-3xl p-7 sm:p-10 max-w-3xl mx-auto">
         <span class="text-xs tracking-[0.24em] uppercase accent-text font-semibold block mb-2">Dành cho khách hàng</span>
         <h2 class="font-serif text-3xl sm:text-4xl text-white font-semibold mb-3">Truy cập bộ ảnh bằng mã QR</h2>
         <p class="text-sm text-zinc-300 mb-6">
-          Mã mẫu:
-          <button type="button" onclick="quickFillCode('DALAT2026')" class="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-amber-300 font-mono text-xs ml-1">DALAT2026</button>
-          <button type="button" onclick="quickFillCode('TET2026')" class="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-amber-300 font-mono text-xs">TET2026</button>
-          <button type="button" onclick="quickFillCode('NOEL2026')" class="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-amber-300 font-mono text-xs">NOEL2026</button>
-          <button type="button" onclick="quickFillCode('STUDIO26')" class="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-amber-300 font-mono text-xs">STUDIO26</button>
+          Nhập mã truy cập do nhiếp ảnh gia cấp (ví dụ mã bạn tạo bên Admin).
         </p>
 
         <div class="flex flex-col sm:flex-row gap-3">
           <input
             type="text"
             id="access-code-input"
-            placeholder="Nhập mã truy cập (VD: DALAT2026)"
+            placeholder="Nhập mã truy cập (VD: KH12A3)"
             onkeydown="if(event.key==='Enter') unlockGallery()"
-            class="flex-1 bg-black/55 text-white border border-white/15 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-amber-400"
+            class="flex-1 bg-black/55 text-white border border-white/15 rounded-xl px-4 py-3 text-sm uppercase focus:outline-none focus:border-amber-400"
           />
           <button type="button" onclick="unlockGallery()" class="px-6 py-3 rounded-xl btn-accent font-semibold text-sm shrink-0">Mở bộ ảnh</button>
         </div>
@@ -834,6 +812,7 @@
 
       <div id="customer-gallery-result" class="max-w-4xl mx-auto"></div>
     </section>
+
     <!-- TAB 5: LIÊN HỆ -->
     <section id="tab-contact" class="tab-view space-y-8">
       <div class="max-w-4xl mx-auto">
@@ -875,10 +854,8 @@
         </div>
       </div>
     </section>
-
   </main>
 
-  <!-- FOOTER VỚI LOGO end.png 485x202 -->
   <footer class="content-layer border-t border-white/10 mt-10 pt-14 pb-10 px-4 sm:px-6 text-center bg-black/50 backdrop-blur-md">
     <div class="max-w-4xl mx-auto flex flex-col items-center gap-5">
       <div class="logo-gold-frame">
@@ -907,36 +884,170 @@
       tet:     { logo: '4.png', banner: '4.png', accentHex: 0xfbbf24, rimHex: 0xef4444, sparkColors: ['#fbbf24', '#ef4444', '#fef08a', '#ffffff'] }
     };
     const THEME_ORDER = ['default', 'noel', 'dalat', 'tet'];
+    const BRIDGE_KEY = 'danghuy_shared_galleries_v1';
+    const LOCAL_KEY = 'danghuy_albums_local_v1';
+    const IDB_NAME = 'danghuy_gallery_idb_v1';
+    const IDB_STORE = 'albums';
+    const THEME_KEY = 'danghuy_theme_v1';
+    const bc = ('BroadcastChannel' in window) ? new BroadcastChannel('danghuy_gallery_sync_v1') : null;
+
     let currentThemeKey = 'default';
     let lastHeroTapTime = 0;
     let effectsEnabled = true;
     let customerBgTimer = null;
-
-    let galleries = [
-      { id: 1, title: 'Nắng sớm cao nguyên', category: 'Thiên nhiên', date: '2026-10-15', img: 'photo1.jpg', code: 'DALAT2026', status: 'public', desc: 'Ánh nắng xuyên qua rừng thông sáng sớm.', fav: false },
-      { id: 2, title: 'Sắc xuân đoàn viên', category: 'Đời sống', date: '2026-01-20', img: 'photo2.jpg', code: 'TET2026', status: 'public', desc: 'Khoảnh khắc ấm áp ngày Tết cổ truyền.', fav: false },
-      { id: 3, title: 'Chân dung Nàng thơ', category: 'Nàng thơ', date: '2026-09-12', img: 'photo3.jpg', code: 'MUSE2026', status: 'public', desc: 'Tự nhiên, mềm mại và giàu cảm xúc điện ảnh.', fav: false },
-      { id: 4, title: 'Đêm Giáng Sinh lung linh', category: 'Chân dung', date: '2026-12-20', img: 'photo4.jpg', code: 'NOEL2026', status: 'public', desc: 'Ánh đèn bokeh ấm áp mùa lễ hội.', fav: false },
-      { id: 5, title: 'Góc phố bình yên', category: 'Đời sống', date: '2026-08-05', img: 'photo5.jpg', code: 'STREET26', status: 'public', desc: 'Những khoảnh khắc đời thường giản dị.', fav: false },
-      { id: 6, title: 'Concept Studio riêng', category: 'Chân dung', date: '2026-11-02', img: 'photo6.jpg', code: 'STUDIO26', status: 'link', desc: 'Chỉ xem qua đường dẫn/mã QR được cấp quyền.', fav: false }
-    ];
+    let galleries = [];
     let activeCategory = 'Tất cả';
-
-
     let homeAmbientTimer = null;
     let homeAmbientFadeTimer = null;
+
+    function normCode(v) {
+      return String(v || '').trim().toUpperCase().replace(/\s+/g, '');
+    }
+
+    function readLocalGalleries() {
+      for (const k of [BRIDGE_KEY, LOCAL_KEY]) {
+        try {
+          const arr = JSON.parse(localStorage.getItem(k) || '[]');
+          if (Array.isArray(arr)) return arr;
+        } catch (_) {}
+      }
+      return [];
+    }
+
+    function readIDBGalleries() {
+      return new Promise((resolve) => {
+        try {
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = () => {
+            if (!req.result.objectStoreNames.contains(IDB_STORE)) {
+              req.result.createObjectStore(IDB_STORE, { keyPath: 'id' });
+            }
+          };
+          req.onsuccess = () => {
+            try {
+              const tx = req.result.transaction(IDB_STORE, 'readonly');
+              const g = tx.objectStore(IDB_STORE).getAll();
+              g.onsuccess = () => resolve(Array.isArray(g.result) ? g.result : []);
+              g.onerror = () => resolve([]);
+            } catch (_) { resolve([]); }
+          };
+          req.onerror = () => resolve([]);
+        } catch (_) { resolve([]); }
+      });
+    }
+
+    function mergeGalleries(localList, idbList) {
+      const byId = new Map();
+      [...(localList || []), ...(idbList || [])].forEach((g, idx) => {
+        if (!g) return;
+        const id = g.id ?? `idx_${idx}`;
+        const prev = byId.get(id);
+        const curPhotos = Array.isArray(g.photos) ? g.photos : [];
+        const prevPhotos = Array.isArray(prev?.photos) ? prev.photos : [];
+        const mergedPhotos = curPhotos.length ? curPhotos.map((p, i) => ({
+          ...prevPhotos[i],
+          ...p,
+          img: p.img || prevPhotos[i]?.img || g.img || ''
+        })) : prevPhotos;
+        byId.set(id, {
+          ...prev,
+          ...g,
+          id,
+          code: normCode(g.code || prev?.code),
+          photos: mergedPhotos
+        });
+      });
+      return Array.from(byId.values());
+    }
+
+    function getPublicPortfolioItems() {
+      const items = [];
+      galleries.forEach((g) => {
+        const albumCat = g.category || 'Chân dung';
+        const albumDate = g.date || '';
+        const albumStatus = g.status || 'public';
+        const photos = Array.isArray(g.photos) && g.photos.length
+          ? g.photos
+          : (g.img ? [{ img: g.img, title: g.title, desc: g.desc, visibility: albumStatus === 'public' ? 'public' : 'private' }] : []);
+
+        photos.forEach((p, idx) => {
+          const vis = p.visibility || (albumStatus === 'public' ? 'public' : 'private');
+          if (vis !== 'public' || !p.img) return;
+          items.push({
+            id: `${g.id}_${idx}`,
+            albumId: g.id,
+            albumTitle: g.title || 'Bộ ảnh',
+            title: (p.title || g.title || `Ảnh ${idx + 1}`).trim(),
+            desc: (p.desc || g.desc || '').trim(),
+            img: p.img,
+            category: p.category || albumCat,
+            date: p.date || albumDate,
+            status: 'public'
+          });
+        });
+      });
+      return items;
+    }
+
+    async function syncFromSharedSources() {
+      const localList = readLocalGalleries();
+      const idbList = await readIDBGalleries();
+      const merged = mergeGalleries(localList, idbList);
+      if (merged.length) {
+        galleries = merged;
+      }
+      renderPortfolio();
+      renderPublicRibbons();
+      startHomeAmbientCycle();
+      renderAdmin();
+    }
+
+    async function syncGalleriesFromSupabase() {
+      try {
+        const cfg = JSON.parse(localStorage.getItem('danghuy_supabase_cfg_v1') || 'null');
+        if (!cfg || !cfg.url || !cfg.anonKey) return;
+        const table = (cfg.table || 'galleries').trim();
+        const res = await fetch(`${cfg.url.replace(/\/+$/, '')}/rest/v1/${encodeURIComponent(table)}?select=*&order=id.asc`, {
+          headers: { 'apikey': cfg.anonKey, 'Authorization': `Bearer ${cfg.anonKey}` }
+        });
+        if (!res.ok) return;
+        const rows = await res.json();
+        if (Array.isArray(rows) && rows.length) {
+          const remote = rows.map((r, i) => ({
+            id: r.id ?? (i + 1),
+            title: r.title || 'Bộ ảnh',
+            category: r.category || 'Chân dung',
+            date: r.date || '2026-01-01',
+            img: r.img || '',
+            code: normCode(r.code),
+            status: r.status || 'public',
+            desc: r.desc || '',
+            fav: Boolean(r.fav),
+            photos: Array.isArray(r.photos) ? r.photos : (r.img ? [{ img: r.img, title: r.title || 'Ảnh', desc: r.desc || '', visibility: r.status || 'public' }] : [])
+          }));
+          galleries = mergeGalleries(remote, galleries);
+          renderPortfolio();
+          renderPublicRibbons();
+          startHomeAmbientCycle();
+          renderAdmin();
+        }
+      } catch (e) {}
+    }
 
     function renderPublicRibbons() {
       const topEl = document.getElementById('ribbon-top-strip');
       const botEl = document.getElementById('ribbon-bottom-strip');
       if (!topEl || !botEl) return;
-      const pub = galleries.filter(g => g.status === 'public');
-      const pool = pub.length ? pub : galleries;
+      const pool = getPublicPortfolioItems();
+      if (!pool.length) {
+        topEl.innerHTML = '';
+        botEl.innerHTML = '';
+        return;
+      }
       const buildItems = (list) => list.map(g => {
-        const fallback = `https://placehold.co/320x200/09090b/facc15?text=${encodeURIComponent(g.img)}`;
-        const safeTitle = (g.title || '').replace(/'/g, "\'");
-        const safeDesc = (g.desc || '').replace(/'/g, "\'");
-        return `<div class="ribbon-chip" onclick="openLightbox('${g.img}', '${safeTitle}', '${safeDesc}')"><img src="${g.img}" alt="${g.title}" onerror="this.onerror=null;this.src='${fallback}';" /><span>${g.title}</span></div>`;
+        const safeTitle = (g.title || '').replace(/'/g, "\\'");
+        const safeDesc = (g.desc || '').replace(/'/g, "\\'");
+        return `<div class="ribbon-chip" onclick="openLightbox('${g.img}', '${safeTitle}', '${safeDesc}')"><img src="${g.img}" alt="${g.title}" onerror="this.closest('.ribbon-chip').style.display='none';" /><span><strong>${g.title}</strong></span></div>`;
       }).join('');
       const base = buildItems(pool);
       topEl.innerHTML = base + base;
@@ -949,9 +1060,11 @@
       if (homeAmbientFadeTimer) clearTimeout(homeAmbientFadeTimer);
       const img = document.getElementById('home-ambient-img');
       if (!img || !effectsEnabled) return;
-      const pub = galleries.filter(g => g.status === 'public');
-      const pool = pub.length ? pub : galleries;
-      if (!pool.length) return;
+      const pool = getPublicPortfolioItems();
+      if (!pool.length) {
+        img.classList.remove('is-visible');
+        return;
+      }
       let idx = 0;
 
       const step = () => {
@@ -972,36 +1085,6 @@
 
       step();
       homeAmbientTimer = setInterval(step, 6200);
-    }
-
-    
-    async function syncGalleriesFromSupabase() {
-      try {
-        const cfg = JSON.parse(localStorage.getItem('danghuy_supabase_cfg_v1') || 'null');
-        if (!cfg || !cfg.url || !cfg.anonKey) return;
-        const table = (cfg.table || 'galleries').trim();
-        const res = await fetch(`${cfg.url.replace(/\/+$/, '')}/rest/v1/${encodeURIComponent(table)}?select=*&order=id.asc`, {
-          headers: { 'apikey': cfg.anonKey, 'Authorization': `Bearer ${cfg.anonKey}` }
-        });
-        if (!res.ok) return;
-        const rows = await res.json();
-        if (Array.isArray(rows) && rows.length) {
-          galleries = rows.map((r, i) => ({
-            id: r.id ?? (i + 1),
-            title: r.title || 'Bộ ảnh',
-            category: r.category || 'Chân dung',
-            date: r.date || '2026-01-01',
-            img: r.img || '1.png',
-            code: r.code || '',
-            status: r.status || 'public',
-            desc: r.desc || '',
-            fav: Boolean(r.fav)
-          }));
-          renderPortfolio();
-          renderPublicRibbons();
-          startHomeAmbientCycle();
-        }
-      } catch (e) {}
     }
 
     function showToast(text) {
@@ -1039,6 +1122,7 @@
       const target = document.getElementById('tab-' + tabKey);
       if (target) target.classList.add('active');
       document.querySelectorAll('.nav-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tabKey));
+      if (tabKey === 'portfolio') syncFromSharedSources();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -1046,7 +1130,7 @@
       const img = document.getElementById('lightbox-img');
       img.onerror = function () {
         this.onerror = null;
-        this.src = 'https://placehold.co/900x600/09090b/facc15?text=' + encodeURIComponent(src);
+        this.src = 'https://placehold.co/900x600/09090b/facc15?text=' + encodeURIComponent(title || 'Photo');
       };
       img.src = src;
       document.getElementById('lightbox-title').textContent = title;
@@ -1128,6 +1212,7 @@
       if (event) { event.preventDefault(); event.stopPropagation(); }
       const nextKey = THEME_ORDER[(THEME_ORDER.indexOf(currentThemeKey) + 1) % THEME_ORDER.length];
       setTheme(nextKey);
+      try { localStorage.setItem(THEME_KEY, nextKey); } catch (_) {}
       const heroFrame = document.getElementById('hero-logo-frame');
       if (heroFrame) {
         heroFrame.classList.remove('lucky-pulse');
@@ -1167,29 +1252,28 @@
     function renderPortfolio() {
       const grid = document.getElementById('portfolio-grid');
       if (!grid) return;
-      const items = galleries.filter(g => g.status === 'public' && (activeCategory === 'Tất cả' || g.category === activeCategory));
+      const items = getPublicPortfolioItems().filter(it => activeCategory === 'Tất cả' || it.category === activeCategory);
       if (!items.length) {
-        grid.innerHTML = '<div class="col-span-full glass-card rounded-2xl p-10 text-center text-zinc-400">Chưa có bộ ảnh công khai nào trong danh mục này.</div>';
+        grid.innerHTML = '<div class="col-span-full glass-card rounded-2xl p-10 text-center text-zinc-400">Chưa có ảnh công khai nào từ các tệp hiện hành.</div>';
         return;
       }
       grid.innerHTML = items.map(g => {
-        const fallback = `https://placehold.co/640x420/09090b/facc15?text=${encodeURIComponent(g.img)}`;
-        const safeTitle = g.title.replace(/'/g, "\\'");
-        const safeDesc = g.desc.replace(/'/g, "\\'");
+        const safeTitle = (g.title || '').replace(/'/g, "\\'");
+        const safeDesc = (g.desc || '').replace(/'/g, "\\'");
         return `
           <article class="glass-card rounded-3xl overflow-hidden flex flex-col group tilt-card" data-tilt>
             <div class="relative overflow-hidden bg-black cursor-pointer" onclick="openLightbox('${g.img}', '${safeTitle}', '${safeDesc}')">
-              <img src="${g.img}" alt="${g.title}" onerror="this.onerror=null;this.src='${fallback}';" class="w-full aspect-[16/10] object-cover group-hover:scale-105 transition-transform duration-500" />
+              <img src="${g.img}" alt="${g.title}" onerror="this.closest('article').style.display='none';" class="w-full aspect-[16/10] object-cover group-hover:scale-105 transition-transform duration-500" />
               <span class="absolute top-3 left-3 px-2.5 py-1 bg-black/65 text-[11px] text-zinc-200 border border-white/10">${g.category}</span>
             </div>
             <div class="p-5 flex-1 flex flex-col justify-between gap-3">
               <div>
-                <div class="flex items-center justify-between gap-2 mb-2">${statusBadge(g.status)}<span class="text-xs text-zinc-400">${g.date}</span></div>
-                <h3 class="font-serif text-xl text-white font-semibold">${g.title}</h3>
-                <p class="text-xs sm:text-sm text-zinc-400 mt-1">${g.desc}</p>
+                <div class="flex items-center justify-between gap-2 mb-2">${statusBadge('public')}<span class="text-xs text-zinc-400">${g.date || g.albumTitle}</span></div>
+                <h3 class="font-serif text-xl text-white font-bold">${g.title}</h3>
+                <p class="text-xs sm:text-sm text-zinc-300 mt-1">${g.desc}</p>
               </div>
               <div class="text-[11px] text-zinc-500 pt-2 border-t border-white/5 flex items-center justify-between">
-                <span>${g.img}</span>
+                <span class="truncate">${g.albumTitle}</span>
                 <button type="button" onclick="openLightbox('${g.img}', '${safeTitle}', '${safeDesc}')" class="accent-text font-medium hover:underline">Xem lớn →</button>
               </div>
             </div>
@@ -1204,42 +1288,57 @@
       unlockGallery();
     }
 
-    function unlockGallery() {
-      const code = document.getElementById('access-code-input').value.trim().toUpperCase();
+    async function unlockGallery() {
+      const code = normCode(document.getElementById('access-code-input').value);
       const msg = document.getElementById('customer-msg');
       const out = document.getElementById('customer-gallery-result');
-      const found = galleries.find(g => g.code.toUpperCase() === code);
+      if (!galleries.length) await syncFromSharedSources();
+      const found = galleries.find(g => normCode(g.code) === code && (g.status || 'link') !== 'private');
       if (customerBgTimer) { clearInterval(customerBgTimer); customerBgTimer = null; }
 
-      if (!found) {
-        msg.textContent = 'Mã truy cập không hợp lệ hoặc đã hết hạn. Liên hệ 0915639044.';
+      if (!code || !found) {
+        msg.textContent = 'Mã truy cập không hợp lệ hoặc bộ đang riêng tư. Liên hệ 0915639044.';
         out.innerHTML = '';
         return;
       }
       msg.textContent = '';
 
-      const publicPool = galleries.filter(g => g.status === 'public').map(g => g.img);
-      const fallback = `https://placehold.co/800x500/09090b/facc15?text=${encodeURIComponent(found.img)}`;
-      const safeTitle = found.title.replace(/'/g, "\\'");
-      const safeDesc = found.desc.replace(/'/g, "\\'");
+      const publicPool = getPublicPortfolioItems().map(p => p.img);
+      const visiblePhotos = (Array.isArray(found.photos) && found.photos.length
+        ? found.photos.filter(p => (p.visibility || 'public') !== 'hidden' && p.img)
+        : (found.img ? [{ img: found.img, title: found.title, desc: found.desc, visibility: found.status || 'link' }] : []));
+
+      const safeTitle = (found.title || '').replace(/'/g, "\\'");
+      const safeDesc = (found.desc || '').replace(/'/g, "\\'");
 
       out.innerHTML = `
-        <div class="glass-card rounded-3xl overflow-hidden relative grid grid-cols-1 md:grid-cols-2">
+        <div class="glass-card rounded-3xl overflow-hidden relative p-6 sm:p-8 space-y-5">
           <div class="customer-public-backdrop">
-            <img id="customer-bg-img" src="${publicPool[0] || found.img}" alt="" onerror="this.style.display='none';" />
+            <img id="customer-bg-img" src="${publicPool[0] || found.img || ''}" alt="" onerror="this.style.display='none';" />
           </div>
-          <img src="${found.img}" alt="${found.title}" onerror="this.onerror=null;this.src='${fallback}';" onclick="openLightbox('${found.img}', '${safeTitle}', '${safeDesc}')" class="relative z-10 w-full h-full min-h-[240px] object-cover cursor-pointer bg-black" />
-          <div class="relative z-10 p-6 sm:p-8 flex flex-col justify-between gap-5">
-            <div class="space-y-3">
-              ${statusBadge(found.status)}
-              <h3 class="font-serif text-2xl sm:text-3xl text-white font-semibold">${found.title}</h3>
-              <p class="text-sm text-zinc-200 leading-relaxed">${found.desc}</p>
-              <p class="text-xs text-zinc-400">Ngày chụp: <span class="text-zinc-200">${found.date}</span> • ${found.category}</p>
+          <div class="relative z-10 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              ${statusBadge(found.status || 'link')}
+              <h3 class="font-serif text-2xl sm:text-3xl text-white font-bold mt-2">${found.title}</h3>
+              <p class="text-sm text-zinc-200 mt-1">${found.desc || ''}</p>
             </div>
-            <div class="flex flex-wrap gap-3">
-              <a href="${found.img}" download class="flex-1 text-center px-5 py-2.5 rounded-xl btn-accent font-semibold text-sm">Tải ảnh (${found.img})</a>
-              <button type="button" onclick="toggleFavorite(${found.id})" class="px-4 py-2.5 rounded-xl border border-white/15 bg-black/40 text-sm font-medium ${found.fav ? 'text-rose-400 border-rose-400/50' : 'text-zinc-200'}">${found.fav ? '♥ Đã thích' : '♡ Yêu thích'}</button>
-            </div>
+            <button type="button" onclick="toggleFavorite(${found.id})" class="px-4 py-2.5 rounded-xl border border-white/15 bg-black/40 text-sm font-medium ${found.fav ? 'text-rose-400 border-rose-400/50' : 'text-zinc-200'}">${found.fav ? '♥ Đã thích' : '♡ Yêu thích'}</button>
+          </div>
+          <div class="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            ${visiblePhotos.map(p => {
+              const isPub = (p.visibility || 'public') === 'public';
+              const pTitle = (p.title || found.title || '').replace(/'/g, "\\'");
+              const pDesc = (p.desc || '').replace(/'/g, "\\'");
+              return `
+                <article class="rounded-2xl overflow-hidden bg-black/60 border border-white/10">
+                  <img src="${p.img}" alt="${p.title || found.title}" onclick="openLightbox('${p.img}', '${pTitle}', '${pDesc}')" class="w-full aspect-[16/10] object-cover cursor-pointer bg-black" />
+                  <div class="p-4 space-y-1">
+                    <h4 class="font-serif text-lg text-white ${isPub ? 'font-bold' : 'font-semibold'}">${p.title || ''}</h4>
+                    <p class="text-sm text-zinc-300">${p.desc || ''}</p>
+                  </div>
+                </article>
+              `;
+            }).join('')}
           </div>
         </div>
       `;
@@ -1262,30 +1361,18 @@
       unlockGallery();
     }
 
-    function handleUploadPreview(event) {
-      const files = Array.from(event.target.files || []);
-      const grid = document.getElementById('upload-preview-grid');
-      if (!files.length || !grid) return;
-      grid.innerHTML = files.map(file => {
-        const url = URL.createObjectURL(file);
-        return `
-          <div class="glass-card rounded-2xl overflow-hidden">
-            <img src="${url}" alt="${file.name}" class="w-full aspect-[16/10] object-cover bg-black" />
-            <div class="p-3 text-xs text-zinc-300 truncate">${file.name}</div>
-          </div>
-        `;
-      }).join('');
-      showToast(`Đã tải ${files.length} ảnh xem trước.`);
-    }
-
     function renderAdmin() {
-      document.getElementById('stat-total').textContent = galleries.length;
-      document.getElementById('stat-public').textContent = galleries.filter(g => g.status === 'public').length;
-      document.getElementById('stat-private').textContent = galleries.filter(g => g.status !== 'public').length;
-
-      document.getElementById('admin-table-body').innerHTML = galleries.map(g => `
+      const totalEl = document.getElementById('stat-total');
+      const pubEl = document.getElementById('stat-public');
+      const privEl = document.getElementById('stat-private');
+      const tbody = document.getElementById('admin-table-body');
+      if (totalEl) totalEl.textContent = galleries.length;
+      if (pubEl) pubEl.textContent = galleries.filter(g => g.status === 'public').length;
+      if (privEl) privEl.textContent = galleries.filter(g => g.status !== 'public').length;
+      if (!tbody) return;
+      tbody.innerHTML = galleries.map(g => `
         <tr class="hover:bg-white/[0.02]">
-          <td class="py-3.5 pr-4"><div class="font-medium text-white">${g.title}</div><div class="text-xs text-zinc-500">${g.img}</div></td>
+          <td class="py-3.5 pr-4"><div class="font-medium text-white">${g.title}</div><div class="text-xs text-zinc-500">${g.img || ''}</div></td>
           <td class="py-3.5 pr-4 text-zinc-300">${g.category}</td>
           <td class="py-3.5 pr-4 text-zinc-400">${g.date}</td>
           <td class="py-3.5 pr-4"><code class="px-2 py-0.5 rounded bg-white/10 text-amber-300 text-xs">${g.code}</code></td>
@@ -1304,6 +1391,7 @@
       if (!g) return;
       g.status = g.status === 'public' ? 'private' : 'public';
       renderPortfolio();
+      renderPublicRibbons();
       renderAdmin();
       showToast(`Đã cập nhật "${g.title}".`);
     }
@@ -1324,8 +1412,7 @@
       });
     }
 
-    // 3D Three.js + Fallback 2D
-    let scene, camera, renderer, lensGroup, bokehGold, bokehWhite, lensCoreMesh, goldLight, rimLight, goldMat, wireMat;
+    let scene, camera, renderer, lensGroup, bokehGold, lensCoreMesh, goldLight, rimLight, goldMat, wireMat;
     let mouseX = 0, mouseY = 0, targetMouseX = 0, targetMouseY = 0;
 
     function createBokehTexture(innerColor, outerColor) {
@@ -1389,7 +1476,6 @@
         const darkRingMat = new THREE.MeshStandardMaterial({ color: 0x27272a, metalness: 0.9, roughness: 0.35 });
         wireMat = new THREE.MeshBasicMaterial({ color: 0xfacc15, wireframe: true, transparent: true, opacity: 0.15 });
 
-                // Thấu kính quang học trung tâm (Fresnel + viền khúc xạ + specular)
         if (!lensCoreMesh) {
           const lensGeo = new THREE.SphereGeometry(2.45, 72, 72);
           lensGeo.scale(1.0, 1.0, 0.24);
@@ -1505,7 +1591,25 @@
       renderer.render(scene, camera);
     }
 
-    document.addEventListener('DOMContentLoaded', () => { renderPortfolio(); renderPublicRibbons(); startHomeAmbientCycle(); initTiltCards(); if (typeof syncGalleriesFromSupabase === 'function') syncGalleriesFromSupabase(); });
+    window.addEventListener('storage', (e) => {
+      if (e.key === BRIDGE_KEY || e.key === LOCAL_KEY) syncFromSharedSources();
+      if (e.key === THEME_KEY && e.newValue) setTheme(e.newValue);
+    });
+    if (bc) {
+      bc.addEventListener('message', (ev) => {
+        if (!ev || !ev.data) return;
+        if (ev.data.type === 'galleries_updated') syncFromSharedSources();
+        if (ev.data.type === 'theme_updated' && ev.data.theme) setTheme(ev.data.theme);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      if (savedTheme && THEMES[savedTheme]) setTheme(savedTheme);
+      await syncFromSharedSources();
+      initTiltCards();
+      syncGalleriesFromSupabase();
+    });
     window.addEventListener('load', () => { initThreeScene(); animate(); });
   </script>
 </body>
