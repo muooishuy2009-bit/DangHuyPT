@@ -479,7 +479,7 @@
       border-top: 1px solid rgba(255, 255, 255, 0.1);
       border-bottom: 1px solid rgba(255, 255, 255, 0.1);
       background: rgba(9, 10, 14, 0.42);
-      backdrop-filter: blur(8px);
+      /* backdrop-filter removed for mobile GPU smoothness */
       padding: 10px 0;
     }
     .public-ribbon-track::before,
@@ -955,16 +955,53 @@
       let idx = 0;
 
       const step = () => {
-        if (!effectsEnabled) return;
+        if (!effectsEnabled || document.hidden) return;
         const item = pool[idx % pool.length];
-        img.src = item.img;
-        img.classList.add('is-visible');
-        homeAmbientFadeTimer = setTimeout(() => img.classList.remove('is-visible'), 4200);
+        img.classList.remove('is-visible');
+        const nextSrc = item.img;
+        const probe = new Image();
+        probe.onload = () => {
+          if (!effectsEnabled) return;
+          img.src = nextSrc;
+          requestAnimationFrame(() => img.classList.add('is-visible'));
+          homeAmbientFadeTimer = setTimeout(() => img.classList.remove('is-visible'), 4200);
+        };
+        probe.src = nextSrc;
         idx++;
       };
 
       step();
       homeAmbientTimer = setInterval(step, 6200);
+    }
+
+    
+    async function syncGalleriesFromSupabase() {
+      try {
+        const cfg = JSON.parse(localStorage.getItem('danghuy_supabase_cfg_v1') || 'null');
+        if (!cfg || !cfg.url || !cfg.anonKey) return;
+        const table = (cfg.table || 'galleries').trim();
+        const res = await fetch(`${cfg.url.replace(/\/+$/, '')}/rest/v1/${encodeURIComponent(table)}?select=*&order=id.asc`, {
+          headers: { 'apikey': cfg.anonKey, 'Authorization': `Bearer ${cfg.anonKey}` }
+        });
+        if (!res.ok) return;
+        const rows = await res.json();
+        if (Array.isArray(rows) && rows.length) {
+          galleries = rows.map((r, i) => ({
+            id: r.id ?? (i + 1),
+            title: r.title || 'Bộ ảnh',
+            category: r.category || 'Chân dung',
+            date: r.date || '2026-01-01',
+            img: r.img || '1.png',
+            code: r.code || '',
+            status: r.status || 'public',
+            desc: r.desc || '',
+            fav: Boolean(r.fav)
+          }));
+          renderPortfolio();
+          renderPublicRibbons();
+          startHomeAmbientCycle();
+        }
+      } catch (e) {}
     }
 
     function showToast(text) {
@@ -1341,7 +1378,7 @@
 
         renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
         renderer.setSize(window.innerWidth, window.innerHeight);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
 
         scene.add(new THREE.AmbientLight(0xffffff, 0.45));
         goldLight = new THREE.PointLight(0xfacc15, 2.5, 32); goldLight.position.set(6, 5, 7); scene.add(goldLight);
@@ -1446,7 +1483,7 @@
 
     function animate() {
       requestAnimationFrame(animate);
-      if (!effectsEnabled || !renderer || !scene || !camera) return;
+      if (!effectsEnabled || document.hidden || !renderer || !scene || !camera) return;
       const t = performance.now() * 0.0005;
       mouseX += (targetMouseX - mouseX) * 0.045;
       mouseY += (targetMouseY - mouseY) * 0.045;
