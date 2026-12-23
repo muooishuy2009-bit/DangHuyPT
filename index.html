@@ -895,10 +895,18 @@
     let lastHeroTapTime = 0;
     let effectsEnabled = true;
     let customerBgTimer = null;
-    let galleries = [];
-    let activeCategory = 'Tất cả';
     let homeAmbientTimer = null;
     let homeAmbientFadeTimer = null;
+    let activeCategory = 'Tất cả';
+
+    let galleries = [
+      { id: 1, title: 'Nắng sớm cao nguyên', category: 'Thiên nhiên', date: '2026-10-15', img: 'photo1.jpg', code: 'DALAT2026', status: 'public', desc: 'Ánh nắng xuyên qua rừng thông sáng sớm.', fav: false },
+      { id: 2, title: 'Sắc xuân đoàn viên', category: 'Đời sống', date: '2026-01-20', img: 'photo2.jpg', code: 'TET2026', status: 'public', desc: 'Khoảnh khắc ấm áp ngày Tết cổ truyền.', fav: false },
+      { id: 3, title: 'Chân dung Nàng thơ', category: 'Nàng thơ', date: '2026-09-12', img: 'photo3.jpg', code: 'MUSE2026', status: 'public', desc: 'Tự nhiên, mềm mại và giàu cảm xúc điện ảnh.', fav: false },
+      { id: 4, title: 'Đêm Giáng Sinh lung linh', category: 'Chân dung', date: '2026-12-20', img: 'photo4.jpg', code: 'NOEL2026', status: 'public', desc: 'Ánh đèn bokeh ấm áp mùa lễ hội.', fav: false },
+      { id: 5, title: 'Góc phố bình yên', category: 'Đời sống', date: '2026-08-05', img: 'photo5.jpg', code: 'STREET26', status: 'public', desc: 'Những khoảnh khắc đời thường giản dị.', fav: false },
+      { id: 6, title: 'Concept Studio riêng', category: 'Chân dung', date: '2026-11-02', img: 'photo6.jpg', code: 'STUDIO26', status: 'link', desc: 'Chỉ xem qua đường dẫn/mã QR được cấp quyền.', fav: false }
+    ];
 
     function normCode(v) {
       return String(v || '').trim().toUpperCase().replace(/\s+/g, '');
@@ -908,7 +916,7 @@
       for (const k of [BRIDGE_KEY, LOCAL_KEY]) {
         try {
           const arr = JSON.parse(localStorage.getItem(k) || '[]');
-          if (Array.isArray(arr)) return arr;
+          if (Array.isArray(arr) && arr.length) return arr;
         } catch (_) {}
       }
       return [];
@@ -936,15 +944,15 @@
       });
     }
 
-    function mergeGalleries(localList, idbList) {
+    function mergeGalleries(baseList, extraList) {
       const byId = new Map();
-      [...(localList || []), ...(idbList || [])].forEach((g, idx) => {
+      [...(baseList || []), ...(extraList || [])].forEach((g, idx) => {
         if (!g) return;
         const id = g.id ?? `idx_${idx}`;
         const prev = byId.get(id);
         const curPhotos = Array.isArray(g.photos) ? g.photos : [];
         const prevPhotos = Array.isArray(prev?.photos) ? prev.photos : [];
-        const mergedPhotos = curPhotos.length ? curPhotos.map((p, i) => ({
+        const photos = curPhotos.length ? curPhotos.map((p, i) => ({
           ...prevPhotos[i],
           ...p,
           img: p.img || prevPhotos[i]?.img || g.img || ''
@@ -954,7 +962,8 @@
           ...g,
           id,
           code: normCode(g.code || prev?.code),
-          photos: mergedPhotos
+          img: g.img || photos[0]?.img || prev?.img || '',
+          photos
         });
       });
       return Array.from(byId.values());
@@ -992,9 +1001,13 @@
     async function syncFromSharedSources() {
       const localList = readLocalGalleries();
       const idbList = await readIDBGalleries();
-      const merged = mergeGalleries(localList, idbList);
-      if (merged.length) {
-        galleries = merged;
+      const shared = mergeGalleries(localList, idbList);
+      if (shared.length) {
+        // Giữ bộ mẫu mặc định chỉ khi chưa có bộ nào trùng mã/id, ưu tiên dữ liệu từ Admin
+        const sharedIds = new Set(shared.map(x => String(x.id)));
+        const sharedCodes = new Set(shared.map(x => normCode(x.code)).filter(Boolean));
+        const keptDefaults = galleries.filter(d => !sharedIds.has(String(d.id)) && !sharedCodes.has(normCode(d.code)));
+        galleries = [...shared, ...keptDefaults];
       }
       renderPortfolio();
       renderPublicRibbons();
@@ -1020,10 +1033,10 @@
             date: r.date || '2026-01-01',
             img: r.img || '',
             code: normCode(r.code),
-            status: r.status || 'public',
+            status: r.status || 'private',
             desc: r.desc || '',
             fav: Boolean(r.fav),
-            photos: Array.isArray(r.photos) ? r.photos : (r.img ? [{ img: r.img, title: r.title || 'Ảnh', desc: r.desc || '', visibility: r.status || 'public' }] : [])
+            photos: Array.isArray(r.photos) ? r.photos : (r.img ? [{ img: r.img, title: r.title || 'Ảnh', desc: r.desc || '', visibility: r.status || 'private' }] : [])
           }));
           galleries = mergeGalleries(remote, galleries);
           renderPortfolio();
@@ -1031,7 +1044,7 @@
           startHomeAmbientCycle();
           renderAdmin();
         }
-      } catch (e) {}
+      } catch (_) {}
     }
 
     function renderPublicRibbons() {
@@ -1061,10 +1074,7 @@
       const img = document.getElementById('home-ambient-img');
       if (!img || !effectsEnabled) return;
       const pool = getPublicPortfolioItems();
-      if (!pool.length) {
-        img.classList.remove('is-visible');
-        return;
-      }
+      if (!pool.length) { img.classList.remove('is-visible'); return; }
       let idx = 0;
 
       const step = () => {
@@ -1106,7 +1116,7 @@
         document.execCommand('copy');
         document.body.removeChild(el);
         showToast(message);
-      } catch (e) {
+      } catch (_) {
         showToast('Không thể sao chép.');
       }
     }
@@ -1122,7 +1132,7 @@
       const target = document.getElementById('tab-' + tabKey);
       if (target) target.classList.add('active');
       document.querySelectorAll('.nav-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tabKey));
-      if (tabKey === 'portfolio') syncFromSharedSources();
+      if (tabKey === 'portfolio' || tabKey === 'customer') syncFromSharedSources();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -1288,28 +1298,52 @@
       unlockGallery();
     }
 
+    async function downloadPhotoItem(src, filename = 'danghuy-photo.jpg') {
+      if (!src) return;
+      const safeName = String(filename || 'danghuy-photo.jpg').replace(/[^\w.-]+/g, '_');
+      try {
+        const res = await fetch(src);
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = safeName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      } catch (_) {
+        const a = document.createElement('a');
+        a.href = src;
+        a.download = safeName;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.click();
+      }
+    }
+
     async function unlockGallery() {
       const code = normCode(document.getElementById('access-code-input').value);
       const msg = document.getElementById('customer-msg');
       const out = document.getElementById('customer-gallery-result');
-      if (!galleries.length) await syncFromSharedSources();
-      const found = galleries.find(g => normCode(g.code) === code && (g.status || 'link') !== 'private');
+      await syncFromSharedSources();
+
+      const found = galleries.find(g => normCode(g.code) === code && !g.codeLocked);
       if (customerBgTimer) { clearInterval(customerBgTimer); customerBgTimer = null; }
 
       if (!code || !found) {
-        msg.textContent = 'Mã truy cập không hợp lệ hoặc bộ đang riêng tư. Liên hệ 0915639044.';
+        msg.textContent = 'Mã truy cập không hợp lệ hoặc đã hết hạn. Liên hệ 0915639044.';
         out.innerHTML = '';
         return;
       }
       msg.textContent = '';
 
       const publicPool = getPublicPortfolioItems().map(p => p.img);
-      const visiblePhotos = (Array.isArray(found.photos) && found.photos.length
-        ? found.photos.filter(p => (p.visibility || 'public') !== 'hidden' && p.img)
-        : (found.img ? [{ img: found.img, title: found.title, desc: found.desc, visibility: found.status || 'link' }] : []));
+      const items = Array.isArray(found.photos) && found.photos.length
+        ? found.photos.filter(p => (p.visibility || 'private') !== 'hidden' && p.img)
+        : (found.img ? [{ img: found.img, title: found.title, desc: found.desc, visibility: found.status || 'private' }] : []);
 
-      const safeTitle = (found.title || '').replace(/'/g, "\\'");
-      const safeDesc = (found.desc || '').replace(/'/g, "\\'");
+      const fallback = `https://placehold.co/800x500/09090b/facc15?text=${encodeURIComponent(found.code || 'PHOTO')}`;
 
       out.innerHTML = `
         <div class="glass-card rounded-3xl overflow-hidden relative p-6 sm:p-8 space-y-5">
@@ -1317,24 +1351,28 @@
             <img id="customer-bg-img" src="${publicPool[0] || found.img || ''}" alt="" onerror="this.style.display='none';" />
           </div>
           <div class="relative z-10 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              ${statusBadge(found.status || 'link')}
-              <h3 class="font-serif text-2xl sm:text-3xl text-white font-bold mt-2">${found.title}</h3>
-              <p class="text-sm text-zinc-200 mt-1">${found.desc || ''}</p>
+            <div class="space-y-2">
+              ${statusBadge(found.status || 'private')}
+              <h3 class="font-serif text-2xl sm:text-3xl text-white font-semibold">${found.title}</h3>
+              <p class="text-sm text-zinc-200 leading-relaxed">${found.desc || ''}</p>
+              <p class="text-xs text-zinc-400">Ngày chụp: <span class="text-zinc-200">${found.date || ''}</span> • ${found.category || ''}</p>
             </div>
             <button type="button" onclick="toggleFavorite(${found.id})" class="px-4 py-2.5 rounded-xl border border-white/15 bg-black/40 text-sm font-medium ${found.fav ? 'text-rose-400 border-rose-400/50' : 'text-zinc-200'}">${found.fav ? '♥ Đã thích' : '♡ Yêu thích'}</button>
           </div>
           <div class="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            ${visiblePhotos.map(p => {
-              const isPub = (p.visibility || 'public') === 'public';
-              const pTitle = (p.title || found.title || '').replace(/'/g, "\\'");
-              const pDesc = (p.desc || '').replace(/'/g, "\\'");
+            ${items.map((p, idx) => {
+              const pTitle = String(p.title || found.title || `Anh_${idx + 1}`).replace(/'/g, "\\'");
+              const pDesc = String(p.desc || '').replace(/'/g, "\\'");
+              const fname = `${found.code || 'album'}_${idx + 1}.jpg`;
               return `
-                <article class="rounded-2xl overflow-hidden bg-black/60 border border-white/10">
-                  <img src="${p.img}" alt="${p.title || found.title}" onclick="openLightbox('${p.img}', '${pTitle}', '${pDesc}')" class="w-full aspect-[16/10] object-cover cursor-pointer bg-black" />
-                  <div class="p-4 space-y-1">
-                    <h4 class="font-serif text-lg text-white ${isPub ? 'font-bold' : 'font-semibold'}">${p.title || ''}</h4>
-                    <p class="text-sm text-zinc-300">${p.desc || ''}</p>
+                <article class="rounded-2xl overflow-hidden bg-black/60 border border-white/10 flex flex-col">
+                  <img src="${p.img}" alt="${p.title || found.title}" onerror="this.onerror=null;this.src='${fallback}';" onclick="openLightbox('${p.img}', '${pTitle}', '${pDesc}')" class="w-full aspect-[16/10] object-cover cursor-pointer bg-black" />
+                  <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+                    <div class="space-y-1">
+                      <h4 class="font-serif text-lg text-white ${(p.visibility||'private')==='public'?'font-bold':'font-semibold'}">${p.title || ''}</h4>
+                      <p class="text-sm text-zinc-300">${p.desc || ''}</p>
+                    </div>
+                    <button type="button" onclick="downloadPhotoItem('${p.img}', '${fname}')" class="w-full px-4 py-2.5 rounded-xl btn-accent font-semibold text-sm">Tải ảnh (${fname})</button>
                   </div>
                 </article>
               `;
@@ -1562,7 +1600,7 @@
           camera.updateProjectionMatrix();
           renderer.setSize(window.innerWidth, window.innerHeight);
         });
-      } catch (e) {
+      } catch (_) {
         startFallback2D();
       }
     }
