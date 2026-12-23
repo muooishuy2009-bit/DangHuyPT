@@ -1,3 +1,5 @@
+admin.html
+100%
 <!DOCTYPE html>
 <html lang="vi" class="scroll-smooth">
 <head>
@@ -720,123 +722,143 @@
       <div id="customer-gallery-result" class="max-w-4xl mx-auto"></div>
     </section>
 
-    <!-- TAB 4: QUẢN TRỊ (OWNER / ADMIN + UPLOAD XEM TRƯỚC) -->
-    <section id="tab-admin" class="tab-view active space-y-8">
+        <!-- TAB 4: QUẢN TRỊ (3 MỤC GỌN NHẸ CHO ĐIỆN THOẠI & MÁY TÍNH) -->
+    <section id="tab-admin" class="tab-view active space-y-6 sm:space-y-8">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <span class="text-xs tracking-[0.24em] uppercase accent-text font-semibold block mb-2">Owner / Admin</span>
+          <span class="text-xs tracking-[0.24em] uppercase accent-text font-semibold block mb-1.5">Owner / Admin</span>
           <h2 class="font-serif text-3xl sm:text-4xl text-white font-semibold">Bảng điều khiển Quản trị</h2>
         </div>
-        <label class="px-5 py-2.5 rounded-xl btn-accent font-semibold text-sm cursor-pointer shrink-0">
-          + Tải ảnh lên xem trước
-          <input id="upload-input" type="file" accept="image/*" multiple class="hidden" onchange="handleUploadPreview(event)" />
-        </label>
+        <div class="flex flex-wrap gap-2 text-xs">
+          <button type="button" onclick="scrollToAdminSection('admin-sec-1')" class="px-3.5 py-2 rounded-full border border-white/15 bg-white/5 hover:border-amber-400 text-white">1. Tạo thư mục ảnh</button>
+          <button type="button" onclick="scrollToAdminSection('admin-sec-2')" class="px-3.5 py-2 rounded-full border border-white/15 bg-white/5 hover:border-amber-400 text-white">2. Tên &amp; Mã code</button>
+          <button type="button" onclick="scrollToAdminSection('admin-sec-3')" class="px-3.5 py-2 rounded-full border border-white/15 bg-white/5 hover:border-amber-400 text-white">3. Quản lý &amp; Quyền riêng tư</button>
+        </div>
       </div>
 
-      
-      <!-- KẾT NỐI SUPABASE (TỰ ĐỘNG LƯU, KHÔNG CẦN DÁN LẠI LẦN SAU) -->
-      <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-5 border border-amber-400/25">
+      <!-- THỐNG KÊ NHANH -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
+        <div class="glass-card rounded-2xl p-5">
+          <div id="stat-total" class="font-serif text-3xl sm:text-4xl font-bold accent-text mb-1">0</div>
+          <div class="text-xs sm:text-sm text-zinc-400">Tổng số thư mục / bộ ảnh</div>
+        </div>
+        <div class="glass-card rounded-2xl p-5">
+          <div id="stat-public" class="font-serif text-3xl sm:text-4xl font-bold text-emerald-400 mb-1">0</div>
+          <div class="text-xs sm:text-sm text-zinc-400">Đang công khai</div>
+        </div>
+        <div class="glass-card rounded-2xl p-5">
+          <div id="stat-private" class="font-serif text-3xl sm:text-4xl font-bold text-sky-400 mb-1">0</div>
+          <div class="text-xs sm:text-sm text-zinc-400">Riêng tư / Mã QR</div>
+        </div>
+      </div>
+
+      <!-- MỤC 1: TẠO THƯ MỤC ẢNH -->
+      <div id="admin-sec-1" class="glass-card rounded-3xl p-5 sm:p-7 space-y-5 border border-amber-400/25">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <span class="text-xs tracking-[0.22em] uppercase accent-text font-semibold">Supabase Integration</span>
-            <h3 class="font-serif text-2xl text-white font-semibold">Kết nối Supabase (Lưu tự động)</h3>
-            <p class="text-xs text-zinc-400 mt-1">Lưu trực tiếp trên trình duyệt — các lần mở sau không cần dán lại link hay code.</p>
+            <span class="text-xs tracking-[0.2em] uppercase accent-text font-semibold">Mục 1</span>
+            <h3 class="font-serif text-xl sm:text-2xl text-white font-semibold">Tạo thư mục ảnh</h3>
+            <p class="text-xs text-zinc-400 mt-1">Chèn ảnh vào thư mục. Ở sảnh admin sẽ hiện thẻ nhỏ ghi số ảnh &amp; độ nặng — <span class="text-amber-300">nhấn đúp vào thư mục</span> để xem kỹ từng ảnh, xóa ảnh hoặc xóa cả tệp.</p>
           </div>
-          <span id="sb-status-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-zinc-800 text-zinc-300 border border-white/10 self-start sm:self-auto">Chưa kết nối</span>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div>
-            <label class="block text-xs text-zinc-400 mb-1.5">Supabase Project URL</label>
-            <input id="sb-url" type="url" placeholder="https://xxxx.supabase.co" class="w-full bg-black/55 text-white border border-white/15 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-amber-400" />
-          </div>
-          <div>
-            <label class="block text-xs text-zinc-400 mb-1.5">Anon / Publishable Key</label>
-            <input id="sb-key" type="password" placeholder="eyJhbGciOi..." class="w-full bg-black/55 text-white border border-white/15 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-amber-400" />
-          </div>
-          <div>
-            <label class="block text-xs text-zinc-400 mb-1.5">Tên bảng (Table)</label>
-            <input id="sb-table" type="text" value="galleries" placeholder="galleries" class="w-full bg-black/55 text-white border border-white/15 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-amber-400" />
+          <div class="flex flex-wrap gap-2 shrink-0">
+            <label class="px-4 py-2.5 rounded-xl btn-accent font-semibold text-xs sm:text-sm cursor-pointer text-center">
+              + Chèn ảnh vào tệp
+              <input id="album-files-input" type="file" accept="image/*" multiple class="hidden" onchange="addFilesToAlbumDraft(event)" />
+            </label>
+            <button type="button" onclick="createEmptyFolderInAdmin()" class="px-4 py-2.5 rounded-xl border border-white/15 bg-white/5 hover:border-amber-400 text-xs sm:text-sm text-white">
+              + Tạo tệp mới
+            </button>
           </div>
         </div>
 
-        <div>
-          <label class="block text-xs text-zinc-400 mb-1.5">Hoặc dán nhanh đoạn Config / Code Supabase (JSON hoặc JS snippet)</label>
-          <textarea id="sb-code" rows="3" placeholder='VD: const SUPABASE_URL = "https://..."; const SUPABASE_ANON_KEY = "...";' class="w-full bg-black/55 text-amber-200 font-mono border border-white/15 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-amber-400"></textarea>
+        <!-- Danh sách ảnh đang chèn vào bản nháp (gọn chống tràn điện thoại) -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2 text-xs text-zinc-400">
+            <span id="album-draft-count">Chưa có ảnh nào trong tệp nháp.</span>
+            <button type="button" onclick="clearAlbumDraft()" class="text-rose-300 hover:underline">Xoá nháp</button>
+          </div>
+          <div id="album-draft-list" class="album-builder-grid"></div>
         </div>
 
-        <div class="flex flex-wrap gap-3">
-          <button type="button" onclick="saveAndConnectSupabase()" class="px-5 py-2.5 rounded-xl btn-accent font-semibold text-sm">Lưu &amp; Kết nối Supabase</button>
-          <button type="button" onclick="pullFromSupabase()" class="px-4 py-2.5 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-sm text-white">Đồng bộ bộ ảnh về</button>
-          <button type="button" onclick="clearSupabaseCfg()" class="px-4 py-2.5 rounded-xl border border-rose-400/30 bg-rose-500/10 hover:bg-rose-500/20 text-sm text-rose-200">Xoá cấu hình đã lưu</button>
+        <!-- Sảnh các thư mục ảnh (hiện nhỏ: số ảnh + độ nặng, nhấn đúp xem kỹ) -->
+        <div class="pt-3 border-t border-white/10 space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="text-sm font-semibold text-white">Thư mục đã tạo (nhấn đúp để xem kỹ)</h4>
+            <span class="text-[11px] text-zinc-400">Trên điện thoại có thể bấm nút "Xem"</span>
+          </div>
+          <div id="admin-folders-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
         </div>
       </div>
 
-      
-      <!-- KHUNG TẠO TỆP BỘ ẢNH CHO KHÁCH HÀNG (GỌN, CHỐNG TRÀN ĐIỆN THOẠI) -->
-      <div class="glass-card rounded-3xl p-5 sm:p-7 space-y-4 border border-amber-400/25">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <span class="text-xs tracking-[0.2em] uppercase accent-text font-semibold">Tạo tệp nhanh</span>
-            <h3 class="font-serif text-xl sm:text-2xl text-white font-semibold">Tạo tệp bộ ảnh &amp; cấp mã khách hàng</h3>
-          </div>
-          <label class="px-4 py-2.5 rounded-xl btn-accent font-semibold text-xs sm:text-sm cursor-pointer text-center shrink-0">
-            + Chọn ảnh vào tệp
-            <input id="album-files-input" type="file" accept="image/*" multiple class="hidden" onchange="addFilesToAlbumDraft(event)" />
-          </label>
+      <!-- MỤC 2: ĐẶT TÊN TỆP & MÃ CODE CHO NGƯỜI DÙNG -->
+      <div id="admin-sec-2" class="glass-card rounded-3xl p-5 sm:p-7 space-y-4">
+        <div>
+          <span class="text-xs tracking-[0.2em] uppercase accent-text font-semibold">Mục 2</span>
+          <h3 class="font-serif text-xl sm:text-2xl text-white font-semibold">Đặt tên tệp &amp; Mã code cho người dùng</h3>
+          <p class="text-xs text-zinc-400 mt-1">Đặt tên bộ ảnh và mã truy cập cho khách hàng, sau đó lưu tệp mới hoặc cập nhật trực tiếp cho thư mục đang có.</p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <input id="album-title-input" type="text" placeholder="Tên bộ ảnh (VD: Kỷ yếu 12A3)" class="w-full bg-black/55 text-white border border-white/15 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-amber-400" />
-          <input id="album-code-input" type="text" placeholder="Mã khách hàng (VD: KH12A3)" class="w-full bg-black/55 text-amber-200 font-mono border border-white/15 rounded-xl px-3.5 py-2.5 text-sm uppercase focus:outline-none focus:border-amber-400" />
-          <select id="album-status-input" class="w-full bg-black/55 text-white border border-white/15 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-amber-400">
-            <option value="link">Riêng tư / Mã QR</option>
-            <option value="public">Công khai Portfolio</option>
-          </select>
-        </div>
-
-        <div id="album-draft-list" class="album-builder-grid"></div>
-
-        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-          <span id="album-draft-count" class="text-xs text-zinc-400">Chưa có ảnh nào trong tệp.</span>
-          <div class="flex gap-2">
-            <button type="button" onclick="clearAlbumDraft()" class="px-4 py-2 rounded-xl border border-white/15 bg-white/5 text-xs sm:text-sm text-zinc-200">Xoá nháp</button>
-            <button type="button" onclick="saveAlbumPackage()" class="px-5 py-2 rounded-xl btn-accent font-semibold text-xs sm:text-sm">Lưu tệp</button>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1.5">Tên tệp / bộ ảnh</label>
+            <input id="album-title-input" type="text" placeholder="VD: Kỷ yếu 12A3" class="w-full bg-black/55 text-white border border-white/15 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-amber-400" />
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1.5">Mã code cho người dùng</label>
+            <input id="album-code-input" type="text" placeholder="VD: KH12A3" class="w-full bg-black/55 text-amber-200 font-mono border border-white/15 rounded-xl px-3.5 py-2.5 text-sm uppercase focus:outline-none focus:border-amber-400" />
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1.5">Chế độ ban đầu</label>
+            <select id="album-status-input" class="w-full bg-black/55 text-white border border-white/15 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-amber-400">
+              <option value="public">Công khai (Public)</option>
+              <option value="link">Có quyền QR (Link)</option>
+              <option value="private">Riêng tư (Private)</option>
+            </select>
           </div>
         </div>
-      </div>
 
-
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
-        <div class="glass-card rounded-2xl p-6">
-          <div id="stat-total" class="font-serif text-4xl font-bold accent-text mb-1">0</div>
-          <div class="text-sm text-zinc-400">Tổng số bộ ảnh</div>
-        </div>
-        <div class="glass-card rounded-2xl p-6">
-          <div id="stat-public" class="font-serif text-4xl font-bold text-emerald-400 mb-1">0</div>
-          <div class="text-sm text-zinc-400">Bộ ảnh công khai</div>
-        </div>
-        <div class="glass-card rounded-2xl p-6">
-          <div id="stat-private" class="font-serif text-4xl font-bold text-sky-400 mb-1">0</div>
-          <div class="text-sm text-zinc-400">Bộ ảnh riêng tư / QR</div>
+        <div class="flex flex-wrap gap-2.5 pt-1">
+          <button type="button" onclick="saveAlbumPackage()" class="px-5 py-2.5 rounded-xl btn-accent font-semibold text-xs sm:text-sm">Lưu tệp mới</button>
+          <button type="button" onclick="generateRandomAccessCode()" class="px-4 py-2.5 rounded-xl border border-white/15 bg-white/5 hover:border-amber-400 text-xs sm:text-sm text-zinc-200">Tạo mã ngẫu nhiên</button>
         </div>
       </div>
 
-      <div class="glass-card rounded-3xl p-5 sm:p-7 overflow-x-auto">
-        <h3 class="font-serif text-xl text-white font-semibold mb-4">Quản lý bộ ảnh &amp; Quyền riêng tư</h3>
-        <table class="w-full text-left text-sm min-w-[640px]">
+      <!-- MỤC 3: QUẢN LÝ BỘ ẢNH & QUYỀN RIÊNG TƯ -->
+      <div id="admin-sec-3" class="glass-card rounded-3xl p-5 sm:p-7 overflow-x-auto space-y-4">
+        <div>
+          <span class="text-xs tracking-[0.2em] uppercase accent-text font-semibold">Mục 3</span>
+          <h3 class="font-serif text-xl sm:text-2xl text-white font-semibold">Quản lý bộ ảnh &amp; Quyền riêng tư</h3>
+          <p class="text-xs text-zinc-400 mt-1">Chuyển nhanh chế độ Công khai (Public), Có quyền QR hoặc Riêng tư (Private) cho từng bộ ảnh.</p>
+        </div>
+        <table class="w-full text-left text-sm min-w-[680px]">
           <thead>
             <tr class="border-b border-white/10 text-zinc-400 text-xs uppercase tracking-wider">
               <th class="py-3 pr-4">Bộ ảnh</th>
-              <th class="py-3 pr-4">Danh mục</th>
-              <th class="py-3 pr-4">Ngày chụp</th>
-              <th class="py-3 pr-4">Mã QR</th>
+              <th class="py-3 pr-4">Số ảnh / Dung lượng</th>
+              <th class="py-3 pr-4">Mã code</th>
               <th class="py-3 pr-4">Trạng thái</th>
-              <th class="py-3 text-right">Thao tác</th>
+              <th class="py-3 text-right">Chỉnh chế độ</th>
             </tr>
           </thead>
           <tbody id="admin-table-body" class="divide-y divide-white/5"></tbody>
         </table>
+      </div>
+
+      <!-- MODAL XEM KỸ THƯ MỤC ẢNH (KHI NHẤN ĐÚP VÀO TỆP) -->
+      <div id="folder-inspector-modal" class="hidden fixed inset-0 z-[95] bg-black/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-6" onclick="closeFolderInspector()">
+        <div class="glass-card rounded-3xl w-full max-w-4xl max-h-[88vh] flex flex-col overflow-hidden border border-white/15" onclick="event.stopPropagation()">
+          <div class="p-4 sm:p-5 border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
+            <div class="min-w-0">
+              <h4 id="inspector-folder-title" class="font-serif text-xl sm:text-2xl text-white font-semibold truncate">Thư mục ảnh</h4>
+              <p id="inspector-folder-meta" class="text-xs text-zinc-400 mt-0.5"></p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="deleteActiveInspectorFolder()" class="px-3.5 py-2 rounded-xl border border-rose-400/40 bg-rose-500/15 hover:bg-rose-500/25 text-xs font-medium text-rose-200">Xóa tệp</button>
+              <button type="button" onclick="closeFolderInspector()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs text-white">Đóng ✕</button>
+            </div>
+          </div>
+          <div id="inspector-photos-grid" class="p-4 sm:p-5 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+        </div>
       </div>
     </section>
 
@@ -1549,6 +1571,203 @@
       loadSavedSupabaseUI();
       switchTab('admin');
     });
+</script>
+<script>
+    let activeInspectorFolderId = null;
+
+    function scrollToAdminSection(id) {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function generateRandomAccessCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = 'DH';
+      for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      const input = document.getElementById('album-code-input');
+      if (input) input.value = code;
+      showToast('Đã tạo mã: ' + code);
+    }
+
+    function estimateDataUrlBytes(dataUrl) {
+      if (!dataUrl || typeof dataUrl !== 'string') return 0;
+      if (dataUrl.startsWith('data:')) {
+        const base64 = dataUrl.split(',')[1] || '';
+        return Math.round((base64.length * 3) / 4);
+      }
+      return 0;
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes || bytes <= 0) return 'N/A';
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
+    function getFolderStats(g) {
+      const photos = Array.isArray(g.photos) && g.photos.length
+        ? g.photos
+        : (g.img ? [{ img: g.img, caption: g.title || g.img, sizeBytes: estimateDataUrlBytes(g.img) }] : []);
+      const totalBytes = photos.reduce((sum, p) => sum + (Number(p.sizeBytes) || estimateDataUrlBytes(p.img) || 0), 0);
+      return { count: photos.length, totalBytes, photos };
+    }
+
+    function createEmptyFolderInAdmin() {
+      const titleInput = document.getElementById('album-title-input');
+      const codeInput = document.getElementById('album-code-input');
+      if (titleInput && !titleInput.value.trim()) {
+        titleInput.value = 'Thư mục ' + (galleries.length + 1);
+      }
+      if (codeInput && !codeInput.value.trim()) {
+        generateRandomAccessCode();
+      }
+      scrollToAdminSection('admin-sec-2');
+      showToast('Điền tên & mã ở Mục 2 rồi bấm "Lưu tệp mới".');
+    }
+
+    function renderAdminFoldersGrid() {
+      const grid = document.getElementById('admin-folders-grid');
+      if (!grid) return;
+      if (!galleries.length) {
+        grid.innerHTML = '<div class="col-span-full text-xs text-zinc-400 p-4 rounded-2xl bg-black/30 border border-white/10 text-center">Chưa có thư mục ảnh nào.</div>';
+        return;
+      }
+      grid.innerHTML = galleries.map(g => {
+        const st = getFolderStats(g);
+        const cover = st.photos[0]?.img || g.img || '1.png';
+        const fallback = `https://placehold.co/240x160/09090b/facc15?text=${encodeURIComponent(g.title || 'Folder')}`;
+        return `
+          <div
+            class="photo-slot-card p-3 flex items-center gap-3 cursor-pointer hover:border-amber-400/70 transition-colors"
+            ondblclick="openFolderInspector(${g.id})"
+          >
+            <img src="${cover}" alt="${g.title}" onerror="this.onerror=null;this.src='${fallback}';" class="w-16 h-12 object-cover rounded-lg bg-black shrink-0 border border-white/10" />
+            <div class="min-w-0 flex-1">
+              <div class="text-sm font-medium text-white truncate">${g.title}</div>
+              <div class="text-[11px] text-zinc-400">${st.count} ảnh • ${formatBytes(st.totalBytes)}</div>
+            </div>
+            <div class="flex flex-col gap-1 shrink-0">
+              <button type="button" onclick="event.stopPropagation();openFolderInspector(${g.id})" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] text-white">Xem</button>
+              <button type="button" onclick="event.stopPropagation();deleteFolder(${g.id})" class="px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-[11px] text-rose-200">Xóa</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openFolderInspector(id) {
+      const g = galleries.find(x => x.id === id);
+      if (!g) return;
+      activeInspectorFolderId = id;
+      const st = getFolderStats(g);
+      document.getElementById('inspector-folder-title').textContent = g.title || 'Thư mục ảnh';
+      document.getElementById('inspector-folder-meta').textContent =
+        `${st.count} ảnh • Độ nặng: ${formatBytes(st.totalBytes)} • Mã: ${g.code || 'Chưa đặt'}`;
+
+      const grid = document.getElementById('inspector-photos-grid');
+      if (!st.photos.length) {
+        grid.innerHTML = '<div class="col-span-full text-center text-sm text-zinc-400 py-8">Thư mục này chưa có ảnh nào.</div>';
+      } else {
+        grid.innerHTML = st.photos.map((p, idx) => {
+          const fallback = `https://placehold.co/320x220/09090b/facc15?text=${encodeURIComponent(p.caption || 'Photo')}`;
+          const sizeText = formatBytes(Number(p.sizeBytes) || estimateDataUrlBytes(p.img) || 0);
+          return `
+            <div class="photo-slot-card flex flex-col">
+              <div class="relative aspect-[4/3] bg-black overflow-hidden">
+                <img src="${p.img}" alt="${p.caption || ''}" onerror="this.onerror=null;this.src='${fallback}';" onclick="openLightbox('${p.img}', '${(p.caption || g.title || '').replace(/'/g, "\\'")}', '${sizeText}')" class="w-full h-full object-cover cursor-pointer" />
+                <button type="button" onclick="deletePhotoFromFolder(${g.id}, ${idx})" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/80 text-white text-xs border border-white/20 hover:bg-rose-600" title="Xóa ảnh này">✕</button>
+              </div>
+              <div class="p-2 flex items-center justify-between gap-2 text-[11px] text-zinc-300">
+                <span class="truncate">${p.caption || ('Ảnh ' + (idx + 1))}</span>
+                <span class="text-zinc-500 shrink-0">${sizeText}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      document.getElementById('folder-inspector-modal').classList.remove('hidden');
+    }
+
+    function closeFolderInspector() {
+      document.getElementById('folder-inspector-modal')?.classList.add('hidden');
+      activeInspectorFolderId = null;
+    }
+
+    function persistLocalAlbums() {
+      try {
+        const localOnly = galleries.filter(g => Array.isArray(g.photos) || String(g.img || '').startsWith('data:'));
+        localStorage.setItem(ALBUM_STORAGE_KEY, JSON.stringify(localOnly.slice(0, 20)));
+      } catch (e) {}
+    }
+
+    function deletePhotoFromFolder(folderId, photoIndex) {
+      const g = galleries.find(x => x.id === folderId);
+      if (!g) return;
+      const st = getFolderStats(g);
+      const updatedPhotos = st.photos.filter((_, i) => i !== photoIndex);
+      g.photos = updatedPhotos;
+      g.img = updatedPhotos[0]?.img || '';
+      g.desc = `${updatedPhotos.length} ảnh trong tệp "${g.title}".`;
+      persistLocalAlbums();
+      renderAdmin();
+      openFolderInspector(folderId);
+      showToast('Đã xóa ảnh khỏi thư mục.');
+    }
+
+    function deleteFolder(folderId) {
+      galleries = galleries.filter(x => x.id !== folderId);
+      if (activeInspectorFolderId === folderId) closeFolderInspector();
+      persistLocalAlbums();
+      renderPortfolio();
+      renderAdmin();
+      showToast('Đã xóa thư mục ảnh.');
+    }
+
+    function deleteActiveInspectorFolder() {
+      if (activeInspectorFolderId != null) deleteFolder(activeInspectorFolderId);
+    }
+
+    function setGalleryStatus(id, status) {
+      const g = galleries.find(item => item.id === id);
+      if (!g) return;
+      g.status = status;
+      persistLocalAlbums();
+      renderPortfolio();
+      renderAdmin();
+      showToast(`Đã đổi "${g.title}" sang chế độ: ${status === 'public' ? 'Công khai' : status === 'link' ? 'Có quyền QR' : 'Riêng tư'}.`);
+    }
+
+    // Override renderAdmin to sync all 3 sections
+    renderAdmin = function () {
+      const totalEl = document.getElementById('stat-total');
+      const pubEl = document.getElementById('stat-public');
+      const privEl = document.getElementById('stat-private');
+      if (totalEl) totalEl.textContent = galleries.length;
+      if (pubEl) pubEl.textContent = galleries.filter(g => g.status === 'public').length;
+      if (privEl) privEl.textContent = galleries.filter(g => g.status !== 'public').length;
+
+      renderAdminFoldersGrid();
+
+      const tbody = document.getElementById('admin-table-body');
+      if (!tbody) return;
+      tbody.innerHTML = galleries.map(g => {
+        const st = getFolderStats(g);
+        return `
+        <tr class="hover:bg-white/[0.02]">
+          <td class="py-3.5 pr-4"><div class="font-medium text-white">${g.title}</div><div class="text-xs text-zinc-500">${g.date || ''}</div></td>
+          <td class="py-3.5 pr-4 text-zinc-300 text-xs">${st.count} ảnh • ${formatBytes(st.totalBytes)}</td>
+          <td class="py-3.5 pr-4"><code class="px-2 py-0.5 rounded bg-white/10 text-amber-300 text-xs">${g.code || '—'}</code></td>
+          <td class="py-3.5 pr-4">${statusBadge(g.status)}</td>
+          <td class="py-3.5 text-right">
+            <select onchange="setGalleryStatus(${g.id}, this.value)" class="bg-black/60 text-white border border-white/15 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-amber-400">
+              <option value="public" ${g.status === 'public' ? 'selected' : ''}>Công khai (Public)</option>
+              <option value="link" ${g.status === 'link' ? 'selected' : ''}>Có quyền QR</option>
+              <option value="private" ${g.status === 'private' ? 'selected' : ''}>Riêng tư (Private)</option>
+            </select>
+          </td>
+        </tr>`;
+      }).join('');
+    };
 </script>
 </body>
 </html>
