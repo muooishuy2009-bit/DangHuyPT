@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đang chuyển hướng...</title>
+  <script>
+    (function () {
+      var p = window.location.pathname || '';
+      if (/\/admin\/?$/i.test(p)) {
+        var base = p.replace(/\/admin\/?$/i, '/');
+        window.location.replace(base + 'admin.html');
+        return;
+      }
+      window.location.replace('./');
+    })();
+  </script>
+</head>
+<body style="background:#070709;color:#e4e4e7;font-family:sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;">
+  <p>Đang chuyển hướng...</p>
+</body>
+</html>
