@@ -1,157 +1,1501 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin — DANGHUY PHOTOGRAPHER</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <title>Đặng Văn Huy — DANGHUY Photographer | Visual Storyteller</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Playfair Display & Be Vietnam Pro -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
+
+  <!-- Three.js r128 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <script>
+    if (typeof tailwind !== 'undefined') {
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              obsidian: '#070709',
+              accent: 'var(--accent)',
+              silver: '#e4e4e7'
+            },
+            fontFamily: {
+              serif: ['"Playfair Display"', 'Georgia', 'serif'],
+              sans: ['"Be Vietnam Pro"', 'system-ui', 'sans-serif']
+            }
+          }
+        }
+      };
+    }
+  </script>
+
   <style>
-    body{font-family:system-ui,sans-serif;background:#0e1015;color:#f3f4f6;margin:0;padding:24px}
-    .wrap{max-width:1040px;margin:0 auto}
-    .panel{background:#171a22;border:1px solid #2b303c;padding:18px;margin-bottom:16px}
-    input,select,button{padding:10px 12px;background:#0e1015;color:#fff;border:1px solid #374151;margin:4px 0}
-    button.gold{background:#d4af37;color:#111;font-weight:700;border:none;cursor:pointer}
-    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
-    .card{background:#12151c;border:1px solid #282e3b;padding:10px}
-    .card img{width:100%;height:150px;object-fit:cover;display:block;margin-bottom:8px}
+    :root {
+      --bg: #070709;
+      --surface: rgba(18, 20, 26, 0.74);
+      --accent: #facc15;
+      --accent-soft: rgba(250, 204, 21, 0.2);
+      --accent-text: #111111;
+      --border: rgba(255, 255, 255, 0.12);
+      --silver: #e4e4e7;
+    }
+
+    /* 2. Noel Giáng Sinh */
+    body[data-theme="noel"] {
+      --bg: #11080a;
+      --surface: rgba(33, 15, 20, 0.76);
+      --accent: #e11d48;
+      --accent-soft: rgba(225, 29, 72, 0.22);
+      --accent-text: #ffffff;
+      --border: rgba(255, 180, 195, 0.18);
+    }
+
+    /* 3. Travel Đà Lạt */
+    body[data-theme="dalat"] {
+      --bg: #081210;
+      --surface: rgba(16, 32, 27, 0.76);
+      --accent: #d97706;
+      --accent-soft: rgba(217, 119, 6, 0.22);
+      --accent-text: #ffffff;
+      --border: rgba(167, 215, 197, 0.18);
+    }
+
+    /* 4. Tết Holiday */
+    body[data-theme="tet"] {
+      --bg: #160806;
+      --surface: rgba(42, 16, 11, 0.78);
+      --accent: #fbbf24;
+      --accent-soft: rgba(251, 191, 36, 0.24);
+      --accent-text: #7f1d1d;
+      --border: rgba(251, 191, 36, 0.24);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--silver);
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+      margin: 0;
+      transition: background-color 0.45s ease;
+    }
+
+    /* Nền 3D Three.js & Fallback 2D */
+    #bg-canvas, #fallback-2d-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+      display: block;
+    }
+
+    body.effects-off #bg-canvas,
+    body.effects-off #fallback-2d-canvas,
+    body.effects-off .intro-smoke-layer,
+    body.effects-off .intro-halo {
+      display: none !important;
+    }
+
+    .cinema-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(7, 7, 9, 0.08) 0%, rgba(7, 7, 9, 0.68) 72%, rgba(7, 7, 9, 0.95) 100%),
+        linear-gradient(180deg, rgba(7, 7, 9, 0.52) 0%, rgba(7, 7, 9, 0.06) 38%, rgba(7, 7, 9, 0.78) 100%);
+    }
+
+    .content-layer { position: relative; z-index: 10; }
+
+    /* Glassmorphism */
+    .glass-card {
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      transition: transform 0.18s ease-out, border-color 0.3s ease, box-shadow 0.3s ease, background 0.4s ease;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    .glass-card:hover {
+      border-color: var(--accent);
+      box-shadow: 0 26px 65px rgba(0, 0, 0, 0.62), 0 0 28px var(--accent-soft);
+    }
+
+    .glass-nav {
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .accent-text { color: var(--accent); }
+
+    .btn-accent {
+      background: var(--accent);
+      color: var(--accent-text);
+      box-shadow: 0 0 24px var(--accent-soft);
+      transition: transform 0.15s ease, filter 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-accent:hover { filter: brightness(1.08); }
+    .btn-accent:active { transform: scale(0.97); }
+
+    .nav-tab {
+      color: #d4d4d8;
+      transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+    .nav-tab:hover { color: #ffffff; }
+    .nav-tab.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+    }
+
+    .tab-view { display: none; animation: viewFadeIn 0.38s cubic-bezier(0.22, 1, 0.36, 1); }
+    .tab-view.active { display: block; }
+
+    @keyframes viewFadeIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .tilt-inner { transform: translateZ(16px); }
+
+    .hero-gradient-text {
+      background: linear-gradient(118deg, #ffffff 8%, var(--accent) 58%, #fff8dc 94%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    /* ===================================================================== */
+    /* LOGO CHUẨN 485x202 — KHÔNG VIỀN CONG, CHỈ HIỆU ỨNG GOLD ĐỔ          */
+    /* ===================================================================== */
+    .logo-gold-frame {
+      position: relative;
+      width: 485px;
+      max-width: 100%;
+      aspect-ratio: 485 / 202;
+      border-radius: 0;
+      overflow: hidden;
+      background: #09090b;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      filter:
+        drop-shadow(0 16px 32px rgba(212, 175, 55, 0.34))
+        drop-shadow(0 5px 12px rgba(250, 204, 21, 0.22));
+      transition: transform 0.25s ease, filter 0.3s ease;
+    }
+
+    .logo-gold-frame:hover {
+      transform: translateY(-2px);
+      filter:
+        drop-shadow(0 20px 42px rgba(250, 204, 21, 0.48))
+        drop-shadow(0 6px 16px rgba(212, 175, 55, 0.35));
+    }
+
+    .logo-gold-frame img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 0;
+      pointer-events: none;
+    }
+
+    /* Lớp ánh vàng (gold) đổ sắc cạnh qua logo */
+    .logo-gold-frame::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(
+        125deg,
+        rgba(255, 240, 168, 0.44) 0%,
+        rgba(212, 175, 55, 0.16) 32%,
+        rgba(212, 175, 55, 0.02) 62%,
+        rgba(180, 132, 24, 0.32) 100%
+      );
+      mix-blend-mode: screen;
+    }
+
+    .logo-gold-frame.lucky-pulse {
+      animation: luckyGoldPulse 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes luckyGoldPulse {
+      0%   { transform: scale(0.95); filter: brightness(1.55) drop-shadow(0 0 28px rgba(250, 204, 21, 0.85)); }
+      50%  { transform: scale(1.045); filter: brightness(1.25) drop-shadow(0 0 46px rgba(250, 204, 21, 0.75)); }
+      100% { transform: scale(1); filter: drop-shadow(0 16px 32px rgba(212, 175, 55, 0.34)); }
+    }
+
+    .nav-logo-gold {
+      position: relative;
+      height: 46px;
+      aspect-ratio: 485 / 202;
+      width: auto;
+      border-radius: 0;
+      overflow: hidden;
+      background: #09090b;
+      filter: drop-shadow(0 6px 14px rgba(212, 175, 55, 0.35));
+    }
+
+    .nav-logo-gold img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 0;
+    }
+
+    .nav-logo-gold::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(125deg, rgba(255, 240, 168, 0.35), transparent 60%, rgba(212, 175, 55, 0.25));
+      mix-blend-mode: screen;
+    }
+
+    /* ===================================================================== */
+    /* INTRO 3 GIÂY (ĐỘC LẬP)                                                */
+    /* ===================================================================== */
+    #intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 48%, rgba(18, 19, 26, 0.95) 0%, rgba(5, 5, 8, 0.99) 65%, #020204 100%);
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.65s ease, transform 0.65s ease;
+    }
+
+    #intro-overlay.intro-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: scale(1.03);
+    }
+
+    .intro-smoke-layer {
+      position: absolute;
+      inset: -35%;
+      pointer-events: none;
+      filter: blur(64px);
+      opacity: 0.7;
+      mix-blend-mode: screen;
+    }
+
+    .intro-smoke-1 {
+      background:
+        radial-gradient(circle at 30% 45%, var(--accent-soft) 0%, transparent 45%),
+        radial-gradient(circle at 72% 58%, color-mix(in srgb, var(--accent) 26%, transparent) 0%, transparent 50%);
+      animation: smokeDriftA 12s ease-in-out infinite alternate;
+    }
+
+    .intro-smoke-2 {
+      background:
+        radial-gradient(circle at 65% 32%, color-mix(in srgb, var(--accent) 20%, rgba(255, 255, 255, 0.14)) 0%, transparent 48%),
+        radial-gradient(circle at 28% 68%, rgba(255, 255, 255, 0.08) 0%, transparent 44%);
+      animation: smokeDriftB 16s ease-in-out infinite alternate;
+    }
+
+    @keyframes smokeDriftA { 0% { transform: translate(-4%, -3%) scale(1); } 100% { transform: translate(3%, 4%) scale(1.08); } }
+    @keyframes smokeDriftB { 0% { transform: translate(4%, 3%) scale(1.04); } 100% { transform: translate(-3%, -4%) scale(1.02); } }
+
+    .intro-halo {
+      position: absolute;
+      width: 485px;
+      max-width: 92vw;
+      height: 202px;
+      background: radial-gradient(ellipse at center, var(--accent-soft) 0%, transparent 72%);
+      filter: blur(36px);
+      pointer-events: none;
+      animation: haloPulse 3s ease-in-out infinite;
+    }
+
+    @keyframes haloPulse { 0%, 100% { opacity: 0.65; } 50% { opacity: 1; } }
+
+    .intro-progress-track {
+      width: min(260px, 72vw);
+      height: 3px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+
+    .intro-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.7), var(--accent));
+      box-shadow: 0 0 12px var(--accent);
+      animation: introProgress3s 3s linear forwards;
+    }
+
+    @keyframes introProgress3s { from { width: 0%; } to { width: 100%; } }
+
+    /* ===================================================================== */
+    /* HIỆU ỨNG LUCKY BURST                                                  */
+    /* ===================================================================== */
+    .lucky-burst-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 90;
+      overflow: hidden;
+    }
+
+    .lucky-flash {
+      position: fixed;
+      width: 130px;
+      height: 130px;
+      transform: translate(-50%, -50%) scale(0.3);
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.92) 0%, var(--accent) 30%, transparent 72%);
+      opacity: 0.9;
+      pointer-events: none;
+      animation: luckyFlashExpand 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes luckyFlashExpand {
+      0%   { transform: translate(-50%, -50%) scale(0.3); opacity: 0.9; }
+      100% { transform: translate(-50%, -50%) scale(5.4); opacity: 0; }
+    }
+
+    .lucky-particle {
+      position: fixed;
+      width: var(--p-size, 10px);
+      height: var(--p-size, 10px);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      animation: luckyParticleFly var(--p-dur, 900ms) cubic-bezier(0.12, 0.78, 0.32, 1) forwards;
+      filter: drop-shadow(0 0 8px var(--p-color, #facc15));
+    }
+
+    @keyframes luckyParticleFly {
+      0%   { opacity: 1; transform: translate(-50%, -50%) scale(0.4) rotate(0deg); }
+      70%  { opacity: 0.95; }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px))) scale(1.15) rotate(var(--rot, 180deg)); }
+    }
+
+    /* Lightbox & Toast */
+    #lightbox { opacity: 0; pointer-events: none; transition: opacity 0.28s ease; }
+    #lightbox.open { opacity: 1; pointer-events: auto; }
+
+    #toast {
+      position: fixed;
+      bottom: 26px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      opacity: 0;
+      z-index: 80;
+      pointer-events: none;
+      transition: all 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+    /* Nền ảnh công khai sau phần giới thiệu khách hàng */
+    .customer-public-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .customer-public-backdrop img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: blur(12px) saturate(1.15);
+      transform: scale(1.1);
+      opacity: 0.32;
+      transition: opacity 0.6s ease;
+    }
+    .customer-public-backdrop::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(10, 11, 14, 0.72), rgba(10, 11, 14, 0.92));
+    }
   </style>
 </head>
-<body>
-<div class="wrap">
-  <h1>ADMIN — DANGHUY PHOTOGRAPHER</h1>
-  <div id="authBox" class="panel">
-    <h3>Đăng nhập Chủ sở hữu</h3>
-    <input id="email" type="email" placeholder="Email Admin" />
-    <input id="password" type="password" placeholder="Mật khẩu" />
-    <button class="gold" onclick="login()">Đăng nhập</button>
-  </div>
+<body data-theme="default" class="antialiased selection:bg-amber-400/30 selection:text-white">
 
-  <div id="appBox" style="display:none">
-    <div class="panel">
-      <h3>1. Tạo bộ ảnh</h3>
-      <input id="gTitle" placeholder="Tên bộ ảnh (VD: Đà Lạt Nàng Thơ)" />
-      <input id="gCustomer" placeholder="Tên khách hàng" />
-      <select id="gVis">
-        <option value="PRIVATE">PRIVATE (Riêng tư)</option>
-        <option value="LINK_ONLY">LINK_ONLY (QR / Code)</option>
-        <option value="PUBLIC">PUBLIC (Hiện ở Giới thiệu & Đầu trang)</option>
-      </select>
-      <label><input id="gConsent" type="checkbox" checked /> Đã có đồng ý công khai</label><br/>
-      <button class="gold" onclick="createGallery()">Tạo bộ ảnh</button>
-      <button onclick="logout()">Đăng xuất</button>
-    </div>
-
-    <div class="panel">
-      <h3>2. Tải ảnh lên & Sinh mã truy cập (Code / QR)</h3>
-      <select id="gSelect"></select>
-      <input id="photoFiles" type="file" accept="image/*" multiple />
-      <label><input id="pPublic" type="checkbox" checked /> Bật hiển thị công khai (PUBLIC)</label><br/>
-      <button class="gold" onclick="uploadPhotos()">Upload ảnh</button>
-      <button onclick="genCode()">Tạo mã Code khách</button>
-      <div id="codeOut" style="margin-top:8px;color:#f5d061"></div>
-    </div>
-
-    <div class="panel">
-      <h3>3. Danh sách bộ ảnh & Ảnh</h3>
-      <div id="galleryList" class="grid"></div>
+  
+  <!-- MÀN HÌNH ĐĂNG NHẬP ADMIN -->
+  <div id="admin-auth-gate" class="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-[#050508]/95 backdrop-blur-xl">
+    <div class="glass-card rounded-3xl p-7 sm:p-10 max-w-md w-full space-y-6 text-center">
+      <div class="logo-gold-frame mx-auto">
+        <img src="1.png" width="485" height="202" alt="DANGHUY Admin Logo" onerror="this.onerror=null;this.src='1.png';" />
+      </div>
+      <div class="space-y-1">
+        <span class="text-xs tracking-[0.22em] uppercase accent-text font-semibold">Admin Control Center</span>
+        <h1 class="font-serif text-2xl sm:text-3xl text-white font-semibold">Đăng nhập Quản trị</h1>
+        <p class="text-xs text-zinc-400">Đường dẫn: <code class="text-amber-300">.../DangHuyPT/admin</code></p>
+      </div>
+      <div class="space-y-3 text-left">
+        <label class="block text-xs uppercase tracking-wider text-zinc-400">Mật khẩu quản trị</label>
+        <input
+          id="admin-pass-input"
+          type="password"
+          placeholder="Nhập mật khẩu..."
+          onkeydown="if(event.key==='Enter') verifyAdminPass()"
+          class="w-full bg-black/60 text-white border border-white/15 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-amber-400"
+        />
+        <p id="admin-auth-err" class="text-xs text-rose-400 min-h-[18px]"></p>
+        <button type="button" onclick="verifyAdminPass()" class="w-full py-3 rounded-xl btn-accent font-semibold text-sm">
+          Vào Trung tâm điều khiển
+        </button>
+      </div>
+      <a href="./" class="inline-block text-xs text-zinc-400 hover:text-white underline">← Quay về trang người dùng</a>
     </div>
   </div>
-</div>
 
-<script>
-  const SUPABASE_URL = "https://YOUR_PROJECT.supabase.co";
-  const SUPABASE_ANON_KEY = "YOUR_ANON_KEY";
-  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  <!-- Lucky Burst Layer -->
+  <div id="lucky-burst-layer" class="lucky-burst-layer" aria-hidden="true"></div>
 
-  async function login() {
-    const { error } = await sb.auth.signInWithPassword({
-      email: email.value.trim(),
-      password: password.value
-    });
-    if (error) return alert(error.message);
-    initApp();
-  }
-  async function logout() { await sb.auth.signOut(); location.reload(); }
+  <!-- Nền 3D Three.js + Fallback 2D -->
+  <canvas id="bg-canvas"></canvas>
+  <canvas id="fallback-2d-canvas" style="display:none;"></canvas>
+  <div class="cinema-vignette"></div>
 
-  async function initApp() {
-    const { data: { session } } = await sb.auth.getSession();
-    if (!session) return;
-    authBox.style.display = "none";
-    appBox.style.display = "block";
-    loadGalleries();
-  }
+  <!-- Toast -->
+  <div id="toast" class="px-5 py-2.5 rounded-full glass-card text-sm text-white font-medium flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full" style="background: var(--accent);"></span>
+    <span id="toast-text">Đã cập nhật!</span>
+  </div>
 
-  async function createGallery() {
-    const { error } = await sb.from("galleries").insert({
-      title: gTitle.value.trim() || "Bộ ảnh mới",
-      customer_name: gCustomer.value.trim() || "Khách hàng",
-      visibility: gVis.value,
-      consent_approved: gConsent.checked,
-      shoot_date: new Date().toISOString().slice(0,10)
-    });
-    if (error) return alert(error.message);
-    loadGalleries();
-  }
+  <!-- Lightbox -->
+  <div id="lightbox" class="fixed inset-0 z-[90] bg-black/92 backdrop-blur-md flex items-center justify-center p-4 sm:p-8" onclick="closeLightbox()">
+    <div class="relative max-w-5xl w-full flex flex-col items-center gap-4" onclick="event.stopPropagation()">
+      <button type="button" onclick="closeLightbox()" class="self-end px-4 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white text-sm border border-white/15">Đóng ✕</button>
+      <img id="lightbox-img" src="" alt="" class="max-h-[75vh] w-auto border border-white/15 shadow-2xl object-contain bg-black" />
+      <div class="text-center">
+        <h4 id="lightbox-title" class="font-serif text-xl sm:text-2xl text-white font-semibold"></h4>
+        <p id="lightbox-desc" class="text-sm text-zinc-400 mt-1"></p>
+      </div>
+    </div>
+  </div>
 
-  async function uploadPhotos() {
-    const gid = gSelect.value;
-    const files = [...photoFiles.files];
-    if (!gid || !files.length) return alert("Chọn bộ ảnh và ảnh.");
-    for (const f of files) {
-      const path = `${gid}/${Date.now()}_${f.name.replace(/\s+/g,'_')}`;
-      const up = await sb.storage.from("public-media").upload(path, f);
-      if (up.error) { alert(up.error.message); continue; }
-      const { data } = sb.storage.from("public-media").getPublicUrl(path);
-      const dims = await getDims(f);
-      await sb.from("photos").insert({
-        gallery_id: gid,
-        public_url: data.publicUrl,
-        caption: f.name,
-        orientation: dims.ratio < 0.92 ? "portrait" : (dims.ratio > 1.25 ? "landscape" : "square"),
-        is_public_selected: pPublic.checked
+  <!-- HEADER -->
+  <header class="fixed top-0 left-0 right-0 z-40 glass-nav">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-3">
+      <button type="button" onclick="switchTab('home')" class="flex items-center shrink-0 focus:outline-none" aria-label="Trang chủ DANGHUY Photographer">
+        <span class="nav-logo-gold">
+          <img
+            id="site-logo"
+            src="1.png"
+            width="485"
+            height="202"
+            alt="DANGHUY Photographer Logo"
+            onerror="this.onerror=null;this.src='1.png';"
+          />
+        </span>
+      </button>
+
+      <nav class="hidden lg:flex items-center gap-1.5 text-sm font-medium">
+        <button type="button" data-tab="admin" onclick="switchTab('admin')" class="nav-tab active px-3.5 py-2 rounded-full border border-transparent">Trung tâm điều khiển</button>
+        <button type="button" data-tab="portfolio" onclick="switchTab('portfolio')" class="nav-tab px-3.5 py-2 rounded-full border border-transparent">Xem Portfolio</button>
+        <button type="button" data-tab="customer" onclick="switchTab('customer')" class="nav-tab px-3.5 py-2 rounded-full border border-transparent">Xem mã QR</button>
+        <a href="./" class="nav-tab px-3.5 py-2 rounded-full border border-white/10">Trang chủ (index)</a>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          type="button"
+          id="fx-toggle-btn"
+          onclick="toggleEffects()"
+          class="px-3 py-1.5 rounded-full border border-white/15 bg-black/50 text-xs text-zinc-200 hover:text-white"
+        >
+          Hiệu ứng: Bật
+        </button>
+        <button
+          type="button"
+          onclick="toggleMobileMenu()"
+          aria-label="Mở menu"
+          class="lg:hidden p-2 rounded-xl border border-white/15 bg-black/50 text-zinc-200 hover:text-white"
+        >
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobile-menu" class="hidden lg:hidden border-t border-white/10 bg-black/90 backdrop-blur-xl px-4 py-3">
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-sm font-medium">
+        <button type="button" data-tab="home" onclick="switchTab('home');toggleMobileMenu(false)" class="nav-tab active px-3 py-2.5 rounded-xl border border-transparent text-left">Trang chủ</button>
+        <button type="button" data-tab="portfolio" onclick="switchTab('portfolio');toggleMobileMenu(false)" class="nav-tab px-3 py-2.5 rounded-xl border border-transparent text-left">Portfolio</button>
+        <button type="button" data-tab="customer" onclick="switchTab('customer');toggleMobileMenu(false)" class="nav-tab px-3 py-2.5 rounded-xl border border-transparent text-left">Bộ ảnh của tôi</button>
+        <button type="button" data-tab="admin" onclick="switchTab('admin');toggleMobileMenu(false)" class="nav-tab px-3 py-2.5 rounded-xl border border-transparent text-left">Quản trị</button>
+        <button type="button" data-tab="contact" onclick="switchTab('contact');toggleMobileMenu(false)" class="nav-tab px-3 py-2.5 rounded-xl border border-transparent text-left">Liên hệ</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="content-layer pt-24 sm:pt-28 pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+
+    <!-- TAB 1: TRANG CHỦ -->
+    <section id="tab-home" class="tab-view space-y-16 sm:space-y-24">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center min-h-[68vh] pt-4">
+        <div class="lg:col-span-6 text-center lg:text-left space-y-5">
+          <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-white/15 bg-black/45 backdrop-blur-md">
+            <span class="w-2 h-2 rounded-full animate-pulse" style="background: var(--accent);"></span>
+            <span class="text-xs sm:text-sm tracking-[0.2em] uppercase accent-text font-medium">Photographer &nbsp;|&nbsp; Visual Storyteller</span>
+          </div>
+
+          <h1 class="font-serif text-4xl sm:text-6xl font-bold leading-[1.06] hero-gradient-text">ĐẶNG VĂN HUY</h1>
+          <p class="font-serif italic text-xl sm:text-2xl text-zinc-100/95">“Lưu giữ khoảnh khắc, kể chuyện bằng hình ảnh.”</p>
+          <p class="max-w-2xl mx-auto lg:mx-0 text-sm sm:text-base text-zinc-300/90 font-light leading-relaxed">
+            Tôi là Đặng Văn Huy, một người yêu nhiếp ảnh và đam mê kể chuyện bằng hình ảnh. Tôi tìm kiếm vẻ đẹp trong ánh sáng, màu sắc và những khoảnh khắc đời thường, để biến mỗi khung hình thành một kỷ niệm có thể lưu giữ lâu dài.
+          </p>
+
+          <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 pt-2">
+            <button type="button" onclick="switchTab('portfolio')" class="w-full sm:w-auto px-7 py-3.5 rounded-full btn-accent font-semibold text-sm sm:text-base">Khám phá Portfolio</button>
+            <button type="button" onclick="switchTab('customer')" class="w-full sm:w-auto px-7 py-3.5 rounded-full glass-card text-white font-medium text-sm sm:text-base">Nhập mã QR / Xem ảnh</button>
+          </div>
+        </div>
+
+        <!-- Khung Logo 485x202 kế bên phần giới thiệu (nhấn đúp đổi mùa + Lucky) -->
+        <div class="lg:col-span-6 flex justify-center lg:justify-end">
+          <div
+            id="hero-logo-frame"
+            class="logo-gold-frame"
+            ondblclick="cycleThemeWithLucky(event)"
+            ontouchend="handleHeroLogoTap(event)"
+          >
+            <img
+              id="hero-banner"
+              src="1.png"
+              width="485"
+              height="202"
+              alt="DANGHUY Photographer Logo"
+              onerror="this.onerror=null;this.src='1.png';"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Lời giới thiệu -->
+      <div class="glass-card rounded-3xl p-7 sm:p-12 tilt-card" data-tilt>
+        <div class="tilt-inner max-w-4xl">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="h-px w-10" style="background: var(--accent);"></span>
+            <span class="text-xs tracking-[0.24em] uppercase accent-text font-semibold">01 / Câu chuyện</span>
+          </div>
+          <h2 class="font-serif text-3xl sm:text-4xl text-white font-semibold mb-5">Lời giới thiệu</h2>
+          <p class="text-base sm:text-lg text-zinc-200/95 font-light leading-[1.9]">
+            Xin chào, tôi là <span class="accent-text font-medium">Đặng Văn Huy</span>. Tôi yêu thích nhiếp ảnh và xem mỗi bức ảnh là một cách lưu giữ cảm xúc, câu chuyện và những khoảnh khắc đáng nhớ. Với tôi, nhiếp ảnh không chỉ là việc ghi lại một khung hình đẹp, mà còn là quá trình quan sát, cảm nhận ánh sáng, màu sắc và tìm ra góc nhìn riêng cho từng câu chuyện.
+          </p>
+        </div>
+      </div>
+
+      <!-- 4 Thẻ Phong cách & Định hướng -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <article class="glass-card rounded-3xl p-7 tilt-card" data-tilt>
+          <div class="tilt-inner">
+            <h3 class="font-serif text-2xl text-white font-semibold mb-2.5">Lĩnh vực quan tâm</h3>
+            <p class="text-zinc-300 font-light leading-relaxed">Chân dung, đời sống, thiên nhiên và khoảnh khắc thường ngày.</p>
+          </div>
+        </article>
+        <article class="glass-card rounded-3xl p-7 tilt-card" data-tilt>
+          <div class="tilt-inner">
+            <h3 class="font-serif text-2xl text-white font-semibold mb-2.5">Phong cách</h3>
+            <p class="text-zinc-300 font-light leading-relaxed">Tự nhiên, điện ảnh, giàu cảm xúc, Nàng thơ.</p>
+          </div>
+        </article>
+        <article class="glass-card rounded-3xl p-7 tilt-card" data-tilt>
+          <div class="tilt-inner">
+            <h3 class="font-serif text-2xl text-white font-semibold mb-2.5">Định hướng</h3>
+            <p class="text-zinc-300 font-light leading-relaxed">Hướng đến hình ảnh tự nhiên, có chiều sâu; không ngừng học hỏi, thử nghiệm cách chụp, ánh sáng, bố cục và hậu kỳ.</p>
+          </div>
+        </article>
+        <article class="glass-card rounded-3xl p-7 tilt-card" data-tilt>
+          <div class="tilt-inner">
+            <h3 class="font-serif text-2xl text-white font-semibold mb-2.5">Điều tôi theo đuổi</h3>
+            <p class="text-zinc-300 font-light leading-relaxed">Một bức ảnh giá trị không chỉ ở kỹ thuật mà ở cảm xúc nó truyền tải — chỉn chu, chân thật và ý nghĩa với người trong khung hình.</p>
+          </div>
+        </article>
+      </div>
+
+      <!-- Phụ lục 5.png -->
+      <div class="glass-card rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-6">
+        <img
+          src="5.png"
+          alt="Tài nguyên 5.png"
+          onerror="this.onerror=null;this.src='https://placehold.co/240x150/09090b/facc15?text=5.png';"
+          class="w-full sm:w-56 aspect-[16/10] object-cover border border-white/15 bg-black"
+        />
+        <div class="space-y-1 text-center sm:text-left">
+          <p class="font-serif italic text-xl text-zinc-100">“Cảm ơn bạn đã ghé thăm portfolio của tôi. Hy vọng những khung hình tại đây sẽ giúp bạn cảm nhận được góc nhìn, sự sáng tạo và hành trình tôi đang theo đuổi qua nhiếp ảnh.”</p>
+          <p class="text-xs tracking-[0.22em] uppercase accent-text font-semibold pt-1">— Đặng Văn Huy —</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PORTFOLIO CÔNG KHAI -->
+    <section id="tab-portfolio" class="tab-view space-y-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <span class="text-xs tracking-[0.24em] uppercase accent-text font-semibold block mb-2">Portfolio</span>
+          <h2 class="font-serif text-3xl sm:text-4xl text-white font-semibold">Những khung hình được chọn lọc</h2>
+        </div>
+        <div id="portfolio-filters" class="flex flex-wrap gap-2">
+          <button type="button" onclick="filterPortfolio('Tất cả')" class="filter-btn active px-3.5 py-1.5 rounded-full text-xs font-medium border border-white/15 btn-accent">Tất cả</button>
+          <button type="button" onclick="filterPortfolio('Chân dung')" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium border border-white/15 bg-black/40 text-zinc-300 hover:text-white">Chân dung</button>
+          <button type="button" onclick="filterPortfolio('Nàng thơ')" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium border border-white/15 bg-black/40 text-zinc-300 hover:text-white">Nàng thơ</button>
+          <button type="button" onclick="filterPortfolio('Đời sống')" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium border border-white/15 bg-black/40 text-zinc-300 hover:text-white">Đời sống</button>
+          <button type="button" onclick="filterPortfolio('Thiên nhiên')" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium border border-white/15 bg-black/40 text-zinc-300 hover:text-white">Thiên nhiên</button>
+        </div>
+      </div>
+      <div id="portfolio-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
+
+    <!-- TAB 3: BỘ ẢNH CỦA TÔI (KHÁCH HÀNG / QR + NỀN ẢNH CÔNG KHAI) -->
+    <section id="tab-customer" class="tab-view space-y-8">
+      <div class="glass-card rounded-3xl p-7 sm:p-10 max-w-3xl mx-auto">
+        <span class="text-xs tracking-[0.24em] uppercase accent-text font-semibold block mb-2">Dành cho khách hàng</span>
+        <h2 class="font-serif text-3xl sm:text-4xl text-white font-semibold mb-3">Truy cập bộ ảnh bằng mã QR</h2>
+        <p class="text-sm text-zinc-300 mb-6">
+          Mã mẫu:
+          <button type="button" onclick="quickFillCode('DALAT2026')" class="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-amber-300 font-mono text-xs ml-1">DALAT2026</button>
+          <button type="button" onclick="quickFillCode('TET2026')" class="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-amber-300 font-mono text-xs">TET2026</button>
+          <button type="button" onclick="quickFillCode('NOEL2026')" class="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-amber-300 font-mono text-xs">NOEL2026</button>
+          <button type="button" onclick="quickFillCode('STUDIO26')" class="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-amber-300 font-mono text-xs">STUDIO26</button>
+        </p>
+
+        <div class="flex flex-col sm:flex-row gap-3">
+          <input
+            type="text"
+            id="access-code-input"
+            placeholder="Nhập mã truy cập (VD: DALAT2026)"
+            onkeydown="if(event.key==='Enter') unlockGallery()"
+            class="flex-1 bg-black/55 text-white border border-white/15 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-amber-400"
+          />
+          <button type="button" onclick="unlockGallery()" class="px-6 py-3 rounded-xl btn-accent font-semibold text-sm shrink-0">Mở bộ ảnh</button>
+        </div>
+        <p id="customer-msg" class="mt-3 text-sm text-rose-400 min-h-[20px]"></p>
+      </div>
+
+      <div id="customer-gallery-result" class="max-w-4xl mx-auto"></div>
+    </section>
+
+    <!-- TAB 4: QUẢN TRỊ (OWNER / ADMIN + UPLOAD XEM TRƯỚC) -->
+    <section id="tab-admin" class="tab-view active space-y-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <span class="text-xs tracking-[0.24em] uppercase accent-text font-semibold block mb-2">Owner / Admin</span>
+          <h2 class="font-serif text-3xl sm:text-4xl text-white font-semibold">Bảng điều khiển Quản trị</h2>
+        </div>
+        <label class="px-5 py-2.5 rounded-xl btn-accent font-semibold text-sm cursor-pointer shrink-0">
+          + Tải ảnh lên xem trước
+          <input id="upload-input" type="file" accept="image/*" multiple class="hidden" onchange="handleUploadPreview(event)" />
+        </label>
+      </div>
+
+      
+      <!-- KẾT NỐI SUPABASE (TỰ ĐỘNG LƯU, KHÔNG CẦN DÁN LẠI LẦN SAU) -->
+      <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-5 border border-amber-400/25">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="text-xs tracking-[0.22em] uppercase accent-text font-semibold">Supabase Integration</span>
+            <h3 class="font-serif text-2xl text-white font-semibold">Kết nối Supabase (Lưu tự động)</h3>
+            <p class="text-xs text-zinc-400 mt-1">Lưu trực tiếp trên trình duyệt — các lần mở sau không cần dán lại link hay code.</p>
+          </div>
+          <span id="sb-status-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-zinc-800 text-zinc-300 border border-white/10 self-start sm:self-auto">Chưa kết nối</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1.5">Supabase Project URL</label>
+            <input id="sb-url" type="url" placeholder="https://xxxx.supabase.co" class="w-full bg-black/55 text-white border border-white/15 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-amber-400" />
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1.5">Anon / Publishable Key</label>
+            <input id="sb-key" type="password" placeholder="eyJhbGciOi..." class="w-full bg-black/55 text-white border border-white/15 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-amber-400" />
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1.5">Tên bảng (Table)</label>
+            <input id="sb-table" type="text" value="galleries" placeholder="galleries" class="w-full bg-black/55 text-white border border-white/15 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-amber-400" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1.5">Hoặc dán nhanh đoạn Config / Code Supabase (JSON hoặc JS snippet)</label>
+          <textarea id="sb-code" rows="3" placeholder='VD: const SUPABASE_URL = "https://..."; const SUPABASE_ANON_KEY = "...";' class="w-full bg-black/55 text-amber-200 font-mono border border-white/15 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-amber-400"></textarea>
+        </div>
+
+        <div class="flex flex-wrap gap-3">
+          <button type="button" onclick="saveAndConnectSupabase()" class="px-5 py-2.5 rounded-xl btn-accent font-semibold text-sm">Lưu &amp; Kết nối Supabase</button>
+          <button type="button" onclick="pullFromSupabase()" class="px-4 py-2.5 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-sm text-white">Đồng bộ bộ ảnh về</button>
+          <button type="button" onclick="clearSupabaseCfg()" class="px-4 py-2.5 rounded-xl border border-rose-400/30 bg-rose-500/10 hover:bg-rose-500/20 text-sm text-rose-200">Xoá cấu hình đã lưu</button>
+        </div>
+      </div>
+
+      <div id="upload-preview-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+        <div class="glass-card rounded-2xl p-6">
+          <div id="stat-total" class="font-serif text-4xl font-bold accent-text mb-1">0</div>
+          <div class="text-sm text-zinc-400">Tổng số bộ ảnh</div>
+        </div>
+        <div class="glass-card rounded-2xl p-6">
+          <div id="stat-public" class="font-serif text-4xl font-bold text-emerald-400 mb-1">0</div>
+          <div class="text-sm text-zinc-400">Bộ ảnh công khai</div>
+        </div>
+        <div class="glass-card rounded-2xl p-6">
+          <div id="stat-private" class="font-serif text-4xl font-bold text-sky-400 mb-1">0</div>
+          <div class="text-sm text-zinc-400">Bộ ảnh riêng tư / QR</div>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-3xl p-5 sm:p-7 overflow-x-auto">
+        <h3 class="font-serif text-xl text-white font-semibold mb-4">Quản lý bộ ảnh &amp; Quyền riêng tư</h3>
+        <table class="w-full text-left text-sm min-w-[640px]">
+          <thead>
+            <tr class="border-b border-white/10 text-zinc-400 text-xs uppercase tracking-wider">
+              <th class="py-3 pr-4">Bộ ảnh</th>
+              <th class="py-3 pr-4">Danh mục</th>
+              <th class="py-3 pr-4">Ngày chụp</th>
+              <th class="py-3 pr-4">Mã QR</th>
+              <th class="py-3 pr-4">Trạng thái</th>
+              <th class="py-3 text-right">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="admin-table-body" class="divide-y divide-white/5"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 5: LIÊN HỆ -->
+    <section id="tab-contact" class="tab-view space-y-8">
+      <div class="max-w-4xl mx-auto">
+        <div class="text-center mb-10">
+          <span class="text-xs tracking-[0.24em] uppercase accent-text font-semibold block mb-2">Kết nối</span>
+          <h2 class="font-serif text-3xl sm:text-4xl text-white font-semibold mb-3">Thông tin liên hệ</h2>
+        </div>
+
+        <div class="glass-card rounded-3xl p-6 sm:p-10">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div class="p-5 rounded-2xl bg-white/[0.03] border border-white/10">
+              <p class="text-xs uppercase tracking-widest text-zinc-400 mb-2">Nhiếp ảnh gia</p>
+              <p class="font-serif text-xl text-white font-semibold mb-1">Đặng Văn Huy</p>
+              <p class="text-xs accent-text">Photographer | Visual Storyteller</p>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col justify-between gap-4">
+              <div>
+                <p class="text-xs uppercase tracking-widest text-zinc-400 mb-2">Số điện thoại</p>
+                <a href="tel:0915639044" class="text-lg font-semibold text-white hover:text-amber-300">0915639044</a>
+              </div>
+              <div class="flex gap-2">
+                <a href="tel:0915639044" class="flex-1 text-center px-3 py-2 rounded-xl btn-accent text-xs font-semibold">Gọi ngay</a>
+                <button type="button" onclick="copyText('0915639044', 'Đã sao chép số điện thoại!')" class="px-3 py-2 rounded-xl border border-white/15 bg-white/5 text-xs text-zinc-200 hover:text-white">Sao chép</button>
+              </div>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col justify-between gap-4">
+              <div>
+                <p class="text-xs uppercase tracking-widest text-zinc-400 mb-2">Email</p>
+                <a href="mailto:dngh28102009@gmail.com" class="text-sm font-medium text-white hover:text-amber-300 break-all">dngh28102009@gmail.com</a>
+              </div>
+              <div class="flex gap-2">
+                <a href="mailto:dngh28102009@gmail.com" class="flex-1 text-center px-3 py-2 rounded-xl btn-accent text-xs font-semibold">Gửi email</a>
+                <button type="button" onclick="copyText('dngh28102009@gmail.com', 'Đã sao chép email!')" class="px-3 py-2 rounded-xl border border-white/15 bg-white/5 text-xs text-zinc-200 hover:text-white">Sao chép</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER VỚI LOGO end.png 485x202 -->
+  <footer class="content-layer border-t border-white/10 mt-10 pt-14 pb-10 px-4 sm:px-6 text-center bg-black/50 backdrop-blur-md">
+    <div class="max-w-4xl mx-auto flex flex-col items-center gap-5">
+      <div class="logo-gold-frame">
+        <img
+          src="end.png"
+          width="485"
+          height="202"
+          alt="DANGHUY Photographer End Logo"
+          onerror="this.onerror=null;this.src='1.png';"
+        />
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs sm:text-sm text-zinc-400">
+        <a href="tel:0915639044" class="hover:text-white transition-colors">0915639044</a>
+        <span class="text-white/20">•</span>
+        <a href="mailto:dngh28102009@gmail.com" class="hover:text-white transition-colors">dngh28102009@gmail.com</a>
+      </div>
+      <p class="text-xs text-zinc-500">&copy; 2026 <span class="text-zinc-300 font-medium">DANGHUY Photographer</span> — Đặng Văn Huy | Visual Storyteller.</p>
+    </div>
+  </footer>
+
+  <script>
+    const THEMES = {
+      default: { logo: '1.png', banner: '1.png', accentHex: 0xfacc15, rimHex: 0x9ec5fe, sparkColors: ['#facc15', '#fef08a', '#ffffff', '#f59e0b'] },
+      noel:    { logo: '2.png', banner: '2.png', accentHex: 0xe11d48, rimHex: 0x34d399, sparkColors: ['#e11d48', '#fb7185', '#ffffff', '#34d399'] },
+      dalat:   { logo: '3.png', banner: '3.png', accentHex: 0xd97706, rimHex: 0x2dd4bf, sparkColors: ['#d97706', '#fbbf24', '#ffffff', '#2dd4bf'] },
+      tet:     { logo: '4.png', banner: '4.png', accentHex: 0xfbbf24, rimHex: 0xef4444, sparkColors: ['#fbbf24', '#ef4444', '#fef08a', '#ffffff'] }
+    };
+    const THEME_ORDER = ['default', 'noel', 'dalat', 'tet'];
+    let currentThemeKey = 'default';
+    let lastHeroTapTime = 0;
+    let effectsEnabled = true;
+    let customerBgTimer = null;
+
+    let galleries = [
+      { id: 1, title: 'Nắng sớm cao nguyên', category: 'Thiên nhiên', date: '2026-10-15', img: 'photo1.jpg', code: 'DALAT2026', status: 'public', desc: 'Ánh nắng xuyên qua rừng thông sáng sớm.', fav: false },
+      { id: 2, title: 'Sắc xuân đoàn viên', category: 'Đời sống', date: '2026-01-20', img: 'photo2.jpg', code: 'TET2026', status: 'public', desc: 'Khoảnh khắc ấm áp ngày Tết cổ truyền.', fav: false },
+      { id: 3, title: 'Chân dung Nàng thơ', category: 'Nàng thơ', date: '2026-09-12', img: 'photo3.jpg', code: 'MUSE2026', status: 'public', desc: 'Tự nhiên, mềm mại và giàu cảm xúc điện ảnh.', fav: false },
+      { id: 4, title: 'Đêm Giáng Sinh lung linh', category: 'Chân dung', date: '2026-12-20', img: 'photo4.jpg', code: 'NOEL2026', status: 'public', desc: 'Ánh đèn bokeh ấm áp mùa lễ hội.', fav: false },
+      { id: 5, title: 'Góc phố bình yên', category: 'Đời sống', date: '2026-08-05', img: 'photo5.jpg', code: 'STREET26', status: 'public', desc: 'Những khoảnh khắc đời thường giản dị.', fav: false },
+      { id: 6, title: 'Concept Studio riêng', category: 'Chân dung', date: '2026-11-02', img: 'photo6.jpg', code: 'STUDIO26', status: 'link', desc: 'Chỉ xem qua đường dẫn/mã QR được cấp quyền.', fav: false }
+    ];
+    let activeCategory = 'Tất cả';
+
+    function showToast(text) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-text').textContent = text;
+      toast.classList.add('show');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    function copyText(text, message) {
+      try {
+        const el = document.createElement('textarea');
+        el.value = text;
+        el.style.position = 'fixed';
+        el.style.opacity = '0';
+        document.body.appendChild(el);
+        el.select();
+        document.execCommand('copy');
+        document.body.removeChild(el);
+        showToast(message);
+      } catch (e) {
+        showToast('Không thể sao chép.');
+      }
+    }
+
+    function toggleMobileMenu(force) {
+      const menu = document.getElementById('mobile-menu');
+      if (typeof force === 'boolean') menu.classList.toggle('hidden', !force);
+      else menu.classList.toggle('hidden');
+    }
+
+    function switchTab(tabKey) {
+      document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+      const target = document.getElementById('tab-' + tabKey);
+      if (target) target.classList.add('active');
+      document.querySelectorAll('.nav-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tabKey));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openLightbox(src, title, desc) {
+      const img = document.getElementById('lightbox-img');
+      img.onerror = function () {
+        this.onerror = null;
+        this.src = 'https://placehold.co/900x600/09090b/facc15?text=' + encodeURIComponent(src);
+      };
+      img.src = src;
+      document.getElementById('lightbox-title').textContent = title;
+      document.getElementById('lightbox-desc').textContent = desc || '';
+      document.getElementById('lightbox').classList.add('open');
+    }
+
+    function closeLightbox() { document.getElementById('lightbox').classList.remove('open'); }
+
+    function toggleEffects() {
+      effectsEnabled = !effectsEnabled;
+      document.body.classList.toggle('effects-off', !effectsEnabled);
+      document.getElementById('fx-toggle-btn').textContent = effectsEnabled ? 'Hiệu ứng: Bật' : 'Hiệu ứng: Tắt';
+      if (!effectsEnabled && customerBgTimer) {
+        clearInterval(customerBgTimer);
+        customerBgTimer = null;
+      }
+    }
+
+    function triggerLuckyBurst(originEl, colors) {
+      if (!effectsEnabled) return;
+      const layer = document.getElementById('lucky-burst-layer');
+      if (!layer || !originEl) return;
+      const rect = originEl.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+
+      const flash = document.createElement('div');
+      flash.className = 'lucky-flash';
+      flash.style.left = cx + 'px';
+      flash.style.top = cy + 'px';
+      layer.appendChild(flash);
+      setTimeout(() => flash.remove(), 750);
+
+      const starSVG = '<svg viewBox="0 0 24 24" fill="currentColor" class="w-full h-full"><path d="M12 1.5l2.8 7.7 7.7 2.8-7.7 2.8L12 22.5l-2.8-7.7L1.5 12l7.7-2.8L12 1.5z"/></svg>';
+      for (let i = 0; i < 24; i++) {
+        const p = document.createElement('div');
+        p.className = 'lucky-particle';
+        const angle = (Math.PI * 2 * i) / 24 + (Math.random() - 0.5) * 0.4;
+        const dist = 90 + Math.random() * 185;
+        const color = colors[i % colors.length];
+        const dur = 680 + Math.random() * 460;
+        p.style.left = cx + 'px';
+        p.style.top = cy + 'px';
+        p.style.color = color;
+        p.style.setProperty('--p-color', color);
+        p.style.setProperty('--p-size', (9 + Math.random() * 14).toFixed(1) + 'px');
+        p.style.setProperty('--dx', (Math.cos(angle) * dist).toFixed(1) + 'px');
+        p.style.setProperty('--dy', (Math.sin(angle) * dist - 16).toFixed(1) + 'px');
+        p.style.setProperty('--p-dur', dur.toFixed(0) + 'ms');
+        p.style.setProperty('--rot', ((Math.random() > 0.5 ? 1 : -1) * (120 + Math.random() * 240)).toFixed(0) + 'deg');
+        if (i % 3 === 0) p.innerHTML = starSVG;
+        else { p.style.borderRadius = '999px'; p.style.background = color; }
+        layer.appendChild(p);
+        setTimeout(() => p.remove(), dur + 60);
+      }
+    }
+
+    function setTheme(themeKey) {
+      const cfg = THEMES[themeKey] || THEMES.default;
+      currentThemeKey = themeKey;
+      document.body.setAttribute('data-theme', themeKey);
+      ['site-logo', 'hero-banner', 'intro-logo'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.src = cfg.logo;
+      });
+      if (goldLight) goldLight.color.setHex(cfg.accentHex);
+      if (rimLight) rimLight.color.setHex(cfg.rimHex);
+      if (goldMat) goldMat.color.setHex(cfg.accentHex);
+      if (wireMat) wireMat.color.setHex(cfg.accentHex);
+    }
+
+    function cycleThemeWithLucky(event) {
+      if (event) { event.preventDefault(); event.stopPropagation(); }
+      const nextKey = THEME_ORDER[(THEME_ORDER.indexOf(currentThemeKey) + 1) % THEME_ORDER.length];
+      setTheme(nextKey);
+      const heroFrame = document.getElementById('hero-logo-frame');
+      if (heroFrame) {
+        heroFrame.classList.remove('lucky-pulse');
+        void heroFrame.offsetWidth;
+        heroFrame.classList.add('lucky-pulse');
+        triggerLuckyBurst(heroFrame, THEMES[nextKey].sparkColors);
+      }
+    }
+
+    function handleHeroLogoTap(event) {
+      const now = Date.now();
+      if (now - lastHeroTapTime < 320 && now - lastHeroTapTime > 0) {
+        cycleThemeWithLucky(event);
+        lastHeroTapTime = 0;
+        return;
+      }
+      lastHeroTapTime = now;
+    }
+
+    function statusBadge(status) {
+      if (status === 'public') return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">CÔNG KHAI</span>';
+      if (status === 'link') return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/30">CÓ QUYỀN QR</span>';
+      return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-zinc-500/25 text-zinc-200 border border-white/15">RIÊNG TƯ</span>';
+    }
+
+    function filterPortfolio(category) {
+      activeCategory = category;
+      document.querySelectorAll('#portfolio-filters .filter-btn').forEach(btn => {
+        const isActive = btn.textContent.trim() === category;
+        btn.className = isActive
+          ? 'filter-btn active px-3.5 py-1.5 rounded-full text-xs font-medium border border-white/15 btn-accent'
+          : 'filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium border border-white/15 bg-black/40 text-zinc-300 hover:text-white';
+      });
+      renderPortfolio();
+    }
+
+    function renderPortfolio() {
+      const grid = document.getElementById('portfolio-grid');
+      if (!grid) return;
+      const items = galleries.filter(g => g.status === 'public' && (activeCategory === 'Tất cả' || g.category === activeCategory));
+      if (!items.length) {
+        grid.innerHTML = '<div class="col-span-full glass-card rounded-2xl p-10 text-center text-zinc-400">Chưa có bộ ảnh công khai nào trong danh mục này.</div>';
+        return;
+      }
+      grid.innerHTML = items.map(g => {
+        const fallback = `https://placehold.co/640x420/09090b/facc15?text=${encodeURIComponent(g.img)}`;
+        const safeTitle = g.title.replace(/'/g, "\\'");
+        const safeDesc = g.desc.replace(/'/g, "\\'");
+        return `
+          <article class="glass-card rounded-3xl overflow-hidden flex flex-col group tilt-card" data-tilt>
+            <div class="relative overflow-hidden bg-black cursor-pointer" onclick="openLightbox('${g.img}', '${safeTitle}', '${safeDesc}')">
+              <img src="${g.img}" alt="${g.title}" onerror="this.onerror=null;this.src='${fallback}';" class="w-full aspect-[16/10] object-cover group-hover:scale-105 transition-transform duration-500" />
+              <span class="absolute top-3 left-3 px-2.5 py-1 bg-black/65 text-[11px] text-zinc-200 border border-white/10">${g.category}</span>
+            </div>
+            <div class="p-5 flex-1 flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2">${statusBadge(g.status)}<span class="text-xs text-zinc-400">${g.date}</span></div>
+                <h3 class="font-serif text-xl text-white font-semibold">${g.title}</h3>
+                <p class="text-xs sm:text-sm text-zinc-400 mt-1">${g.desc}</p>
+              </div>
+              <div class="text-[11px] text-zinc-500 pt-2 border-t border-white/5 flex items-center justify-between">
+                <span>${g.img}</span>
+                <button type="button" onclick="openLightbox('${g.img}', '${safeTitle}', '${safeDesc}')" class="accent-text font-medium hover:underline">Xem lớn →</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+      initTiltCards();
+    }
+
+    function quickFillCode(code) {
+      document.getElementById('access-code-input').value = code;
+      unlockGallery();
+    }
+
+    function unlockGallery() {
+      const code = document.getElementById('access-code-input').value.trim().toUpperCase();
+      const msg = document.getElementById('customer-msg');
+      const out = document.getElementById('customer-gallery-result');
+      const found = galleries.find(g => g.code.toUpperCase() === code);
+      if (customerBgTimer) { clearInterval(customerBgTimer); customerBgTimer = null; }
+
+      if (!found) {
+        msg.textContent = 'Mã truy cập không hợp lệ hoặc đã hết hạn. Liên hệ 0915639044.';
+        out.innerHTML = '';
+        return;
+      }
+      msg.textContent = '';
+
+      const publicPool = galleries.filter(g => g.status === 'public').map(g => g.img);
+      const fallback = `https://placehold.co/800x500/09090b/facc15?text=${encodeURIComponent(found.img)}`;
+      const safeTitle = found.title.replace(/'/g, "\\'");
+      const safeDesc = found.desc.replace(/'/g, "\\'");
+
+      out.innerHTML = `
+        <div class="glass-card rounded-3xl overflow-hidden relative grid grid-cols-1 md:grid-cols-2">
+          <div class="customer-public-backdrop">
+            <img id="customer-bg-img" src="${publicPool[0] || found.img}" alt="" onerror="this.style.display='none';" />
+          </div>
+          <img src="${found.img}" alt="${found.title}" onerror="this.onerror=null;this.src='${fallback}';" onclick="openLightbox('${found.img}', '${safeTitle}', '${safeDesc}')" class="relative z-10 w-full h-full min-h-[240px] object-cover cursor-pointer bg-black" />
+          <div class="relative z-10 p-6 sm:p-8 flex flex-col justify-between gap-5">
+            <div class="space-y-3">
+              ${statusBadge(found.status)}
+              <h3 class="font-serif text-2xl sm:text-3xl text-white font-semibold">${found.title}</h3>
+              <p class="text-sm text-zinc-200 leading-relaxed">${found.desc}</p>
+              <p class="text-xs text-zinc-400">Ngày chụp: <span class="text-zinc-200">${found.date}</span> • ${found.category}</p>
+            </div>
+            <div class="flex flex-wrap gap-3">
+              <a href="${found.img}" download class="flex-1 text-center px-5 py-2.5 rounded-xl btn-accent font-semibold text-sm">Tải ảnh (${found.img})</a>
+              <button type="button" onclick="toggleFavorite(${found.id})" class="px-4 py-2.5 rounded-xl border border-white/15 bg-black/40 text-sm font-medium ${found.fav ? 'text-rose-400 border-rose-400/50' : 'text-zinc-200'}">${found.fav ? '♥ Đã thích' : '♡ Yêu thích'}</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      if (effectsEnabled && publicPool.length > 1) {
+        let idx = 0;
+        customerBgTimer = setInterval(() => {
+          idx = (idx + 1) % publicPool.length;
+          const bgImg = document.getElementById('customer-bg-img');
+          if (bgImg) bgImg.src = publicPool[idx];
+        }, 4500);
+      }
+    }
+
+    function toggleFavorite(id) {
+      const g = galleries.find(item => item.id === id);
+      if (!g) return;
+      g.fav = !g.fav;
+      showToast(g.fav ? 'Đã thêm vào ảnh yêu thích!' : 'Đã bỏ yêu thích.');
+      unlockGallery();
+    }
+
+    function handleUploadPreview(event) {
+      const files = Array.from(event.target.files || []);
+      const grid = document.getElementById('upload-preview-grid');
+      if (!files.length || !grid) return;
+      grid.innerHTML = files.map(file => {
+        const url = URL.createObjectURL(file);
+        return `
+          <div class="glass-card rounded-2xl overflow-hidden">
+            <img src="${url}" alt="${file.name}" class="w-full aspect-[16/10] object-cover bg-black" />
+            <div class="p-3 text-xs text-zinc-300 truncate">${file.name}</div>
+          </div>
+        `;
+      }).join('');
+      showToast(`Đã tải ${files.length} ảnh xem trước.`);
+    }
+
+    function renderAdmin() {
+      document.getElementById('stat-total').textContent = galleries.length;
+      document.getElementById('stat-public').textContent = galleries.filter(g => g.status === 'public').length;
+      document.getElementById('stat-private').textContent = galleries.filter(g => g.status !== 'public').length;
+
+      document.getElementById('admin-table-body').innerHTML = galleries.map(g => `
+        <tr class="hover:bg-white/[0.02]">
+          <td class="py-3.5 pr-4"><div class="font-medium text-white">${g.title}</div><div class="text-xs text-zinc-500">${g.img}</div></td>
+          <td class="py-3.5 pr-4 text-zinc-300">${g.category}</td>
+          <td class="py-3.5 pr-4 text-zinc-400">${g.date}</td>
+          <td class="py-3.5 pr-4"><code class="px-2 py-0.5 rounded bg-white/10 text-amber-300 text-xs">${g.code}</code></td>
+          <td class="py-3.5 pr-4">${statusBadge(g.status)}</td>
+          <td class="py-3.5 text-right">
+            <button type="button" onclick="togglePublic(${g.id})" class="px-3 py-1.5 rounded-lg border border-white/15 bg-white/5 hover:border-amber-400 text-xs font-medium text-white">
+              ${g.status === 'public' ? 'Chuyển riêng tư' : 'Bật công khai'}
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function togglePublic(id) {
+      const g = galleries.find(item => item.id === id);
+      if (!g) return;
+      g.status = g.status === 'public' ? 'private' : 'public';
+      renderPortfolio();
+      renderAdmin();
+      showToast(`Đã cập nhật "${g.title}".`);
+    }
+
+    function initTiltCards() {
+      document.querySelectorAll('[data-tilt]').forEach(card => {
+        if (card.dataset.tiltBound) return;
+        card.dataset.tiltBound = '1';
+        card.addEventListener('mousemove', e => {
+          const r = card.getBoundingClientRect();
+          const rx = ((e.clientY - r.top - r.height / 2) / (r.height / 2)) * -5;
+          const ry = ((e.clientX - r.left - r.width / 2) / (r.width / 2)) * 5;
+          card.style.transform = `perspective(1000px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale3d(1.01, 1.01, 1.01)`;
+        });
+        card.addEventListener('mouseleave', () => {
+          card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+        });
       });
     }
-    alert("Upload xong!");
-    loadGalleries();
-  }
 
-  function getDims(file) {
-    return new Promise(res => {
-      const img = new Image();
-      img.onload = () => res({ ratio: img.naturalWidth / (img.naturalHeight || 1) });
-      img.src = URL.createObjectURL(file);
+    // 3D Three.js + Fallback 2D
+    let scene, camera, renderer, lensGroup, bokehGold, bokehWhite, lensCoreMesh, goldLight, rimLight, goldMat, wireMat;
+    let mouseX = 0, mouseY = 0, targetMouseX = 0, targetMouseY = 0;
+
+    function createBokehTexture(innerColor, outerColor) {
+      const c = document.createElement('canvas');
+      c.width = c.height = 128;
+      const ctx = c.getContext('2d');
+      const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+      g.addColorStop(0, innerColor);
+      g.addColorStop(0.35, outerColor);
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 128, 128);
+      return new THREE.CanvasTexture(c);
+    }
+
+    function startFallback2D() {
+      const c = document.getElementById('fallback-2d-canvas');
+      if (!c) return;
+      c.style.display = 'block';
+      const ctx = c.getContext('2d');
+      const resize = () => { c.width = window.innerWidth; c.height = window.innerHeight; };
+      resize();
+      window.addEventListener('resize', resize);
+      const pts = Array.from({ length: 48 }, () => ({
+        x: Math.random() * c.width, y: Math.random() * c.height,
+        r: 1.5 + Math.random() * 4, vx: (Math.random() - 0.5) * 0.4, vy: (Math.random() - 0.5) * 0.4
+      }));
+      (function loop() {
+        requestAnimationFrame(loop);
+        if (!effectsEnabled) return;
+        ctx.clearRect(0, 0, c.width, c.height);
+        ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#facc15';
+        pts.forEach(p => {
+          p.x = (p.x + p.vx + c.width) % c.width;
+          p.y = (p.y + p.vy + c.height) % c.height;
+          ctx.globalAlpha = 0.35;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+        });
+      })();
+    }
+
+    function initThreeScene() {
+      try {
+        const canvas = document.getElementById('bg-canvas');
+        if (!canvas || typeof THREE === 'undefined') { startFallback2D(); return; }
+        scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x070709, 0.042);
+        camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 100);
+        camera.position.z = 11.5;
+
+        renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+        scene.add(new THREE.AmbientLight(0xffffff, 0.45));
+        goldLight = new THREE.PointLight(0xfacc15, 2.5, 32); goldLight.position.set(6, 5, 7); scene.add(goldLight);
+        rimLight = new THREE.PointLight(0x9ec5fe, 1.5, 32); rimLight.position.set(-7, -5, 4); scene.add(rimLight);
+
+        lensGroup = new THREE.Group(); scene.add(lensGroup);
+        goldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.88, roughness: 0.24, transparent: true, opacity: 0.72 });
+        const darkRingMat = new THREE.MeshStandardMaterial({ color: 0x27272a, metalness: 0.9, roughness: 0.35 });
+        wireMat = new THREE.MeshBasicMaterial({ color: 0xfacc15, wireframe: true, transparent: true, opacity: 0.15 });
+
+                // Thấu kính quang học trung tâm (Fresnel + viền khúc xạ + specular)
+        if (!lensCoreMesh) {
+          const lensGeo = new THREE.SphereGeometry(2.45, 72, 72);
+          lensGeo.scale(1.0, 1.0, 0.24);
+          const lensShaderMat = new THREE.ShaderMaterial({
+            transparent: true,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending,
+            uniforms: {
+              uTime: { value: 0 },
+              uAccent: { value: new THREE.Color(0xfacc15) },
+              uRim: { value: new THREE.Color(0x9ec5fe) }
+            },
+            vertexShader: `
+              varying vec3 vNormalW;
+              varying vec3 vViewDir;
+              void main() {
+                vec4 worldPos = modelMatrix * vec4(position, 1.0);
+                vNormalW = normalize(mat3(modelMatrix) * normal);
+                vViewDir = normalize(cameraPosition - worldPos.xyz);
+                gl_Position = projectionMatrix * viewMatrix * worldPos;
+              }
+            `,
+            fragmentShader: `
+              uniform float uTime;
+              uniform vec3 uAccent;
+              uniform vec3 uRim;
+              varying vec3 vNormalW;
+              varying vec3 vViewDir;
+              void main() {
+                float ndotv = clamp(abs(dot(normalize(vNormalW), normalize(vViewDir))), 0.0, 1.0);
+                float fresnel = pow(1.0 - ndotv, 2.6);
+                float ringWave = 0.5 + 0.5 * sin(ndotv * 28.0 - uTime * 2.2);
+                vec3 chroma = mix(uRim, uAccent, smoothstep(0.2, 0.9, fresnel));
+                chroma += vec3(0.16, 0.28, 0.42) * pow(fresnel, 3.0) * (0.65 + 0.35 * sin(uTime * 1.4));
+                float spec = pow(max(dot(reflect(-normalize(vec3(0.5, 0.7, 1.0)), normalize(vNormalW)), normalize(vViewDir)), 0.0), 36.0);
+                vec3 col = chroma * (fresnel * 0.85 + ringWave * 0.08) + vec3(1.0, 0.96, 0.84) * spec * 0.9;
+                float alpha = clamp(fresnel * 0.58 + spec * 0.55 + 0.04, 0.0, 0.85);
+                gl_FragColor = vec4(col, alpha);
+              }
+            `
+          });
+          lensCoreMesh = new THREE.Mesh(lensGeo, lensShaderMat);
+          lensGroup.add(lensCoreMesh);
+
+          const bladeGeo = new THREE.PlaneGeometry(1.35, 0.22);
+          const bladeMat = new THREE.MeshBasicMaterial({
+            color: 0xfacc15, transparent: true, opacity: 0.11, side: THREE.DoubleSide, blending: THREE.AdditiveBlending
+          });
+          for (let b = 0; b < 9; b++) {
+            const ang = (b / 9) * Math.PI * 2;
+            const blade = new THREE.Mesh(bladeGeo, bladeMat);
+            blade.position.set(Math.cos(ang) * 2.95, Math.sin(ang) * 2.95, -0.12);
+            blade.rotation.z = ang + Math.PI * 0.36;
+            lensGroup.add(blade);
+          }
+        }
+
+        lensGroup.add(new THREE.Mesh(new THREE.TorusGeometry(4.5, 0.07, 16, 120), goldMat));
+        lensGroup.add(new THREE.Mesh(new THREE.TorusGeometry(4.95, 0.12, 8, 80), wireMat));
+        const midRing = new THREE.Mesh(new THREE.TorusGeometry(3.5, 0.14, 20, 100), darkRingMat); midRing.position.z = -0.35; lensGroup.add(midRing);
+        const innerRing = new THREE.Mesh(new THREE.TorusGeometry(2.65, 0.035, 12, 90), goldMat); innerRing.position.z = 0.25; lensGroup.add(innerRing);
+
+        const goldPos = new Float32Array(200 * 3);
+        for (let i = 0; i < 200; i++) {
+          goldPos[i * 3] = (Math.random() - 0.5) * 34;
+          goldPos[i * 3 + 1] = (Math.random() - 0.5) * 24;
+          goldPos[i * 3 + 2] = (Math.random() - 0.5) * 22;
+        }
+        const goldGeo = new THREE.BufferGeometry();
+        goldGeo.setAttribute('position', new THREE.BufferAttribute(goldPos, 3));
+        bokehGold = new THREE.Points(goldGeo, new THREE.PointsMaterial({
+          size: 0.58, map: createBokehTexture('rgba(255,228,130,0.95)', 'rgba(250,204,21,0.3)'),
+          transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.78
+        }));
+        scene.add(bokehGold);
+
+        window.addEventListener('mousemove', e => {
+          targetMouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+          targetMouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+        });
+        window.addEventListener('resize', () => {
+          if (!camera || !renderer) return;
+          camera.aspect = window.innerWidth / window.innerHeight;
+          camera.updateProjectionMatrix();
+          renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+      } catch (e) {
+        startFallback2D();
+      }
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (!effectsEnabled || !renderer || !scene || !camera) return;
+      const t = performance.now() * 0.0005;
+      mouseX += (targetMouseX - mouseX) * 0.045;
+      mouseY += (targetMouseY - mouseY) * 0.045;
+      if (lensGroup) {
+        lensGroup.rotation.z = t * 0.2;
+        lensGroup.rotation.x = Math.sin(t * 0.45) * 0.16 + mouseY * 0.25;
+        lensGroup.rotation.y = Math.cos(t * 0.4) * 0.18 + mouseX * 0.32;
+      }
+      if (lensCoreMesh && lensCoreMesh.material && lensCoreMesh.material.uniforms) {
+        lensCoreMesh.material.uniforms.uTime.value = performance.now() * 0.001;
+        const cfg = THEMES[currentThemeKey] || THEMES.default;
+        lensCoreMesh.material.uniforms.uAccent.value.setHex(cfg.accentHex);
+        lensCoreMesh.material.uniforms.uRim.value.setHex(cfg.rimHex);
+      }
+      if (bokehGold) {
+        bokehGold.rotation.y = t * 0.055 + mouseX * 0.1;
+        bokehGold.rotation.x = mouseY * 0.07;
+      }
+      renderer.render(scene, camera);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => { renderPortfolio(); renderAdmin(); initTiltCards(); });
+    window.addEventListener('load', () => { initThreeScene(); animate(); });
+  </script>
+<script>
+    const ADMIN_PASS_HASH = 'danghuy2009';
+    const ADMIN_AUTH_KEY = 'danghuy_admin_authed_v1';
+    const SB_CFG_KEY = 'danghuy_supabase_cfg_v1';
+
+    function verifyAdminPass() {
+      const val = (document.getElementById('admin-pass-input')?.value || '').trim();
+      const err = document.getElementById('admin-auth-err');
+      if (val === ADMIN_PASS_HASH) {
+        sessionStorage.setItem(ADMIN_AUTH_KEY, '1');
+        document.getElementById('admin-auth-gate')?.remove();
+        switchTab('admin');
+        showToast('Chào mừng vào Trung tâm điều khiển!');
+      } else if (err) {
+        err.textContent = 'Mật khẩu không đúng.';
+      }
+    }
+
+    function parseSupabaseSnippet(raw) {
+      const out = {};
+      if (!raw) return out;
+      const urlMatch = raw.match(/https:\/\/[a-zA-Z0-9.-]+\.supabase\.co/);
+      if (urlMatch) out.url = urlMatch[0];
+      const keyMatch = raw.match(/(?:anonKey|ANON_KEY|SUPABASE_ANON_KEY|key)\s*[:=]\s*['"`]([^'"`]+)['"`]/i);
+      if (keyMatch) out.anonKey = keyMatch[1];
+      const tblMatch = raw.match(/(?:table|TABLE)\s*[:=]\s*['"`]([^'"`]+)['"`]/i);
+      if (tblMatch) out.table = tblMatch[1];
+      return out;
+    }
+
+    function loadSavedSupabaseUI() {
+      try {
+        const cfg = JSON.parse(localStorage.getItem(SB_CFG_KEY) || 'null');
+        if (!cfg) return;
+        if (document.getElementById('sb-url')) document.getElementById('sb-url').value = cfg.url || '';
+        if (document.getElementById('sb-key')) document.getElementById('sb-key').value = cfg.anonKey || '';
+        if (document.getElementById('sb-table')) document.getElementById('sb-table').value = cfg.table || 'galleries';
+        if (document.getElementById('sb-code')) document.getElementById('sb-code').value = cfg.rawCode || '';
+        updateSupabaseBadge(Boolean(cfg.url && cfg.anonKey), 'Đã lưu cấu hình');
+      } catch (e) {}
+    }
+
+    function updateSupabaseBadge(ok, text) {
+      const el = document.getElementById('sb-status-badge');
+      if (!el) return;
+      el.textContent = text;
+      el.className = ok
+        ? 'px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 self-start sm:self-auto'
+        : 'px-3 py-1 rounded-full text-xs font-semibold bg-zinc-800 text-zinc-300 border border-white/10 self-start sm:self-auto';
+    }
+
+    async function saveAndConnectSupabase() {
+      const rawCode = (document.getElementById('sb-code')?.value || '').trim();
+      const parsed = parseSupabaseSnippet(rawCode);
+      const url = ((document.getElementById('sb-url')?.value || '').trim() || parsed.url || '').replace(/\/+$/, '');
+      const anonKey = (document.getElementById('sb-key')?.value || '').trim() || parsed.anonKey || '';
+      const table = (document.getElementById('sb-table')?.value || '').trim() || parsed.table || 'galleries';
+
+      if (!url || !anonKey) {
+        showToast('Vui lòng nhập Supabase URL và Anon Key (hoặc dán code hợp lệ).');
+        return;
+      }
+
+      const cfg = { url, anonKey, table, rawCode };
+      localStorage.setItem(SB_CFG_KEY, JSON.stringify(cfg));
+      if (document.getElementById('sb-url')) document.getElementById('sb-url').value = url;
+      if (document.getElementById('sb-key')) document.getElementById('sb-key').value = anonKey;
+
+      try {
+        const res = await fetch(`${url}/rest/v1/${encodeURIComponent(table)}?select=*&limit=50`, {
+          headers: { 'apikey': anonKey, 'Authorization': `Bearer ${anonKey}` }
+        });
+        if (res.ok) {
+          updateSupabaseBadge(true, 'Đã kết nối & lưu');
+          showToast('Đã lưu và kết nối Supabase thành công!');
+          const rows = await res.json();
+          if (Array.isArray(rows) && rows.length) {
+            galleries = rows.map((r, i) => ({
+              id: r.id ?? (i + 1),
+              title: r.title || 'Bộ ảnh',
+              category: r.category || 'Chân dung',
+              date: r.date || '2026-01-01',
+              img: r.img || '1.png',
+              code: r.code || '',
+              status: r.status || 'public',
+              desc: r.desc || '',
+              fav: Boolean(r.fav)
+            }));
+            renderPortfolio();
+            renderAdmin();
+          }
+        } else {
+          updateSupabaseBadge(true, 'Đã lưu (kiểm tra RLS/bảng)');
+          showToast('Đã lưu cấu hình Supabase (mã phản hồi ' + res.status + ').');
+        }
+      } catch (e) {
+        updateSupabaseBadge(true, 'Đã lưu offline');
+        showToast('Đã lưu cấu hình Supabase cho các lần sau.');
+      }
+    }
+
+    async function pullFromSupabase() {
+      await saveAndConnectSupabase();
+    }
+
+    function clearSupabaseCfg() {
+      localStorage.removeItem(SB_CFG_KEY);
+      ['sb-url', 'sb-key', 'sb-code'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      updateSupabaseBadge(false, 'Chưa kết nối');
+      showToast('Đã xoá cấu hình Supabase đã lưu.');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (sessionStorage.getItem(ADMIN_AUTH_KEY) === '1') {
+        document.getElementById('admin-auth-gate')?.remove();
+      }
+      loadSavedSupabaseUI();
+      switchTab('admin');
     });
-  }
-
-  async function genCode() {
-    const gid = gSelect.value;
-    const code = "DH-" + Math.random().toString(36).substring(2,8).toUpperCase();
-    const { error } = await sb.from("access_codes").insert({ gallery_id: gid, code_plain: code });
-    if (error) return alert(error.message);
-    const link = `${location.origin}/index.html?code=${code}#customer`;
-    codeOut.innerHTML = `Mã: <b>${code}</b> | Link QR: <code>${link}</code>`;
-  }
-
-  async function toggleVis(id, current) {
-    const next = current === "PUBLIC" ? "PRIVATE" : "PUBLIC";
-    await sb.from("galleries").update({ visibility: next, consent_approved: next === "PUBLIC" }).eq("id", id);
-    loadGalleries();
-  }
-
-  async function loadGalleries() {
-    const { data: gs } = await sb.from("galleries").select("*").order("created_at", { ascending: false });
-    gSelect.innerHTML = (gs||[]).map(g => `<option value="${g.id}">${g.title} [${g.visibility}]</option>`).join("");
-    const { data: ps } = await sb.from("photos").select("*");
-    galleryList.innerHTML = (gs||[]).map(g => {
-      const thumbs = (ps||[]).filter(p => p.gallery_id === g.id).slice(0,2);
-      return `<div class="card">
-        ${thumbs.map(t => `<img src="${t.public_url}" />`).join("")}
-        <b>${g.title}</b><br/><small>${g.visibility}</small><br/>
-        <button onclick="toggleVis('${g.id}','${g.visibility}')">Đổi PUBLIC/PRIVATE</button>
-      </div>`;
-    }).join("");
-  }
-  initApp();
 </script>
 </body>
 </html>
