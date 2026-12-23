@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — DANGHUY PHOTOGRAPHER</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body{font-family:system-ui,sans-serif;background:#0e1015;color:#f3f4f6;margin:0;padding:24px}
+    .wrap{max-width:1040px;margin:0 auto}
+    .panel{background:#171a22;border:1px solid #2b303c;padding:18px;margin-bottom:16px}
+    input,select,button{padding:10px 12px;background:#0e1015;color:#fff;border:1px solid #374151;margin:4px 0}
+    button.gold{background:#d4af37;color:#111;font-weight:700;border:none;cursor:pointer}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+    .card{background:#12151c;border:1px solid #282e3b;padding:10px}
+    .card img{width:100%;height:150px;object-fit:cover;display:block;margin-bottom:8px}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h1>ADMIN — DANGHUY PHOTOGRAPHER</h1>
+  <div id="authBox" class="panel">
+    <h3>Đăng nhập Chủ sở hữu</h3>
+    <input id="email" type="email" placeholder="Email Admin" />
+    <input id="password" type="password" placeholder="Mật khẩu" />
+    <button class="gold" onclick="login()">Đăng nhập</button>
+  </div>
+
+  <div id="appBox" style="display:none">
+    <div class="panel">
+      <h3>1. Tạo bộ ảnh</h3>
+      <input id="gTitle" placeholder="Tên bộ ảnh (VD: Đà Lạt Nàng Thơ)" />
+      <input id="gCustomer" placeholder="Tên khách hàng" />
+      <select id="gVis">
+        <option value="PRIVATE">PRIVATE (Riêng tư)</option>
+        <option value="LINK_ONLY">LINK_ONLY (QR / Code)</option>
+        <option value="PUBLIC">PUBLIC (Hiện ở Giới thiệu & Đầu trang)</option>
+      </select>
+      <label><input id="gConsent" type="checkbox" checked /> Đã có đồng ý công khai</label><br/>
+      <button class="gold" onclick="createGallery()">Tạo bộ ảnh</button>
+      <button onclick="logout()">Đăng xuất</button>
+    </div>
+
+    <div class="panel">
+      <h3>2. Tải ảnh lên & Sinh mã truy cập (Code / QR)</h3>
+      <select id="gSelect"></select>
+      <input id="photoFiles" type="file" accept="image/*" multiple />
+      <label><input id="pPublic" type="checkbox" checked /> Bật hiển thị công khai (PUBLIC)</label><br/>
+      <button class="gold" onclick="uploadPhotos()">Upload ảnh</button>
+      <button onclick="genCode()">Tạo mã Code khách</button>
+      <div id="codeOut" style="margin-top:8px;color:#f5d061"></div>
+    </div>
+
+    <div class="panel">
+      <h3>3. Danh sách bộ ảnh & Ảnh</h3>
+      <div id="galleryList" class="grid"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SUPABASE_URL = "https://YOUR_PROJECT.supabase.co";
+  const SUPABASE_ANON_KEY = "YOUR_ANON_KEY";
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  async function login() {
+    const { error } = await sb.auth.signInWithPassword({
+      email: email.value.trim(),
+      password: password.value
+    });
+    if (error) return alert(error.message);
+    initApp();
+  }
+  async function logout() { await sb.auth.signOut(); location.reload(); }
+
+  async function initApp() {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) return;
+    authBox.style.display = "none";
+    appBox.style.display = "block";
+    loadGalleries();
+  }
+
+  async function createGallery() {
+    const { error } = await sb.from("galleries").insert({
+      title: gTitle.value.trim() || "Bộ ảnh mới",
+      customer_name: gCustomer.value.trim() || "Khách hàng",
+      visibility: gVis.value,
+      consent_approved: gConsent.checked,
+      shoot_date: new Date().toISOString().slice(0,10)
+    });
+    if (error) return alert(error.message);
+    loadGalleries();
+  }
+
+  async function uploadPhotos() {
+    const gid = gSelect.value;
+    const files = [...photoFiles.files];
+    if (!gid || !files.length) return alert("Chọn bộ ảnh và ảnh.");
+    for (const f of files) {
+      const path = `${gid}/${Date.now()}_${f.name.replace(/\s+/g,'_')}`;
+      const up = await sb.storage.from("public-media").upload(path, f);
+      if (up.error) { alert(up.error.message); continue; }
+      const { data } = sb.storage.from("public-media").getPublicUrl(path);
+      const dims = await getDims(f);
+      await sb.from("photos").insert({
+        gallery_id: gid,
+        public_url: data.publicUrl,
+        caption: f.name,
+        orientation: dims.ratio < 0.92 ? "portrait" : (dims.ratio > 1.25 ? "landscape" : "square"),
+        is_public_selected: pPublic.checked
+      });
+    }
+    alert("Upload xong!");
+    loadGalleries();
+  }
+
+  function getDims(file) {
+    return new Promise(res => {
+      const img = new Image();
+      img.onload = () => res({ ratio: img.naturalWidth / (img.naturalHeight || 1) });
+      img.src = URL.createObjectURL(file);
+    });
+  }
+
+  async function genCode() {
+    const gid = gSelect.value;
+    const code = "DH-" + Math.random().toString(36).substring(2,8).toUpperCase();
+    const { error } = await sb.from("access_codes").insert({ gallery_id: gid, code_plain: code });
+    if (error) return alert(error.message);
+    const link = `${location.origin}/index.html?code=${code}#customer`;
+    codeOut.innerHTML = `Mã: <b>${code}</b> | Link QR: <code>${link}</code>`;
+  }
+
+  async function toggleVis(id, current) {
+    const next = current === "PUBLIC" ? "PRIVATE" : "PUBLIC";
+    await sb.from("galleries").update({ visibility: next, consent_approved: next === "PUBLIC" }).eq("id", id);
+    loadGalleries();
+  }
+
+  async function loadGalleries() {
+    const { data: gs } = await sb.from("galleries").select("*").order("created_at", { ascending: false });
+    gSelect.innerHTML = (gs||[]).map(g => `<option value="${g.id}">${g.title} [${g.visibility}]</option>`).join("");
+    const { data: ps } = await sb.from("photos").select("*");
+    galleryList.innerHTML = (gs||[]).map(g => {
+      const thumbs = (ps||[]).filter(p => p.gallery_id === g.id).slice(0,2);
+      return `<div class="card">
+        ${thumbs.map(t => `<img src="${t.public_url}" />`).join("")}
+        <b>${g.title}</b><br/><small>${g.visibility}</small><br/>
+        <button onclick="toggleVis('${g.id}','${g.visibility}')">Đổi PUBLIC/PRIVATE</button>
+      </div>`;
+    }).join("");
+  }
+  initApp();
+</script>
+</body>
+</html>
