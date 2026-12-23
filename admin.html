@@ -436,6 +436,26 @@
       inset: 0;
       background: linear-gradient(180deg, rgba(10, 11, 14, 0.72), rgba(10, 11, 14, 0.92));
     }
+  
+    .album-builder-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (min-width: 640px) {
+      .album-builder-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+    }
+    .photo-slot-card {
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      overflow: hidden;
+      min-width: 0;
+    }
+
   </style>
 </head>
 <body data-theme="default" class="antialiased selection:bg-amber-400/30 selection:text-white">
@@ -752,7 +772,40 @@
         </div>
       </div>
 
-      <div id="upload-preview-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      
+      <!-- KHUNG TẠO TỆP BỘ ẢNH CHO KHÁCH HÀNG (GỌN, CHỐNG TRÀN ĐIỆN THOẠI) -->
+      <div class="glass-card rounded-3xl p-5 sm:p-7 space-y-4 border border-amber-400/25">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="text-xs tracking-[0.2em] uppercase accent-text font-semibold">Tạo tệp nhanh</span>
+            <h3 class="font-serif text-xl sm:text-2xl text-white font-semibold">Tạo tệp bộ ảnh &amp; cấp mã khách hàng</h3>
+          </div>
+          <label class="px-4 py-2.5 rounded-xl btn-accent font-semibold text-xs sm:text-sm cursor-pointer text-center shrink-0">
+            + Chọn ảnh vào tệp
+            <input id="album-files-input" type="file" accept="image/*" multiple class="hidden" onchange="addFilesToAlbumDraft(event)" />
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <input id="album-title-input" type="text" placeholder="Tên bộ ảnh (VD: Kỷ yếu 12A3)" class="w-full bg-black/55 text-white border border-white/15 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-amber-400" />
+          <input id="album-code-input" type="text" placeholder="Mã khách hàng (VD: KH12A3)" class="w-full bg-black/55 text-amber-200 font-mono border border-white/15 rounded-xl px-3.5 py-2.5 text-sm uppercase focus:outline-none focus:border-amber-400" />
+          <select id="album-status-input" class="w-full bg-black/55 text-white border border-white/15 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-amber-400">
+            <option value="link">Riêng tư / Mã QR</option>
+            <option value="public">Công khai Portfolio</option>
+          </select>
+        </div>
+
+        <div id="album-draft-list" class="album-builder-grid"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <span id="album-draft-count" class="text-xs text-zinc-400">Chưa có ảnh nào trong tệp.</span>
+          <div class="flex gap-2">
+            <button type="button" onclick="clearAlbumDraft()" class="px-4 py-2 rounded-xl border border-white/15 bg-white/5 text-xs sm:text-sm text-zinc-200">Xoá nháp</button>
+            <button type="button" onclick="saveAlbumPackage()" class="px-5 py-2 rounded-xl btn-accent font-semibold text-xs sm:text-sm">Lưu tệp</button>
+          </div>
+        </div>
+      </div>
+
 
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
         <div class="glass-card rounded-2xl p-6">
