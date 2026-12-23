@@ -258,438 +258,559 @@
     </div>
   </div>
 
-  <script>
-    const BRIDGE_KEY = 'danghuy_shared_galleries_v1';
-    const LOCAL_KEY = 'danghuy_albums_local_v1';
-    const IDB_NAME = 'danghuy_gallery_idb_v1';
-    const IDB_STORE = 'albums';
-    const SB_CFG_KEY = 'danghuy_supabase_cfg_v1';
-    const THEME_KEY = 'danghuy_theme_v1';
-    const ADMIN_PASS = 'danghuy2009';
-    const bc = ('BroadcastChannel' in window) ? new BroadcastChannel('danghuy_gallery_sync_v1') : null;
+<script>
+  const BRIDGE_KEY = 'danghuy_shared_galleries_v1';
+  const LOCAL_KEY = 'danghuy_albums_local_v1';
+  const IDB_NAME = 'danghuy_gallery_idb_v1';
+  const IDB_STORE = 'albums';
+  const SB_CFG_KEY = 'danghuy_supabase_cfg_v1';
+  const THEME_KEY = 'danghuy_theme_v1';
+  const ADMIN_PASS = 'danghuy2009';
+  const bc = ('BroadcastChannel' in window) ? new BroadcastChannel('danghuy_gallery_sync_v1') : null;
 
-    let galleries = [];
-    let albumDraftPhotos = [];
-    let activeCategory = 'Tất cả';
-    let activeInspectorFolderId = null;
-    let ambientTimer = null;
-    let ambientSlot = 0;
+  let galleries = [];
+  let albumDraftPhotos = [];
+  let activeCategory = 'Tất cả';
+  let activeInspectorFolderId = null;
+  let ambientTimer = null;
+  let ambientSlot = 0;
 
-    function openIDB() {
-      return new Promise((resolve, reject) => {
-        const req = indexedDB.open(IDB_NAME, 1);
-        req.onupgradeneeded = () => req.result.createObjectStore(IDB_STORE, { keyPath: 'id' });
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      });
-    }
-    async function saveIDB(list) {
-      try {
-        const db = await openIDB();
-        const tx = db.transaction(IDB_STORE, 'readwrite');
-        const store = tx.objectStore(IDB_STORE);
-        store.clear();
-        list.forEach(item => store.put(item));
-      } catch (_) {}
-    }
-    async function loadIDB() {
-      try {
-        const db = await openIDB();
-        return await new Promise((resolve) => {
-          const tx = db.transaction(IDB_STORE, 'readonly');
-          const req = tx.objectStore(IDB_STORE).getAll();
-          req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
-          req.onerror = () => resolve([]);
-        });
-      } catch (_) { return []; }
-    }
+  function normCode(v) {
+    return String(v || '').trim().toUpperCase().replace(/\s+/g, '');
+  }
 
-    function fileToCompressedDataUrl(file, maxSide = 1280, quality = 0.82) {
-      return new Promise((resolve, reject) => {
-        const url = URL.createObjectURL(file);
-        const img = new Image();
-        img.onload = () => {
-          const scale = Math.min(1, maxSide / Math.max(img.width || 1, img.height || 1));
-          const canvas = document.createElement('canvas');
-          canvas.width = Math.max(1, Math.round(img.width * scale));
-          canvas.height = Math.max(1, Math.round(img.height * scale));
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          URL.revokeObjectURL(url);
-          resolve(canvas.toDataURL('image/jpeg', quality));
-        };
-        img.onerror = (e) => { URL.revokeObjectURL(url); reject(e); };
-        img.src = url;
-      });
-    }
+  function escapeAttr(v) {
+    return String(v || '')
+      .replace(/&/g, '&amp;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
 
-    function normalizeSupabaseUrl(raw) {
-      return String(raw || '').trim().replace(/\/+$/, '').replace(/\/rest\/v1$/i, '');
-    }
-    function buildSupabaseHeaders(key, extra = {}) {
-      const h = { ...extra };
-      if (!key) return h;
-      h['apikey'] = key;
-      if (!String(key).startsWith('sb_publishable_')) h['Authorization'] = `Bearer ${key}`;
-      return h;
-    }
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      document.getElementById('toast-text').textContent = msg;
-      t.classList.add('show');
-      clearTimeout(t._tm);
-      t._tm = setTimeout(() => t.classList.remove('show'), 2600);
-    }
-    function switchTab(tab) {
-      document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
-      document.getElementById('tab-' + tab)?.classList.add('active');
-      document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-      if (tab === 'portfolio') renderPortfolio();
-    }
-    function verifyAdminPass() {
-      const v = (document.getElementById('admin-pass-input').value || '').trim();
-      if (v === ADMIN_PASS) {
-        sessionStorage.setItem('danghuy_admin_authed_v1', '1');
-        document.getElementById('admin-auth-gate')?.remove();
-      } else {
-        document.getElementById('admin-auth-err').textContent = 'Mật khẩu không đúng.';
-      }
-    }
-    function setTheme(theme) {
-      document.body.setAttribute('data-theme', theme);
-      try { localStorage.setItem(THEME_KEY, theme); } catch (_) {}
-      if (bc) { try { bc.postMessage({ type: 'theme_updated', theme, ts: Date.now() }); } catch (_) {} }
-      document.querySelectorAll('[data-theme-btn]').forEach(btn => {
-        btn.classList.toggle('ring-2', btn.dataset.themeBtn === theme);
-        btn.classList.toggle('ring-white/80', btn.dataset.themeBtn === theme);
-      });
-    }
-    function formatBytes(b) {
-      if (!b) return '0 B';
-      if (b < 1024) return b + ' B';
-      if (b < 1048576) return (b / 1024).toFixed(1) + ' KB';
-      return (b / 1048576).toFixed(2) + ' MB';
-    }
-    function generateRandomAccessCode() {
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      let code = 'DH';
-      for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
-      document.getElementById('album-code-input').value = code;
-    }
-
-    function persistAndBroadcast() {
-      const clean = galleries.map(g => ({
-        ...g,
-        photos: (g.photos || []).map(p => ({ ...p, img: (p.img || '').startsWith('blob:') ? '' : (p.img || '') }))
-      }));
-      saveIDB(clean);
-      try {
-        const payload = JSON.stringify(clean);
-        localStorage.setItem(BRIDGE_KEY, payload);
-        localStorage.setItem(LOCAL_KEY, payload);
-      } catch (_) {
-        // Fallback metadata nhẹ vào localStorage nếu ảnh base64 vượt quota
-        const lite = clean.map(g => ({ ...g, photos: (g.photos || []).map(p => ({ ...p, img: (p.img || '').startsWith('http') ? p.img : '' })) }));
-        try { localStorage.setItem(BRIDGE_KEY, JSON.stringify(lite)); } catch (_) {}
-      }
-      if (bc) { try { bc.postMessage({ type: 'galleries_updated', ts: Date.now() }); } catch (_) {} }
-      startAmbientCycle();
-    }
-
-    function startAmbientCycle() {
-      clearInterval(ambientTimer);
-      const imgs = [];
-      galleries.forEach(g => (g.photos || []).forEach(p => { if ((p.visibility || 'public') === 'public' && p.img) imgs.push(p.img); }));
-      const a = document.getElementById('ambient-img-a');
-      const b = document.getElementById('ambient-img-b');
-      if (!imgs.length) { a.classList.remove('active'); b.classList.remove('active'); return; }
-      let idx = 0;
-      const swap = () => {
-        const cur = ambientSlot % 2 === 0 ? a : b;
-        const prev = ambientSlot % 2 === 0 ? b : a;
-        cur.src = imgs[idx % imgs.length];
-        cur.classList.add('active');
-        prev.classList.remove('active');
-        ambientSlot++; idx++;
+  function openIDB() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = () => {
+        if (!req.result.objectStoreNames.contains(IDB_STORE)) {
+          req.result.createObjectStore(IDB_STORE, { keyPath: 'id' });
+        }
       };
-      swap();
-      if (imgs.length > 1) ambientTimer = setInterval(swap, 7000);
-    }
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
 
-    function addFilesToAlbumDraft(ev) {
-      Array.from(ev.target.files || []).forEach(file => {
-        albumDraftPhotos.push({
-          file,
-          previewUrl: URL.createObjectURL(file),
-          title: file.name.replace(/\.[^.]+$/, ''),
-          desc: '',
-          visibility: 'public',
-          sizeBytes: file.size || 0
-        });
+  async function saveIDB(list) {
+    try {
+      const db = await openIDB();
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      const store = tx.objectStore(IDB_STORE);
+      store.clear();
+      list.forEach(item => store.put(item));
+    } catch (_) {}
+  }
+
+  async function loadIDB() {
+    try {
+      const db = await openIDB();
+      return await new Promise((resolve) => {
+        const tx = db.transaction(IDB_STORE, 'readonly');
+        const req = tx.objectStore(IDB_STORE).getAll();
+        req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
+        req.onerror = () => resolve([]);
       });
-      ev.target.value = '';
-      renderAlbumDraft();
+    } catch (_) { return []; }
+  }
+
+  // Giữ nguyên file gốc (không resize / không nén canvas)
+  function fileToRawDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ''));
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function normalizeSupabaseUrl(raw) {
+    return String(raw || '').trim().replace(/\/+$/, '').replace(/\/rest\/v1$/i, '');
+  }
+
+  function buildSupabaseHeaders(key, extra = {}) {
+    const h = { ...extra };
+    if (!key) return h;
+    h['apikey'] = key;
+    if (!String(key).startsWith('sb_publishable_')) h['Authorization'] = `Bearer ${key}`;
+    return h;
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    if (!t) return;
+    const txt = document.getElementById('toast-text');
+    if (txt) txt.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._tm);
+    t._tm = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  function switchTab(tab) {
+    document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
+    document.getElementById('tab-' + tab)?.classList.add('active');
+    document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    if (tab === 'portfolio') renderPortfolio();
+  }
+
+  function verifyAdminPass() {
+    const v = (document.getElementById('admin-pass-input')?.value || '').trim();
+    if (v === ADMIN_PASS) {
+      sessionStorage.setItem('danghuy_admin_authed_v1', '1');
+      document.getElementById('admin-auth-gate')?.remove();
+    } else {
+      const err = document.getElementById('admin-auth-err');
+      if (err) err.textContent = 'Mật khẩu không đúng.';
     }
-    function setDraftVisibility(vis) {
-      if (!albumDraftPhotos.length) return showToast('Chưa có ảnh trong tệp nháp.');
-      albumDraftPhotos.forEach(p => { p.visibility = vis; });
-      renderAlbumDraft();
-      showToast(vis === 'public' ? 'Đã đặt Công khai hết.' : vis === 'private' ? 'Đã đặt Riêng tư hết.' : 'Đã Ẩn hết.');
+  }
+
+  function setTheme(theme) {
+    document.body.setAttribute('data-theme', theme);
+    try { localStorage.setItem(THEME_KEY, theme); } catch (_) {}
+    if (bc) { try { bc.postMessage({ type: 'theme_updated', theme, ts: Date.now() }); } catch (_) {} }
+    document.querySelectorAll('[data-theme-btn]').forEach(btn => {
+      btn.classList.toggle('ring-2', btn.dataset.themeBtn === theme);
+      btn.classList.toggle('ring-white/80', btn.dataset.themeBtn === theme);
+    });
+  }
+
+  function formatBytes(b) {
+    if (!b) return '0 B';
+    if (b < 1024) return b + ' B';
+    if (b < 1048576) return (b / 1024).toFixed(1) + ' KB';
+    return (b / 1048576).toFixed(2) + ' MB';
+  }
+
+  function generateRandomAccessCode() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let code = 'DH';
+    for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+    const input = document.getElementById('album-code-input');
+    if (input) input.value = code;
+  }
+
+  function persistAndBroadcast() {
+    const clean = galleries.map(g => ({
+      ...g,
+      code: normCode(g.code),
+      photos: (g.photos || []).map(p => ({
+        ...p,
+        img: (p.img || '').startsWith('blob:') ? '' : (p.img || '')
+      }))
+    }));
+    saveIDB(clean);
+    try {
+      const payload = JSON.stringify(clean);
+      localStorage.setItem(BRIDGE_KEY, payload);
+      localStorage.setItem(LOCAL_KEY, payload);
+    } catch (_) {
+      const lite = clean.map(g => ({
+        ...g,
+        photos: (g.photos || []).map(p => ({
+          ...p,
+          img: (p.img || '').startsWith('http') ? p.img : ''
+        }))
+      }));
+      try { localStorage.setItem(BRIDGE_KEY, JSON.stringify(lite)); } catch (_) {}
     }
-    function clearAlbumDraft() {
-      albumDraftPhotos.forEach(p => p.previewUrl?.startsWith('blob:') && URL.revokeObjectURL(p.previewUrl));
-      albumDraftPhotos = [];
-      renderAlbumDraft();
+    if (bc) { try { bc.postMessage({ type: 'galleries_updated', ts: Date.now() }); } catch (_) {} }
+    startAmbientCycle();
+  }
+
+  function startAmbientCycle() {
+    clearInterval(ambientTimer);
+    const imgs = [];
+    galleries.forEach(g => (g.photos || []).forEach(p => {
+      if ((p.visibility || 'public') === 'public' && p.img) imgs.push(p.img);
+    }));
+    const a = document.getElementById('ambient-img-a');
+    const b = document.getElementById('ambient-img-b');
+    if (!a || !b) return;
+    if (!imgs.length) { a.classList.remove('active'); b.classList.remove('active'); return; }
+    let idx = 0;
+    const swap = () => {
+      const cur = ambientSlot % 2 === 0 ? a : b;
+      const prev = ambientSlot % 2 === 0 ? b : a;
+      cur.src = imgs[idx % imgs.length];
+      cur.classList.add('active');
+      prev.classList.remove('active');
+      ambientSlot++;
+      idx++;
+    };
+    swap();
+    if (imgs.length > 1) ambientTimer = setInterval(swap, 7000);
+  }
+
+  function addFilesToAlbumDraft(ev) {
+    Array.from(ev.target.files || []).forEach(file => {
+      const ext = (file.name || '').split('.').pop()?.toLowerCase() || 'jpg';
+      albumDraftPhotos.push({
+        file,
+        mimeType: file.type || 'image/jpeg',
+        ext,
+        previewUrl: URL.createObjectURL(file),
+        title: file.name.replace(/\.[^.]+$/, ''),
+        desc: '',
+        visibility: 'private',
+        sizeBytes: file.size || 0
+      });
+    });
+    ev.target.value = '';
+    renderAlbumDraft();
+  }
+
+  function setDraftVisibility(vis) {
+    if (!albumDraftPhotos.length) return showToast('Chưa có ảnh trong tệp nháp.');
+    albumDraftPhotos.forEach(p => { p.visibility = vis; });
+    renderAlbumDraft();
+    showToast(vis === 'public' ? 'Đã đặt Công khai hết.' : vis === 'private' ? 'Đã đặt Riêng tư hết.' : 'Đã Ẩn hết.');
+  }
+
+  function clearAlbumDraft() {
+    albumDraftPhotos.forEach(p => p.previewUrl?.startsWith('blob:') && URL.revokeObjectURL(p.previewUrl));
+    albumDraftPhotos = [];
+    renderAlbumDraft();
+  }
+
+  function renderAlbumDraft() {
+    const count = document.getElementById('album-draft-count');
+    const list = document.getElementById('album-draft-list');
+    if (!count || !list) return;
+    if (!albumDraftPhotos.length) {
+      count.textContent = 'Chưa có ảnh nào trong tệp nháp.';
+      list.innerHTML = '';
+      return;
     }
-    function renderAlbumDraft() {
-      const count = document.getElementById('album-draft-count');
-      const list = document.getElementById('album-draft-list');
-      if (!albumDraftPhotos.length) { count.textContent = 'Chưa có ảnh nào trong tệp nháp.'; list.innerHTML = ''; return; }
-      const total = albumDraftPhotos.reduce((s, p) => s + (p.sizeBytes || 0), 0);
-      count.textContent = `${albumDraftPhotos.length} ảnh • ${formatBytes(total)}`;
-      list.innerHTML = albumDraftPhotos.map((p, i) => `
-        <div class="photo-slot-card p-2.5 space-y-2">
-          <img src="${p.previewUrl}" class="w-full aspect-[16/10] object-cover rounded-lg bg-black" />
-          <input type="text" value="${(p.title||'').replace(/"/g,'&quot;')}" placeholder="Tên nội dung" oninput="albumDraftPhotos[${i}].title=this.value" class="w-full bg-black/60 border border-white/15 rounded-lg px-2 py-1 text-xs text-white font-bold" />
-          <input type="text" value="${(p.desc||'').replace(/"/g,'&quot;')}" placeholder="Nội dung tấm ảnh..." oninput="albumDraftPhotos[${i}].desc=this.value" class="w-full bg-black/60 border border-white/15 rounded-lg px-2 py-1 text-xs text-zinc-300" />
-          <div class="flex items-center justify-between text-xs">
-            <select onchange="albumDraftPhotos[${i}].visibility=this.value" class="bg-black/70 border border-white/15 rounded-lg px-2 py-1 text-white">
-              <option value="public" ${p.visibility==='public'?'selected':''}>Công khai</option>
-              <option value="private" ${p.visibility==='private'?'selected':''}>Riêng tư</option>
-              <option value="hidden" ${p.visibility==='hidden'?'selected':''}>Ẩn ảnh</option>
-            </select>
-            <button type="button" onclick="albumDraftPhotos.splice(${i},1);renderAlbumDraft();" class="text-rose-300">Xóa</button>
-          </div>
+    const total = albumDraftPhotos.reduce((s, p) => s + (p.sizeBytes || 0), 0);
+    count.textContent = `${albumDraftPhotos.length} ảnh • ${formatBytes(total)} (giữ file gốc)`;
+    list.innerHTML = albumDraftPhotos.map((p, i) => `
+      <div class="photo-slot-card p-2.5 space-y-2">
+        <img src="${p.previewUrl}" class="w-full aspect-[16/10] object-cover rounded-lg bg-black" />
+        <input type="text" value="${escapeAttr(p.title)}" placeholder="Tên nội dung" oninput="albumDraftPhotos[${i}].title=this.value" class="w-full bg-black/60 border border-white/15 rounded-lg px-2 py-1 text-xs text-white font-bold" />
+        <input type="text" value="${escapeAttr(p.desc)}" placeholder="Nội dung tấm ảnh..." oninput="albumDraftPhotos[${i}].desc=this.value" class="w-full bg-black/60 border border-white/15 rounded-lg px-2 py-1 text-xs text-zinc-300" />
+        <div class="flex items-center justify-between text-xs">
+          <select onchange="albumDraftPhotos[${i}].visibility=this.value" class="bg-black/70 border border-white/15 rounded-lg px-2 py-1 text-white">
+            <option value="private" ${p.visibility==='private'?'selected':''}>Riêng tư</option>
+            <option value="public" ${p.visibility==='public'?'selected':''}>Công khai</option>
+            <option value="hidden" ${p.visibility==='hidden'?'selected':''}>Ẩn ảnh</option>
+          </select>
+          <button type="button" onclick="albumDraftPhotos.splice(${i},1);renderAlbumDraft();" class="text-rose-300">Xóa</button>
         </div>
-      `).join('');
-    }
+      </div>
+    `).join('');
+  }
 
-    function getSupabaseCfg() {
-      try {
-        const cfg = JSON.parse(localStorage.getItem(SB_CFG_KEY) || 'null');
-        if (!cfg?.url || !cfg?.anonKey) return null;
-        return {
-          url: normalizeSupabaseUrl(cfg.url),
-          anonKey: String(cfg.anonKey).trim(),
-          table: (document.getElementById('sb-table')?.value || cfg.table || 'galleries').trim(),
-          bucket: (document.getElementById('sb-bucket')?.value || cfg.bucket || 'photos').trim()
-        };
-      } catch (_) { return null; }
-    }
-    function updateSupabaseBadge(ok, text) {
-      const el = document.getElementById('sb-status-badge');
-      el.textContent = text;
-      el.className = ok ? 'px-3 py-1 rounded-full text-xs bg-emerald-500/20 text-emerald-300' : 'px-3 py-1 rounded-full text-xs bg-zinc-800 text-zinc-300';
-    }
-    async function saveAndConnectSupabase() {
-      const url = normalizeSupabaseUrl(document.getElementById('sb-url').value);
-      const anonKey = document.getElementById('sb-key').value.trim();
-      const table = (document.getElementById('sb-table').value || 'galleries').trim();
-      const bucket = (document.getElementById('sb-bucket').value || 'photos').trim();
-      if (!url || !anonKey) return showToast('Nhập đủ URL và Key.');
-      localStorage.setItem(SB_CFG_KEY, JSON.stringify({ url, anonKey, table, bucket }));
-      await pullFromSupabase();
-    }
-    async function pullFromSupabase() {
-      const cfg = getSupabaseCfg();
-      if (!cfg) return;
-      const res = await fetch(`${cfg.url}/rest/v1/${encodeURIComponent(cfg.table)}?select=*&limit=50`, { headers: buildSupabaseHeaders(cfg.anonKey) });
-      if (!res.ok) return updateSupabaseBadge(false, `Lỗi ${res.status}`);
-      const rows = await res.json();
-      if (Array.isArray(rows) && rows.length) {
-        galleries = rows.map((r, i) => ({
-          id: r.id ?? (i + 1),
-          title: r.title || 'Bộ ảnh',
-          category: r.category || 'Chân dung',
-          date: r.date || '',
-          code: r.code || '',
-          status: r.status || 'public',
-          desc: r.desc || '',
-          img: r.img || '',
-          photos: Array.isArray(r.photos) ? r.photos : (r.img ? [{ img: r.img, title: r.title || 'Ảnh', desc: r.desc || '', visibility: r.status || 'public' }] : [])
-        }));
-        persistAndBroadcast();
-        renderAdmin(); renderPortfolio();
-      }
-      updateSupabaseBadge(true, 'Đã kết nối');
-    }
-    function clearSupabaseCfg() {
-      localStorage.removeItem(SB_CFG_KEY);
-      document.getElementById('sb-url').value = '';
-      document.getElementById('sb-key').value = '';
-      updateSupabaseBadge(false, 'Chưa kết nối');
-    }
-    async function uploadToStorage(file, code, cfg) {
-      const safe = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-      const path = `${code}/${safe}`;
-      const res = await fetch(`${cfg.url}/storage/v1/object/${encodeURIComponent(cfg.bucket)}/${path}`, {
-        method: 'POST',
-        headers: buildSupabaseHeaders(cfg.anonKey, { 'Content-Type': file.type || 'application/octet-stream', 'x-upsert': 'true' }),
-        body: file
-      });
-      if (!res.ok) throw new Error(await res.text());
-      return `${cfg.url}/storage/v1/object/public/${encodeURIComponent(cfg.bucket)}/${path}`;
-    }
+  function getSupabaseCfg() {
+    try {
+      const cfg = JSON.parse(localStorage.getItem(SB_CFG_KEY) || 'null');
+      if (!cfg?.url || !cfg?.anonKey) return null;
+      return {
+        url: normalizeSupabaseUrl(cfg.url),
+        anonKey: String(cfg.anonKey).trim(),
+        table: (document.getElementById('sb-table')?.value || cfg.table || 'galleries').trim(),
+        bucket: (document.getElementById('sb-bucket')?.value || cfg.bucket || 'photos').trim()
+      };
+    } catch (_) { return null; }
+  }
 
-    async function saveAlbumPackage() {
-      if (!albumDraftPhotos.length) return showToast('Hãy chèn ít nhất 1 ảnh ở Mục 1.');
-      const title = (document.getElementById('album-title-input').value || '').trim() || `Bộ ảnh ${galleries.length + 1}`;
-      const code = (document.getElementById('album-code-input').value || '').trim().toUpperCase() || ('DH' + Math.random().toString(36).slice(2, 7).toUpperCase());
-      const category = document.getElementById('album-category-input').value || 'Chân dung';
-      const status = document.getElementById('album-status-input').value || 'public';
-      const cfg = getSupabaseCfg();
-      const photos = [];
-      let fallbackCount = 0;
+  function updateSupabaseBadge(ok, text) {
+    const el = document.getElementById('sb-status-badge');
+    if (!el) return;
+    el.textContent = text;
+    el.className = ok ? 'px-3 py-1 rounded-full text-xs bg-emerald-500/20 text-emerald-300' : 'px-3 py-1 rounded-full text-xs bg-zinc-800 text-zinc-300';
+  }
 
-      for (const p of albumDraftPhotos) {
-        let imgUrl = '';
-        if (cfg && p.file) {
-          try { imgUrl = await uploadToStorage(p.file, code, cfg); } catch (_) { fallbackCount++; }
-        }
-        if (!imgUrl && p.file) {
-          imgUrl = await fileToCompressedDataUrl(p.file).catch(() => '');
-        }
-        photos.push({ img: imgUrl, title: (p.title || title).trim(), desc: (p.desc || '').trim(), visibility: p.visibility || 'public', sizeBytes: p.sizeBytes || 0 });
-      }
+  async function saveAndConnectSupabase() {
+    const url = normalizeSupabaseUrl(document.getElementById('sb-url')?.value);
+    const anonKey = (document.getElementById('sb-key')?.value || '').trim();
+    const table = (document.getElementById('sb-table')?.value || 'galleries').trim();
+    const bucket = (document.getElementById('sb-bucket')?.value || 'photos').trim();
+    if (!url || !anonKey) return showToast('Nhập đủ URL và Key.');
+    localStorage.setItem(SB_CFG_KEY, JSON.stringify({ url, anonKey, table, bucket }));
+    await pullFromSupabase();
+  }
 
-      const album = { id: Date.now(), title, code, category, status, date: new Date().toISOString().slice(0,10), img: photos[0]?.img || '', desc: photos[0]?.desc || '', photos };
-      galleries.unshift(album);
-      clearAlbumDraft();
+  async function pullFromSupabase() {
+    const cfg = getSupabaseCfg();
+    if (!cfg) return;
+    const res = await fetch(`${cfg.url}/rest/v1/${encodeURIComponent(cfg.table)}?select=*&limit=50`, {
+      headers: buildSupabaseHeaders(cfg.anonKey)
+    });
+    if (!res.ok) return updateSupabaseBadge(false, `Lỗi ${res.status}`);
+    const rows = await res.json();
+    if (Array.isArray(rows) && rows.length) {
+      galleries = rows.map((r, i) => ({
+        id: r.id ?? (i + 1),
+        title: r.title || 'Bộ ảnh',
+        category: r.category || 'Chân dung',
+        date: r.date || '',
+        code: normCode(r.code),
+        status: r.status || 'private',
+        desc: r.desc || '',
+        img: r.img || '',
+        photos: Array.isArray(r.photos) ? r.photos : (r.img ? [{ img: r.img, title: r.title || 'Ảnh', desc: r.desc || '', visibility: r.status || 'private' }] : [])
+      }));
       persistAndBroadcast();
       renderAdmin();
-      activeCategory = 'Tất cả';
       renderPortfolio();
-      showToast(fallbackCount ? `Đã lưu "${title}" (dùng bộ nhớ nén cục bộ).` : `Đã lưu "${title}" & đồng bộ index.html.`);
+    }
+    updateSupabaseBadge(true, 'Đã kết nối');
+  }
+
+  function clearSupabaseCfg() {
+    localStorage.removeItem(SB_CFG_KEY);
+    const u = document.getElementById('sb-url');
+    const k = document.getElementById('sb-key');
+    if (u) u.value = '';
+    if (k) k.value = '';
+    updateSupabaseBadge(false, 'Chưa kết nối');
+  }
+
+  async function uploadToStorage(file, code, cfg) {
+    const safe = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+    const path = `${code}/${safe}`;
+    const res = await fetch(`${cfg.url}/storage/v1/object/${encodeURIComponent(cfg.bucket)}/${path}`, {
+      method: 'POST',
+      headers: buildSupabaseHeaders(cfg.anonKey, {
+        'Content-Type': file.type || 'application/octet-stream',
+        'x-upsert': 'true'
+      }),
+      body: file
+    });
+    if (!res.ok) throw new Error(await res.text());
+    return `${cfg.url}/storage/v1/object/public/${encodeURIComponent(cfg.bucket)}/${path}`;
+  }
+
+  async function saveAlbumPackage() {
+    if (!albumDraftPhotos.length) return showToast('Hãy chèn ít nhất 1 ảnh ở Mục 1.');
+    const title = (document.getElementById('album-title-input')?.value || '').trim() || `Bộ ảnh ${galleries.length + 1}`;
+    const code = normCode(document.getElementById('album-code-input')?.value) || ('DH' + Math.random().toString(36).slice(2, 7).toUpperCase());
+    const category = document.getElementById('album-category-input')?.value || 'Chân dung';
+    const status = document.getElementById('album-status-input')?.value || 'private';
+    const cfg = getSupabaseCfg();
+    const photos = [];
+    let fallbackCount = 0;
+
+    for (const p of albumDraftPhotos) {
+      let imgUrl = '';
+      const mimeType = p.file?.type || p.mimeType || 'image/jpeg';
+      const ext = (p.file?.name || '').split('.').pop()?.toLowerCase() || p.ext || 'jpg';
+
+      if (cfg && p.file) {
+        try { imgUrl = await uploadToStorage(p.file, code, cfg); } catch (_) { fallbackCount++; }
+      }
+      if (!imgUrl && p.file) {
+        imgUrl = await fileToRawDataUrl(p.file).catch(() => '');
+      }
+      photos.push({
+        img: imgUrl,
+        mimeType,
+        ext,
+        title: (p.title || title).trim(),
+        desc: (p.desc || '').trim(),
+        visibility: p.visibility || 'private',
+        sizeBytes: p.sizeBytes || 0
+      });
     }
 
-    function renderAdmin() {
-      document.getElementById('stat-total').textContent = galleries.length;
-      document.getElementById('stat-public').textContent = galleries.filter(g => g.status === 'public').length;
-      document.getElementById('stat-private').textContent = galleries.filter(g => g.status !== 'public').length;
-      const grid = document.getElementById('admin-folders-grid');
-      if (!galleries.length) {
-        grid.innerHTML = '<div class="col-span-full text-xs text-zinc-400 p-4 rounded-2xl bg-black/30 border border-white/10 text-center">Chưa có thư mục ảnh nào.</div>';
-        return;
-      }
-      grid.innerHTML = galleries.map(g => {
-        const photos = g.photos || [];
-        const bytes = photos.reduce((s, p) => s + (p.sizeBytes || 0), 0);
+    const album = {
+      id: Date.now(),
+      title,
+      code,
+      category,
+      status,
+      date: new Date().toISOString().slice(0, 10),
+      img: photos[0]?.img || '',
+      desc: photos[0]?.desc || '',
+      photos
+    };
+    galleries.unshift(album);
+    clearAlbumDraft();
+    persistAndBroadcast();
+    renderAdmin();
+    activeCategory = 'Tất cả';
+    renderPortfolio();
+    showToast(fallbackCount ? `Đã lưu "${title}" (mã ${code}, giữ file gốc cục bộ).` : `Đã lưu "${title}" (mã ${code}).`);
+  }
+
+  function renderAdmin() {
+    const t = document.getElementById('stat-total');
+    const pub = document.getElementById('stat-public');
+    const priv = document.getElementById('stat-private');
+    if (t) t.textContent = galleries.length;
+    if (pub) pub.textContent = galleries.filter(g => g.status === 'public').length;
+    if (priv) priv.textContent = galleries.filter(g => g.status !== 'public').length;
+
+    const grid = document.getElementById('admin-folders-grid');
+    if (!grid) return;
+    if (!galleries.length) {
+      grid.innerHTML = '<div class="col-span-full text-xs text-zinc-400 p-4 rounded-2xl bg-black/30 border border-white/10 text-center">Chưa có thư mục ảnh nào.</div>';
+      return;
+    }
+    grid.innerHTML = galleries.map(g => {
+      const photos = g.photos || [];
+      const bytes = photos.reduce((s, p) => s + (p.sizeBytes || 0), 0);
+      return `
+        <div class="photo-slot-card p-3 flex items-center gap-3 cursor-pointer" ondblclick="openFolderInspector(${g.id})">
+          <img src="${photos[0]?.img || g.img || ''}" class="w-16 h-12 object-cover rounded-lg bg-black shrink-0" />
+          <div class="min-w-0 flex-1">
+            <div class="text-sm font-bold text-white truncate">${escapeAttr(g.title)}</div>
+            <div class="text-[11px] text-zinc-400">${photos.length} ảnh • ${formatBytes(bytes)} • Mã: ${escapeAttr(g.code)}</div>
+          </div>
+          <button type="button" onclick="event.stopPropagation();openFolderInspector(${g.id})" class="px-2.5 py-1 rounded-lg bg-white/10 text-xs text-white">Xem</button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function openFolderInspector(id) {
+    const g = galleries.find(x => x.id === id);
+    if (!g) return;
+    activeInspectorFolderId = id;
+    const photos = g.photos || [];
+    const pubCount = photos.filter(p => (p.visibility || 'public') === 'public').length;
+    const privCount = photos.filter(p => p.visibility === 'private').length;
+    const hidCount = photos.filter(p => p.visibility === 'hidden').length;
+
+    const titleEl = document.getElementById('inspector-folder-title');
+    const metaEl = document.getElementById('inspector-folder-meta');
+    const gridEl = document.getElementById('inspector-photos-grid');
+    if (titleEl) titleEl.textContent = g.title;
+    if (metaEl) metaEl.textContent = `Mã: ${g.code || '—'} • ${photos.length} ảnh (Công khai: ${pubCount} | Riêng tư: ${privCount} | Ẩn: ${hidCount})`;
+
+    if (gridEl) {
+      gridEl.innerHTML = photos.map((p, i) => {
+        const vis = p.visibility || 'private';
+        const safeTitle = escapeAttr(p.title);
+        const safeDesc = escapeAttr(p.desc);
         return `
-          <div class="photo-slot-card p-3 flex items-center gap-3 cursor-pointer" ondblclick="openFolderInspector(${g.id})">
-            <img src="${photos[0]?.img || g.img || ''}" class="w-16 h-12 object-cover rounded-lg bg-black shrink-0" />
-            <div class="min-w-0 flex-1">
-              <div class="text-sm font-bold text-white truncate">${g.title}</div>
-              <div class="text-[11px] text-zinc-400">${photos.length} ảnh • ${formatBytes(bytes)} • Mã: ${g.code}</div>
+          <div class="inspector-photo-card">
+            <div class="inspector-photo-thumb">
+              <img src="${p.img || ''}" alt="${safeTitle}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'w-full h-full flex items-center justify-center text-[11px] text-rose-300 px-2 text-center',textContent:'Lỗi tải ảnh'}));" />
+              <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-black/75 text-white border border-white/10">#${i + 1}</span>
             </div>
-            <button type="button" onclick="event.stopPropagation();openFolderInspector(${g.id})" class="px-2.5 py-1 rounded-lg bg-white/10 text-xs text-white">Xem</button>
+            <input type="text" value="${safeTitle}" placeholder="Tên nội dung" onchange="gPhotoEdit(${id},${i},'title',this.value)" class="w-full bg-black/60 border border-white/15 rounded-lg px-2.5 py-1.5 text-xs text-white font-bold" />
+            <input type="text" value="${safeDesc}" placeholder="Nội dung tấm ảnh" onchange="gPhotoEdit(${id},${i},'desc',this.value)" class="w-full bg-black/60 border border-white/15 rounded-lg px-2.5 py-1.5 text-xs text-zinc-300" />
+            <div class="flex items-center justify-between gap-2 pt-0.5">
+              <select onchange="gPhotoEdit(${id},${i},'visibility',this.value);openFolderInspector(${id});" class="flex-1 min-w-0 bg-black/75 border border-white/15 rounded-lg px-2 py-1.5 text-xs text-white">
+                <option value="private" ${vis==='private'?'selected':''}>Riêng tư (mã)</option>
+                <option value="public" ${vis==='public'?'selected':''}>Công khai</option>
+                <option value="hidden" ${vis==='hidden'?'selected':''}>Ẩn ảnh</option>
+              </select>
+              <button type="button" onclick="deletePhoto(${id},${i})" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30 text-xs shrink-0">Xóa</button>
+            </div>
           </div>
         `;
       }).join('');
     }
+    document.getElementById('folder-inspector-modal')?.classList.remove('hidden');
+  }
 
-    function openFolderInspector(id) {
-      const g = galleries.find(x => x.id === id);
-      if (!g) return;
-      activeInspectorFolderId = id;
-      document.getElementById('inspector-folder-title').textContent = g.title;
-      document.getElementById('inspector-folder-meta').textContent = `Mã: ${g.code} • ${g.photos.length} ảnh`;
-      document.getElementById('inspector-photos-grid').innerHTML = g.photos.map((p, i) => `
-        <div class="photo-slot-card p-2.5 space-y-2">
-          <img src="${p.img}" class="w-full aspect-[16/10] object-cover rounded-lg bg-black" />
-          <input type="text" value="${(p.title||'').replace(/"/g,'&quot;')}" placeholder="Tên nội dung" onchange="gPhotoEdit(${id},${i},'title',this.value)" class="w-full bg-black/60 border border-white/15 rounded-lg px-2 py-1 text-xs text-white font-bold" />
-          <input type="text" value="${(p.desc||'').replace(/"/g,'&quot;')}" placeholder="Nội dung tấm ảnh" onchange="gPhotoEdit(${id},${i},'desc',this.value)" class="w-full bg-black/60 border border-white/15 rounded-lg px-2 py-1 text-xs text-zinc-300" />
-          <div class="flex items-center justify-between text-xs">
-            <select onchange="gPhotoEdit(${id},${i},'visibility',this.value)" class="bg-black/70 border border-white/15 rounded-lg px-2 py-1 text-white">
-              <option value="public" ${p.visibility==='public'?'selected':''}>Công khai</option>
-              <option value="private" ${p.visibility==='private'?'selected':''}>Riêng tư</option>
-              <option value="hidden" ${p.visibility==='hidden'?'selected':''}>Ẩn ảnh</option>
-            </select>
-            <button type="button" onclick="deletePhoto(${id},${i})" class="text-rose-300">Xóa</button>
-          </div>
-        </div>
-      `).join('');
-      document.getElementById('folder-inspector-modal').classList.remove('hidden');
-    }
-    function setInspectorVisibility(vis) {
-      if (activeInspectorFolderId == null) return;
-      const g = galleries.find(x => x.id === activeInspectorFolderId);
-      if (!g) return;
-      g.photos = (g.photos || []).map(p => ({ ...p, visibility: vis }));
-      g.status = vis === 'public' ? 'public' : (vis === 'private' ? 'private' : g.status);
-      persistAndBroadcast();
-      openFolderInspector(activeInspectorFolderId);
-      renderAdmin(); renderPortfolio();
-      showToast(vis === 'public' ? 'Đã Công khai hết.' : vis === 'private' ? 'Đã Riêng tư hết.' : 'Đã Ẩn hết.');
-    }
-    function gPhotoEdit(folderId, idx, field, val) {
-      const g = galleries.find(x => x.id === folderId);
-      if (!g?.photos?.[idx]) return;
-      g.photos[idx][field] = val;
-      persistAndBroadcast(); renderPortfolio();
-    }
-    function deletePhoto(folderId, idx) {
-      const g = galleries.find(x => x.id === folderId);
-      if (!g) return;
-      g.photos.splice(idx, 1);
-      persistAndBroadcast(); openFolderInspector(folderId); renderAdmin(); renderPortfolio();
-    }
-    function deleteActiveInspectorFolder() {
-      if (activeInspectorFolderId == null) return;
-      galleries = galleries.filter(x => x.id !== activeInspectorFolderId);
-      closeFolderInspector(); persistAndBroadcast(); renderAdmin(); renderPortfolio();
-    }
-    function closeFolderInspector() {
-      document.getElementById('folder-inspector-modal').classList.add('hidden');
-      activeInspectorFolderId = null;
-    }
+  function setInspectorVisibility(vis) {
+    if (activeInspectorFolderId == null) return;
+    const g = galleries.find(x => x.id === activeInspectorFolderId);
+    if (!g) return;
+    g.photos = (g.photos || []).map(p => ({ ...p, visibility: vis }));
+    g.status = vis === 'public' ? 'public' : 'private';
+    persistAndBroadcast();
+    openFolderInspector(activeInspectorFolderId);
+    renderAdmin();
+    renderPortfolio();
+    showToast(vis === 'public' ? 'Đã Công khai hết.' : vis === 'private' ? 'Đã Riêng tư hết.' : 'Đã Ẩn hết.');
+  }
 
-    function filterPortfolio(cat) { activeCategory = cat; renderPortfolio(); }
-    function renderPortfolio() {
-      const grid = document.getElementById('portfolio-grid');
-      const items = [];
-      galleries.forEach(g => {
-        (g.photos || []).forEach(p => {
-          if ((p.visibility || 'public') === 'public' && (activeCategory === 'Tất cả' || g.category === activeCategory)) {
-            items.push({ ...p, albumId: g.id, albumTitle: g.title });
-          }
-        });
+  function gPhotoEdit(folderId, idx, field, val) {
+    const g = galleries.find(x => x.id === folderId);
+    if (!g?.photos?.[idx]) return;
+    g.photos[idx][field] = val;
+    persistAndBroadcast();
+    renderPortfolio();
+  }
+
+  function deletePhoto(folderId, idx) {
+    const g = galleries.find(x => x.id === folderId);
+    if (!g) return;
+    g.photos.splice(idx, 1);
+    persistAndBroadcast();
+    openFolderInspector(folderId);
+    renderAdmin();
+    renderPortfolio();
+  }
+
+  function deleteActiveInspectorFolder() {
+    if (activeInspectorFolderId == null) return;
+    galleries = galleries.filter(x => x.id !== activeInspectorFolderId);
+    closeFolderInspector();
+    persistAndBroadcast();
+    renderAdmin();
+    renderPortfolio();
+  }
+
+  function closeFolderInspector() {
+    document.getElementById('folder-inspector-modal')?.classList.add('hidden');
+    activeInspectorFolderId = null;
+  }
+
+  function filterPortfolio(cat) { activeCategory = cat; renderPortfolio(); }
+
+  function renderPortfolio() {
+    const grid = document.getElementById('portfolio-grid');
+    if (!grid) return;
+    const items = [];
+    galleries.forEach(g => {
+      (g.photos || []).forEach(p => {
+        if ((p.visibility || 'public') === 'public' && (activeCategory === 'Tất cả' || g.category === activeCategory)) {
+          items.push({ ...p, albumTitle: g.title });
+        }
       });
-      if (!items.length) {
-        grid.innerHTML = '<div class="col-span-full glass-card rounded-2xl p-8 text-center text-zinc-400">Chưa có ảnh công khai nào.</div>';
-        return;
-      }
-      grid.innerHTML = items.map(it => `
-        <article class="glass-card rounded-3xl overflow-hidden">
-          ${it.img
-            ? `<img src="${it.img}" alt="${(it.title||it.albumTitle||'').replace(/"/g,'&quot;')}" onerror="this.outerHTML='<div class=\\'w-full aspect-[16/10] bg-black/80 flex items-center justify-center text-xs text-rose-300 p-4 text-center\\'>Ảnh cũ bị hỏng link — mở Mục 3 để xóa tệp này.</div>'" class="w-full aspect-[16/10] object-cover bg-black" />`
-            : `<div class="w-full aspect-[16/10] bg-black/80 flex items-center justify-center text-xs text-rose-300 p-4 text-center">Ảnh cũ mất dữ liệu — mở Mục 3 để xóa tệp.</div>`
-          }
-          <div class="p-4 space-y-1">
-            <h3 class="font-serif text-lg text-white font-bold">${it.title || it.albumTitle}</h3>
-            <p class="text-sm text-zinc-300">${it.desc || ''}</p>
-          </div>
-        </article>
-      `).join('');
+    });
+    if (!items.length) {
+      grid.innerHTML = '<div class="col-span-full glass-card rounded-2xl p-8 text-center text-zinc-400">Chưa có ảnh công khai nào.</div>';
+      return;
     }
+    grid.innerHTML = items.map(it => `
+      <article class="glass-card rounded-3xl overflow-hidden">
+        <img src="${it.img}" class="w-full aspect-[16/10] object-cover bg-black" />
+        <div class="p-4 space-y-1">
+          <h3 class="font-serif text-lg text-white font-bold">${escapeAttr(it.title || it.albumTitle)}</h3>
+          <p class="text-sm text-zinc-300">${escapeAttr(it.desc)}</p>
+        </div>
+      </article>
+    `).join('');
+  }
 
-    function unlockGallery() {
-      const code = (document.getElementById('access-code-input').value || '').trim().toUpperCase();
-      const out = document.getElementById('customer-gallery-result');
-      const msg = document.getElementById('customer-msg');
-      const found = galleries.find(g => (g.code || '').toUpperCase() === code && g.status !== 'private');
-      if (!found) { msg.textContent = 'Mã không hợp lệ hoặc đang riêng tư.'; out.innerHTML = ''; return; }
-      msg.textContent = '';
-      const visible = (found.photos || []).filter(p => (p.visibility || 'public') !== 'hidden');
+  function unlockGallery() {
+    const code = normCode(document.getElementById('access-code-input')?.value);
+    const out = document.getElementById('customer-gallery-result');
+    const msg = document.getElementById('customer-msg');
+    const found = galleries.find(g => normCode(g.code) === code && !g.codeLocked);
+    if (!found) {
+      if (msg) msg.textContent = 'Mã không hợp lệ.';
+      if (out) out.innerHTML = '';
+      return;
+    }
+    if (msg) msg.textContent = '';
+    const visible = (found.photos || []).filter(p => (p.visibility || 'private') !== 'hidden');
+    if (out) {
       out.innerHTML = `
         <div class="glass-card rounded-3xl p-6 space-y-4">
-          <h3 class="font-serif text-2xl text-white font-bold">${found.title}</h3>
+          <h3 class="font-serif text-2xl text-white font-bold">${escapeAttr(found.title)}</h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             ${visible.map(p => `
               <article class="rounded-2xl overflow-hidden bg-black/60 border border-white/10">
                 <img src="${p.img}" class="w-full aspect-[16/10] object-cover bg-black" />
                 <div class="p-4 space-y-1">
-                  <h4 class="font-serif text-lg text-white ${(p.visibility||'public')==='public'?'font-bold':'font-semibold'}">${p.title || ''}</h4>
-                  <p class="text-sm text-zinc-300">${p.desc || ''}</p>
+                  <h4 class="font-serif text-lg text-white ${(p.visibility||'private')==='public'?'font-bold':'font-semibold'}">${escapeAttr(p.title)}</h4>
+                  <p class="text-sm text-zinc-300">${escapeAttr(p.desc)}</p>
                 </div>
               </article>
             `).join('')}
@@ -697,67 +818,80 @@
         </div>
       `;
     }
+  }
 
-    function initThreeLens() {
-      const canvas = document.getElementById('bg-canvas');
-      if (!canvas || !window.THREE) return;
-      const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:true });
+  function initThreeLens() {
+    const canvas = document.getElementById('bg-canvas');
+    if (!canvas || !window.THREE) return;
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.z = 6;
+    const count = 260;
+    const pos = new Float32Array(count * 3);
+    for (let i = 0; i < count * 3; i += 3) {
+      pos[i] = (Math.random() - 0.5) * 14;
+      pos[i + 1] = (Math.random() - 0.5) * 9;
+      pos[i + 2] = (Math.random() - 0.5) * 6;
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const mat = new THREE.PointsMaterial({ color: 0xfacc15, size: 0.045, transparent: true, opacity: 0.35 });
+    const pts = new THREE.Points(geo, mat);
+    scene.add(pts);
+    let mx = 0, my = 0;
+    window.addEventListener('mousemove', e => {
+      mx = (e.clientX / window.innerWidth - 0.5) * 0.6;
+      my = (e.clientY / window.innerHeight - 0.5) * 0.4;
+    });
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
-      camera.position.z = 6;
-      const count = 260;
-      const pos = new Float32Array(count * 3);
-      for (let i = 0; i < count * 3; i += 3) {
-        pos[i] = (Math.random() - 0.5) * 14;
-        pos[i + 1] = (Math.random() - 0.5) * 9;
-        pos[i + 2] = (Math.random() - 0.5) * 6;
-      }
-      const geo = new THREE.BufferGeometry();
-      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-      const mat = new THREE.PointsMaterial({ color:0xfacc15, size:0.045, transparent:true, opacity:0.35 });
-      const pts = new THREE.Points(geo, mat);
-      scene.add(pts);
-      let mx = 0, my = 0;
-      window.addEventListener('mousemove', e => { mx = (e.clientX / window.innerWidth - 0.5) * 0.6; my = (e.clientY / window.innerHeight - 0.5) * 0.4; });
-      window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
-      (function loop() {
-        requestAnimationFrame(loop);
-        pts.rotation.y += 0.0008 + (mx - pts.rotation.y) * 0.015;
-        pts.rotation.x += (-my - pts.rotation.x) * 0.015;
-        renderer.render(scene, camera);
-      })();
+    });
+    (function loop() {
+      requestAnimationFrame(loop);
+      pts.rotation.y += 0.0008 + (mx - pts.rotation.y) * 0.015;
+      pts.rotation.x += (-my - pts.rotation.x) * 0.015;
+      renderer.render(scene, camera);
+    })();
+  }
+
+  document.addEventListener('DOMContentLoaded', async () => {
+    if (sessionStorage.getItem('danghuy_admin_authed_v1') === '1') {
+      document.getElementById('admin-auth-gate')?.remove();
+    }
+    setTheme(localStorage.getItem(THEME_KEY) || 'default');
+    initThreeLens();
+
+    const idbData = await loadIDB();
+    if (idbData.length) {
+      galleries = idbData;
+    } else {
+      try {
+        const saved = JSON.parse(localStorage.getItem(BRIDGE_KEY) || localStorage.getItem(LOCAL_KEY) || '[]');
+        if (Array.isArray(saved)) galleries = saved;
+      } catch (_) {}
     }
 
-    document.addEventListener('DOMContentLoaded', async () => {
-      if (sessionStorage.getItem('danghuy_admin_authed_v1') === '1') {
-        document.getElementById('admin-auth-gate')?.remove();
-      }
-      setTheme(localStorage.getItem(THEME_KEY) || 'default');
-      initThreeLens();
-
-      const idbData = await loadIDB();
-      if (idbData.length) {
-        galleries = idbData;
-      } else {
-        try {
-          const saved = JSON.parse(localStorage.getItem(BRIDGE_KEY) || localStorage.getItem(LOCAL_KEY) || '[]');
-          if (Array.isArray(saved)) galleries = saved;
-        } catch (_) {}
-      }
-
-      const cfg = getSupabaseCfg();
-      if (cfg) {
-        document.getElementById('sb-url').value = cfg.url;
-        document.getElementById('sb-key').value = cfg.anonKey;
-        document.getElementById('sb-table').value = cfg.table;
-        document.getElementById('sb-bucket').value = cfg.bucket;
-        pullFromSupabase().catch(() => {});
-      }
-      startAmbientCycle();
-      renderAdmin(); renderPortfolio();
-    });
-  </script>
+    const cfg = getSupabaseCfg();
+    if (cfg) {
+      const u = document.getElementById('sb-url');
+      const k = document.getElementById('sb-key');
+      const tb = document.getElementById('sb-table');
+      const bk = document.getElementById('sb-bucket');
+      if (u) u.value = cfg.url;
+      if (k) k.value = cfg.anonKey;
+      if (tb) tb.value = cfg.table;
+      if (bk) bk.value = cfg.bucket;
+      pullFromSupabase().catch(() => {});
+    }
+    startAmbientCycle();
+    renderAdmin();
+    renderPortfolio();
+  });
+</script>
 </body>
 </html>
