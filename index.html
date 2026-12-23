@@ -877,474 +877,491 @@
   </footer>
 
   <script>
-    const THEMES = {
-      default: { logo: '1.png', banner: '1.png', accentHex: 0xfacc15, rimHex: 0x9ec5fe, sparkColors: ['#facc15', '#fef08a', '#ffffff', '#f59e0b'] },
-      noel:    { logo: '2.png', banner: '2.png', accentHex: 0xe11d48, rimHex: 0x34d399, sparkColors: ['#e11d48', '#fb7185', '#ffffff', '#34d399'] },
-      dalat:   { logo: '3.png', banner: '3.png', accentHex: 0xd97706, rimHex: 0x2dd4bf, sparkColors: ['#d97706', '#fbbf24', '#ffffff', '#2dd4bf'] },
-      tet:     { logo: '4.png', banner: '4.png', accentHex: 0xfbbf24, rimHex: 0xef4444, sparkColors: ['#fbbf24', '#ef4444', '#fef08a', '#ffffff'] }
-    };
-    const THEME_ORDER = ['default', 'noel', 'dalat', 'tet'];
-    const BRIDGE_KEY = 'danghuy_shared_galleries_v1';
-    const LOCAL_KEY = 'danghuy_albums_local_v1';
-    const IDB_NAME = 'danghuy_gallery_idb_v1';
-    const IDB_STORE = 'albums';
-    const THEME_KEY = 'danghuy_theme_v1';
-    const bc = ('BroadcastChannel' in window) ? new BroadcastChannel('danghuy_gallery_sync_v1') : null;
+  const THEMES = {
+    default: { logo: '1.png', banner: '1.png', accentHex: 0xfacc15, rimHex: 0x9ec5fe, sparkColors: ['#facc15', '#fef08a', '#ffffff', '#f59e0b'] },
+    noel:    { logo: '2.png', banner: '2.png', accentHex: 0xe11d48, rimHex: 0x34d399, sparkColors: ['#e11d48', '#fb7185', '#ffffff', '#34d399'] },
+    dalat:   { logo: '3.png', banner: '3.png', accentHex: 0xd97706, rimHex: 0x2dd4bf, sparkColors: ['#d97706', '#fbbf24', '#ffffff', '#2dd4bf'] },
+    tet:     { logo: '4.png', banner: '4.png', accentHex: 0xfbbf24, rimHex: 0xef4444, sparkColors: ['#fbbf24', '#ef4444', '#fef08a', '#ffffff'] }
+  };
+  const THEME_ORDER = ['default', 'noel', 'dalat', 'tet'];
+  const BRIDGE_KEY = 'danghuy_shared_galleries_v1';
+  const LOCAL_KEY = 'danghuy_albums_local_v1';
+  const IDB_NAME = 'danghuy_gallery_idb_v1';
+  const IDB_STORE = 'albums';
+  const THEME_KEY = 'danghuy_theme_v1';
+  const bc = ('BroadcastChannel' in window) ? new BroadcastChannel('danghuy_gallery_sync_v1') : null;
 
-    let currentThemeKey = 'default';
-    let lastHeroTapTime = 0;
-    let effectsEnabled = true;
-    let customerBgTimer = null;
-    let homeAmbientTimer = null;
-    let homeAmbientFadeTimer = null;
-    let activeCategory = 'Tất cả';
+  let currentThemeKey = 'default';
+  let lastHeroTapTime = 0;
+  let effectsEnabled = true;
+  let customerBgTimer = null;
+  let homeAmbientTimer = null;
+  let homeAmbientFadeTimer = null;
+  let activeCategory = 'Tất cả';
+  const customerPhotoMap = new Map();
 
-    let galleries = [
-      { id: 1, title: 'Nắng sớm cao nguyên', category: 'Thiên nhiên', date: '2026-10-15', img: 'photo1.jpg', code: 'DALAT2026', status: 'public', desc: 'Ánh nắng xuyên qua rừng thông sáng sớm.', fav: false },
-      { id: 2, title: 'Sắc xuân đoàn viên', category: 'Đời sống', date: '2026-01-20', img: 'photo2.jpg', code: 'TET2026', status: 'public', desc: 'Khoảnh khắc ấm áp ngày Tết cổ truyền.', fav: false },
-      { id: 3, title: 'Chân dung Nàng thơ', category: 'Nàng thơ', date: '2026-09-12', img: 'photo3.jpg', code: 'MUSE2026', status: 'public', desc: 'Tự nhiên, mềm mại và giàu cảm xúc điện ảnh.', fav: false },
-      { id: 4, title: 'Đêm Giáng Sinh lung linh', category: 'Chân dung', date: '2026-12-20', img: 'photo4.jpg', code: 'NOEL2026', status: 'public', desc: 'Ánh đèn bokeh ấm áp mùa lễ hội.', fav: false },
-      { id: 5, title: 'Góc phố bình yên', category: 'Đời sống', date: '2026-08-05', img: 'photo5.jpg', code: 'STREET26', status: 'public', desc: 'Những khoảnh khắc đời thường giản dị.', fav: false },
-      { id: 6, title: 'Concept Studio riêng', category: 'Chân dung', date: '2026-11-02', img: 'photo6.jpg', code: 'STUDIO26', status: 'link', desc: 'Chỉ xem qua đường dẫn/mã QR được cấp quyền.', fav: false }
-    ];
+  let galleries = [
+    { id: 1, title: 'Nắng sớm cao nguyên', category: 'Thiên nhiên', date: '2026-10-15', img: 'photo1.jpg', code: 'DALAT2026', status: 'public', desc: 'Ánh nắng xuyên qua rừng thông sáng sớm.', fav: false },
+    { id: 2, title: 'Sắc xuân đoàn viên', category: 'Đời sống', date: '2026-01-20', img: 'photo2.jpg', code: 'TET2026', status: 'public', desc: 'Khoảnh khắc ấm áp ngày Tết cổ truyền.', fav: false },
+    { id: 3, title: 'Chân dung Nàng thơ', category: 'Nàng thơ', date: '2026-09-12', img: 'photo3.jpg', code: 'MUSE2026', status: 'public', desc: 'Tự nhiên, mềm mại và giàu cảm xúc điện ảnh.', fav: false },
+    { id: 4, title: 'Đêm Giáng Sinh lung linh', category: 'Chân dung', date: '2026-12-20', img: 'photo4.jpg', code: 'NOEL2026', status: 'public', desc: 'Ánh đèn bokeh ấm áp mùa lễ hội.', fav: false },
+    { id: 5, title: 'Góc phố bình yên', category: 'Đời sống', date: '2026-08-05', img: 'photo5.jpg', code: 'STREET26', status: 'public', desc: 'Những khoảnh khắc đời thường giản dị.', fav: false },
+    { id: 6, title: 'Concept Studio riêng', category: 'Chân dung', date: '2026-11-02', img: 'photo6.jpg', code: 'STUDIO26', status: 'link', desc: 'Chỉ xem qua đường dẫn/mã QR được cấp quyền.', fav: false }
+  ];
 
-    function normCode(v) {
-      return String(v || '').trim().toUpperCase().replace(/\s+/g, '');
-    }
+  function normCode(v) {
+    return String(v || '').trim().toUpperCase().replace(/\s+/g, '');
+  }
 
-    function readLocalGalleries() {
-      for (const k of [BRIDGE_KEY, LOCAL_KEY]) {
-        try {
-          const arr = JSON.parse(localStorage.getItem(k) || '[]');
-          if (Array.isArray(arr) && arr.length) return arr;
-        } catch (_) {}
-      }
-      return [];
-    }
+  function escapeJsSingle(v) {
+    return String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+  }
 
-    function readIDBGalleries() {
-      return new Promise((resolve) => {
-        try {
-          const req = indexedDB.open(IDB_NAME, 1);
-          req.onupgradeneeded = () => {
-            if (!req.result.objectStoreNames.contains(IDB_STORE)) {
-              req.result.createObjectStore(IDB_STORE, { keyPath: 'id' });
-            }
-          };
-          req.onsuccess = () => {
-            try {
-              const tx = req.result.transaction(IDB_STORE, 'readonly');
-              const g = tx.objectStore(IDB_STORE).getAll();
-              g.onsuccess = () => resolve(Array.isArray(g.result) ? g.result : []);
-              g.onerror = () => resolve([]);
-            } catch (_) { resolve([]); }
-          };
-          req.onerror = () => resolve([]);
-        } catch (_) { resolve([]); }
-      });
-    }
-
-    function mergeGalleries(baseList, extraList) {
-      const byId = new Map();
-      [...(baseList || []), ...(extraList || [])].forEach((g, idx) => {
-        if (!g) return;
-        const id = g.id ?? `idx_${idx}`;
-        const prev = byId.get(id);
-        const curPhotos = Array.isArray(g.photos) ? g.photos : [];
-        const prevPhotos = Array.isArray(prev?.photos) ? prev.photos : [];
-        const photos = curPhotos.length ? curPhotos.map((p, i) => ({
-          ...prevPhotos[i],
-          ...p,
-          img: p.img || prevPhotos[i]?.img || g.img || ''
-        })) : prevPhotos;
-        byId.set(id, {
-          ...prev,
-          ...g,
-          id,
-          code: normCode(g.code || prev?.code),
-          img: g.img || photos[0]?.img || prev?.img || '',
-          photos
-        });
-      });
-      return Array.from(byId.values());
-    }
-
-    function getPublicPortfolioItems() {
-      const items = [];
-      galleries.forEach((g) => {
-        const albumCat = g.category || 'Chân dung';
-        const albumDate = g.date || '';
-        const albumStatus = g.status || 'public';
-        const photos = Array.isArray(g.photos) && g.photos.length
-          ? g.photos
-          : (g.img ? [{ img: g.img, title: g.title, desc: g.desc, visibility: albumStatus === 'public' ? 'public' : 'private' }] : []);
-
-        photos.forEach((p, idx) => {
-          const vis = p.visibility || (albumStatus === 'public' ? 'public' : 'private');
-          if (vis !== 'public' || !p.img) return;
-          items.push({
-            id: `${g.id}_${idx}`,
-            albumId: g.id,
-            albumTitle: g.title || 'Bộ ảnh',
-            title: (p.title || g.title || `Ảnh ${idx + 1}`).trim(),
-            desc: (p.desc || g.desc || '').trim(),
-            img: p.img,
-            category: p.category || albumCat,
-            date: p.date || albumDate,
-            status: 'public'
-          });
-        });
-      });
-      return items;
-    }
-
-    async function syncFromSharedSources() {
-      const localList = readLocalGalleries();
-      const idbList = await readIDBGalleries();
-      const shared = mergeGalleries(localList, idbList);
-      if (shared.length) {
-        // Giữ bộ mẫu mặc định chỉ khi chưa có bộ nào trùng mã/id, ưu tiên dữ liệu từ Admin
-        const sharedIds = new Set(shared.map(x => String(x.id)));
-        const sharedCodes = new Set(shared.map(x => normCode(x.code)).filter(Boolean));
-        const keptDefaults = galleries.filter(d => !sharedIds.has(String(d.id)) && !sharedCodes.has(normCode(d.code)));
-        galleries = [...shared, ...keptDefaults];
-      }
-      renderPortfolio();
-      renderPublicRibbons();
-      startHomeAmbientCycle();
-      renderAdmin();
-    }
-
-    async function syncGalleriesFromSupabase() {
+  function readLocalGalleries() {
+    for (const k of [BRIDGE_KEY, LOCAL_KEY]) {
       try {
-        const cfg = JSON.parse(localStorage.getItem('danghuy_supabase_cfg_v1') || 'null');
-        if (!cfg || !cfg.url || !cfg.anonKey) return;
-        const table = (cfg.table || 'galleries').trim();
-        const res = await fetch(`${cfg.url.replace(/\/+$/, '')}/rest/v1/${encodeURIComponent(table)}?select=*&order=id.asc`, {
-          headers: { 'apikey': cfg.anonKey, 'Authorization': `Bearer ${cfg.anonKey}` }
-        });
-        if (!res.ok) return;
-        const rows = await res.json();
-        if (Array.isArray(rows) && rows.length) {
-          const remote = rows.map((r, i) => ({
-            id: r.id ?? (i + 1),
-            title: r.title || 'Bộ ảnh',
-            category: r.category || 'Chân dung',
-            date: r.date || '2026-01-01',
-            img: r.img || '',
-            code: normCode(r.code),
-            status: r.status || 'private',
-            desc: r.desc || '',
-            fav: Boolean(r.fav),
-            photos: Array.isArray(r.photos) ? r.photos : (r.img ? [{ img: r.img, title: r.title || 'Ảnh', desc: r.desc || '', visibility: r.status || 'private' }] : [])
-          }));
-          galleries = mergeGalleries(remote, galleries);
-          renderPortfolio();
-          renderPublicRibbons();
-          startHomeAmbientCycle();
-          renderAdmin();
-        }
+        const arr = JSON.parse(localStorage.getItem(k) || '[]');
+        if (Array.isArray(arr) && arr.length) return arr;
       } catch (_) {}
     }
+    return [];
+  }
 
-    function renderPublicRibbons() {
-      const topEl = document.getElementById('ribbon-top-strip');
-      const botEl = document.getElementById('ribbon-bottom-strip');
-      if (!topEl || !botEl) return;
-      const pool = getPublicPortfolioItems();
-      if (!pool.length) {
-        topEl.innerHTML = '';
-        botEl.innerHTML = '';
-        return;
-      }
-      const buildItems = (list) => list.map(g => {
-        const safeTitle = (g.title || '').replace(/'/g, "\\'");
-        const safeDesc = (g.desc || '').replace(/'/g, "\\'");
-        return `<div class="ribbon-chip" onclick="openLightbox('${g.img}', '${safeTitle}', '${safeDesc}')"><img src="${g.img}" alt="${g.title}" onerror="this.closest('.ribbon-chip').style.display='none';" /><span><strong>${g.title}</strong></span></div>`;
-      }).join('');
-      const base = buildItems(pool);
-      topEl.innerHTML = base + base;
-      const baseRev = buildItems([...pool].reverse());
-      botEl.innerHTML = baseRev + baseRev;
-    }
-
-    function startHomeAmbientCycle() {
-      if (homeAmbientTimer) clearInterval(homeAmbientTimer);
-      if (homeAmbientFadeTimer) clearTimeout(homeAmbientFadeTimer);
-      const img = document.getElementById('home-ambient-img');
-      if (!img || !effectsEnabled) return;
-      const pool = getPublicPortfolioItems();
-      if (!pool.length) { img.classList.remove('is-visible'); return; }
-      let idx = 0;
-
-      const step = () => {
-        if (!effectsEnabled || document.hidden) return;
-        const item = pool[idx % pool.length];
-        img.classList.remove('is-visible');
-        const nextSrc = item.img;
-        const probe = new Image();
-        probe.onload = () => {
-          if (!effectsEnabled) return;
-          img.src = nextSrc;
-          requestAnimationFrame(() => img.classList.add('is-visible'));
-          homeAmbientFadeTimer = setTimeout(() => img.classList.remove('is-visible'), 4200);
-        };
-        probe.src = nextSrc;
-        idx++;
-      };
-
-      step();
-      homeAmbientTimer = setInterval(step, 6200);
-    }
-
-    function showToast(text) {
-      const toast = document.getElementById('toast');
-      document.getElementById('toast-text').textContent = text;
-      toast.classList.add('show');
-      clearTimeout(toast._timer);
-      toast._timer = setTimeout(() => toast.classList.remove('show'), 2500);
-    }
-
-    function copyText(text, message) {
+  function readIDBGalleries() {
+    return new Promise((resolve) => {
       try {
-        const el = document.createElement('textarea');
-        el.value = text;
-        el.style.position = 'fixed';
-        el.style.opacity = '0';
-        document.body.appendChild(el);
-        el.select();
-        document.execCommand('copy');
-        document.body.removeChild(el);
-        showToast(message);
-      } catch (_) {
-        showToast('Không thể sao chép.');
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          if (!req.result.objectStoreNames.contains(IDB_STORE)) {
+            req.result.createObjectStore(IDB_STORE, { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = () => {
+          try {
+            const tx = req.result.transaction(IDB_STORE, 'readonly');
+            const g = tx.objectStore(IDB_STORE).getAll();
+            g.onsuccess = () => resolve(Array.isArray(g.result) ? g.result : []);
+            g.onerror = () => resolve([]);
+          } catch (_) { resolve([]); }
+        };
+        req.onerror = () => resolve([]);
+      } catch (_) { resolve([]); }
+    });
+  }
+
+  function mergeGalleries(baseList, extraList) {
+    const byId = new Map();
+    [...(baseList || []), ...(extraList || [])].forEach((g, idx) => {
+      if (!g) return;
+      const id = g.id ?? `idx_${idx}`;
+      const prev = byId.get(id);
+      const curPhotos = Array.isArray(g.photos) ? g.photos : [];
+      const prevPhotos = Array.isArray(prev?.photos) ? prev.photos : [];
+      const photos = curPhotos.length ? curPhotos.map((p, i) => ({
+        ...prevPhotos[i],
+        ...p,
+        img: p.img || prevPhotos[i]?.img || g.img || '',
+        ext: p.ext || prevPhotos[i]?.ext || 'jpg'
+      })) : prevPhotos;
+      byId.set(id, {
+        ...prev,
+        ...g,
+        id,
+        code: normCode(g.code || prev?.code),
+        img: g.img || photos[0]?.img || prev?.img || '',
+        photos
+      });
+    });
+    return Array.from(byId.values());
+  }
+
+  function getPublicPortfolioItems() {
+    const items = [];
+    galleries.forEach((g) => {
+      const albumCat = g.category || 'Chân dung';
+      const albumDate = g.date || '';
+      const albumStatus = g.status || 'public';
+      const photos = Array.isArray(g.photos) && g.photos.length
+        ? g.photos
+        : (g.img ? [{ img: g.img, title: g.title, desc: g.desc, visibility: albumStatus === 'public' ? 'public' : 'private' }] : []);
+
+      photos.forEach((p, idx) => {
+        const vis = p.visibility || (albumStatus === 'public' ? 'public' : 'private');
+        if (vis !== 'public' || !p.img) return;
+        items.push({
+          id: `${g.id}_${idx}`,
+          albumId: g.id,
+          albumTitle: g.title || 'Bộ ảnh',
+          title: (p.title || g.title || `Ảnh ${idx + 1}`).trim(),
+          desc: (p.desc || g.desc || '').trim(),
+          img: p.img,
+          ext: p.ext || 'jpg',
+          category: p.category || albumCat,
+          date: p.date || albumDate,
+          status: 'public'
+        });
+      });
+    });
+    return items;
+  }
+
+  async function syncFromSharedSources() {
+    const localList = readLocalGalleries();
+    const idbList = await readIDBGalleries();
+    const shared = mergeGalleries(localList, idbList);
+    if (shared.length) {
+      const sharedIds = new Set(shared.map(x => String(x.id)));
+      const sharedCodes = new Set(shared.map(x => normCode(x.code)).filter(Boolean));
+      const keptDefaults = galleries.filter(d => !sharedIds.has(String(d.id)) && !sharedCodes.has(normCode(d.code)));
+      galleries = [...shared, ...keptDefaults];
+    }
+    renderPortfolio();
+    renderPublicRibbons();
+    startHomeAmbientCycle();
+    renderAdmin();
+  }
+
+  async function syncGalleriesFromSupabase() {
+    try {
+      const cfg = JSON.parse(localStorage.getItem('danghuy_supabase_cfg_v1') || 'null');
+      if (!cfg || !cfg.url || !cfg.anonKey) return;
+      const table = (cfg.table || 'galleries').trim();
+      const res = await fetch(`${cfg.url.replace(/\/+$/, '')}/rest/v1/${encodeURIComponent(table)}?select=*&order=id.asc`, {
+        headers: { 'apikey': cfg.anonKey, 'Authorization': `Bearer ${cfg.anonKey}` }
+      });
+      if (!res.ok) return;
+      const rows = await res.json();
+      if (Array.isArray(rows) && rows.length) {
+        const remote = rows.map((r, i) => ({
+          id: r.id ?? (i + 1),
+          title: r.title || 'Bộ ảnh',
+          category: r.category || 'Chân dung',
+          date: r.date || '2026-01-01',
+          img: r.img || '',
+          code: normCode(r.code),
+          status: r.status || 'private',
+          desc: r.desc || '',
+          fav: Boolean(r.fav),
+          photos: Array.isArray(r.photos) ? r.photos : (r.img ? [{ img: r.img, title: r.title || 'Ảnh', desc: r.desc || '', visibility: r.status || 'private' }] : [])
+        }));
+        galleries = mergeGalleries(remote, galleries);
+        renderPortfolio();
+        renderPublicRibbons();
+        startHomeAmbientCycle();
+        renderAdmin();
       }
-    }
+    } catch (_) {}
+  }
 
-    function toggleMobileMenu(force) {
-      const menu = document.getElementById('mobile-menu');
-      if (typeof force === 'boolean') menu.classList.toggle('hidden', !force);
-      else menu.classList.toggle('hidden');
-    }
+  function renderPublicRibbons() {
+    const topEl = document.getElementById('ribbon-top-strip');
+    const botEl = document.getElementById('ribbon-bottom-strip');
+    if (!topEl || !botEl) return;
+    const pool = getPublicPortfolioItems();
+    if (!pool.length) { topEl.innerHTML = ''; botEl.innerHTML = ''; return; }
+    const buildItems = (list) => list.map(g => {
+      const safeTitle = escapeJsSingle(g.title);
+      const safeDesc = escapeJsSingle(g.desc);
+      return `<div class="ribbon-chip" onclick="openLightbox('${g.img}', '${safeTitle}', '${safeDesc}')"><img src="${g.img}" alt="${g.title}" onerror="this.closest('.ribbon-chip').style.display='none';" /><span><strong>${g.title}</strong></span></div>`;
+    }).join('');
+    const base = buildItems(pool);
+    topEl.innerHTML = base + base;
+    const baseRev = buildItems([...pool].reverse());
+    botEl.innerHTML = baseRev + baseRev;
+  }
 
-    function switchTab(tabKey) {
-      document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
-      const target = document.getElementById('tab-' + tabKey);
-      if (target) target.classList.add('active');
-      document.querySelectorAll('.nav-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tabKey));
-      if (tabKey === 'portfolio' || tabKey === 'customer') syncFromSharedSources();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+  function startHomeAmbientCycle() {
+    if (homeAmbientTimer) clearInterval(homeAmbientTimer);
+    if (homeAmbientFadeTimer) clearTimeout(homeAmbientFadeTimer);
+    const img = document.getElementById('home-ambient-img');
+    if (!img || !effectsEnabled) return;
+    const pool = getPublicPortfolioItems();
+    if (!pool.length) { img.classList.remove('is-visible'); return; }
+    let idx = 0;
 
-    function openLightbox(src, title, desc) {
-      const img = document.getElementById('lightbox-img');
+    const step = () => {
+      if (!effectsEnabled || document.hidden) return;
+      const item = pool[idx % pool.length];
+      img.classList.remove('is-visible');
+      const nextSrc = item.img;
+      const probe = new Image();
+      probe.onload = () => {
+        if (!effectsEnabled) return;
+        img.src = nextSrc;
+        requestAnimationFrame(() => img.classList.add('is-visible'));
+        homeAmbientFadeTimer = setTimeout(() => img.classList.remove('is-visible'), 4200);
+      };
+      probe.src = nextSrc;
+      idx++;
+    };
+    step();
+    homeAmbientTimer = setInterval(step, 6200);
+  }
+
+  function showToast(text) {
+    const toast = document.getElementById('toast');
+    if (!toast) return;
+    const t = document.getElementById('toast-text');
+    if (t) t.textContent = text;
+    toast.classList.add('show');
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(() => toast.classList.remove('show'), 2500);
+  }
+
+  function copyText(text, message) {
+    try {
+      const el = document.createElement('textarea');
+      el.value = text;
+      el.style.position = 'fixed';
+      el.style.opacity = '0';
+      document.body.appendChild(el);
+      el.select();
+      document.execCommand('copy');
+      document.body.removeChild(el);
+      showToast(message);
+    } catch (_) { showToast('Không thể sao chép.'); }
+  }
+
+  function toggleMobileMenu(force) {
+    const menu = document.getElementById('mobile-menu');
+    if (!menu) return;
+    if (typeof force === 'boolean') menu.classList.toggle('hidden', !force);
+    else menu.classList.toggle('hidden');
+  }
+
+  function switchTab(tabKey) {
+    document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+    document.getElementById('tab-' + tabKey)?.classList.add('active');
+    document.querySelectorAll('.nav-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tabKey));
+    if (tabKey === 'portfolio' || tabKey === 'customer') syncFromSharedSources();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function openLightbox(src, title, desc) {
+    const img = document.getElementById('lightbox-img');
+    if (img) {
       img.onerror = function () {
         this.onerror = null;
         this.src = 'https://placehold.co/900x600/09090b/facc15?text=' + encodeURIComponent(title || 'Photo');
       };
       img.src = src;
-      document.getElementById('lightbox-title').textContent = title;
-      document.getElementById('lightbox-desc').textContent = desc || '';
-      document.getElementById('lightbox').classList.add('open');
     }
+    const t = document.getElementById('lightbox-title');
+    const d = document.getElementById('lightbox-desc');
+    if (t) t.textContent = title;
+    if (d) d.textContent = desc || '';
+    document.getElementById('lightbox')?.classList.add('open');
+  }
 
-    function closeLightbox() { document.getElementById('lightbox').classList.remove('open'); }
+  function closeLightbox() { document.getElementById('lightbox')?.classList.remove('open'); }
 
-    function toggleEffects() {
-      effectsEnabled = !effectsEnabled;
-      document.body.classList.toggle('effects-off', !effectsEnabled);
-      document.getElementById('fx-toggle-btn').textContent = effectsEnabled ? 'Hiệu ứng: Bật' : 'Hiệu ứng: Tắt';
-      if (!effectsEnabled) {
-        if (customerBgTimer) { clearInterval(customerBgTimer); customerBgTimer = null; }
-        if (homeAmbientTimer) { clearInterval(homeAmbientTimer); homeAmbientTimer = null; }
-        if (homeAmbientFadeTimer) { clearTimeout(homeAmbientFadeTimer); homeAmbientFadeTimer = null; }
-        const img = document.getElementById('home-ambient-img');
-        if (img) img.classList.remove('is-visible');
-      } else {
-        startHomeAmbientCycle();
-      }
+  function toggleEffects() {
+    effectsEnabled = !effectsEnabled;
+    document.body.classList.toggle('effects-off', !effectsEnabled);
+    const btn = document.getElementById('fx-toggle-btn');
+    if (btn) btn.textContent = effectsEnabled ? 'Hiệu ứng: Bật' : 'Hiệu ứng: Tắt';
+    if (!effectsEnabled) {
+      clearInterval(customerBgTimer); customerBgTimer = null;
+      clearInterval(homeAmbientTimer); homeAmbientTimer = null;
+      clearTimeout(homeAmbientFadeTimer); homeAmbientFadeTimer = null;
+      document.getElementById('home-ambient-img')?.classList.remove('is-visible');
+    } else {
+      startHomeAmbientCycle();
     }
+  }
 
-    function triggerLuckyBurst(originEl, colors) {
-      if (!effectsEnabled) return;
-      const layer = document.getElementById('lucky-burst-layer');
-      if (!layer || !originEl) return;
-      const rect = originEl.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
+  function triggerLuckyBurst(originEl, colors) {
+    if (!effectsEnabled) return;
+    const layer = document.getElementById('lucky-burst-layer');
+    if (!layer || !originEl) return;
+    const rect = originEl.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
 
-      const flash = document.createElement('div');
-      flash.className = 'lucky-flash';
-      flash.style.left = cx + 'px';
-      flash.style.top = cy + 'px';
-      layer.appendChild(flash);
-      setTimeout(() => flash.remove(), 750);
+    const flash = document.createElement('div');
+    flash.className = 'lucky-flash';
+    flash.style.left = cx + 'px';
+    flash.style.top = cy + 'px';
+    layer.appendChild(flash);
+    setTimeout(() => flash.remove(), 750);
 
-      const starSVG = '<svg viewBox="0 0 24 24" fill="currentColor" class="w-full h-full"><path d="M12 1.5l2.8 7.7 7.7 2.8-7.7 2.8L12 22.5l-2.8-7.7L1.5 12l7.7-2.8L12 1.5z"/></svg>';
-      for (let i = 0; i < 24; i++) {
-        const p = document.createElement('div');
-        p.className = 'lucky-particle';
-        const angle = (Math.PI * 2 * i) / 24 + (Math.random() - 0.5) * 0.4;
-        const dist = 90 + Math.random() * 185;
-        const color = colors[i % colors.length];
-        const dur = 680 + Math.random() * 460;
-        p.style.left = cx + 'px';
-        p.style.top = cy + 'px';
-        p.style.color = color;
-        p.style.setProperty('--p-color', color);
-        p.style.setProperty('--p-size', (9 + Math.random() * 14).toFixed(1) + 'px');
-        p.style.setProperty('--dx', (Math.cos(angle) * dist).toFixed(1) + 'px');
-        p.style.setProperty('--dy', (Math.sin(angle) * dist - 16).toFixed(1) + 'px');
-        p.style.setProperty('--p-dur', dur.toFixed(0) + 'ms');
-        p.style.setProperty('--rot', ((Math.random() > 0.5 ? 1 : -1) * (120 + Math.random() * 240)).toFixed(0) + 'deg');
-        if (i % 3 === 0) p.innerHTML = starSVG;
-        else { p.style.borderRadius = '999px'; p.style.background = color; }
-        layer.appendChild(p);
-        setTimeout(() => p.remove(), dur + 60);
-      }
+    const starSVG = '<svg viewBox="0 0 24 24" fill="currentColor" class="w-full h-full"><path d="M12 1.5l2.8 7.7 7.7 2.8-7.7 2.8L12 22.5l-2.8-7.7L1.5 12l7.7-2.8L12 1.5z"/></svg>';
+    for (let i = 0; i < 24; i++) {
+      const p = document.createElement('div');
+      p.className = 'lucky-particle';
+      const angle = (Math.PI * 2 * i) / 24 + (Math.random() - 0.5) * 0.4;
+      const dist = 90 + Math.random() * 185;
+      const color = colors[i % colors.length];
+      const dur = 680 + Math.random() * 460;
+      p.style.left = cx + 'px';
+      p.style.top = cy + 'px';
+      p.style.color = color;
+      p.style.setProperty('--p-color', color);
+      p.style.setProperty('--p-size', (9 + Math.random() * 14).toFixed(1) + 'px');
+      p.style.setProperty('--dx', (Math.cos(angle) * dist).toFixed(1) + 'px');
+      p.style.setProperty('--dy', (Math.sin(angle) * dist - 16).toFixed(1) + 'px');
+      p.style.setProperty('--p-dur', dur.toFixed(0) + 'ms');
+      p.style.setProperty('--rot', ((Math.random() > 0.5 ? 1 : -1) * (120 + Math.random() * 240)).toFixed(0) + 'deg');
+      if (i % 3 === 0) p.innerHTML = starSVG;
+      else { p.style.borderRadius = '999px'; p.style.background = color; }
+      layer.appendChild(p);
+      setTimeout(() => p.remove(), dur + 60);
     }
+  }
 
-    function setTheme(themeKey) {
-      const cfg = THEMES[themeKey] || THEMES.default;
-      currentThemeKey = themeKey;
-      document.body.setAttribute('data-theme', themeKey);
-      ['site-logo', 'hero-banner', 'intro-logo'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.src = cfg.logo;
-      });
-      if (goldLight) goldLight.color.setHex(cfg.accentHex);
-      if (rimLight) rimLight.color.setHex(cfg.rimHex);
-      if (goldMat) goldMat.color.setHex(cfg.accentHex);
-      if (wireMat) wireMat.color.setHex(cfg.accentHex);
+  function setTheme(themeKey) {
+    const cfg = THEMES[themeKey] || THEMES.default;
+    currentThemeKey = themeKey;
+    document.body.setAttribute('data-theme', themeKey);
+    ['site-logo', 'hero-banner', 'intro-logo'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.src = cfg.logo;
+    });
+    if (goldLight) goldLight.color.setHex(cfg.accentHex);
+    if (rimLight) rimLight.color.setHex(cfg.rimHex);
+    if (goldMat) goldMat.color.setHex(cfg.accentHex);
+    if (wireMat) wireMat.color.setHex(cfg.accentHex);
+  }
+
+  function cycleThemeWithLucky(event) {
+    if (event) { event.preventDefault(); event.stopPropagation(); }
+    const nextKey = THEME_ORDER[(THEME_ORDER.indexOf(currentThemeKey) + 1) % THEME_ORDER.length];
+    setTheme(nextKey);
+    try { localStorage.setItem(THEME_KEY, nextKey); } catch (_) {}
+    const heroFrame = document.getElementById('hero-logo-frame');
+    if (heroFrame) {
+      heroFrame.classList.remove('lucky-pulse');
+      void heroFrame.offsetWidth;
+      heroFrame.classList.add('lucky-pulse');
+      triggerLuckyBurst(heroFrame, THEMES[nextKey].sparkColors);
     }
+  }
 
-    function cycleThemeWithLucky(event) {
-      if (event) { event.preventDefault(); event.stopPropagation(); }
-      const nextKey = THEME_ORDER[(THEME_ORDER.indexOf(currentThemeKey) + 1) % THEME_ORDER.length];
-      setTheme(nextKey);
-      try { localStorage.setItem(THEME_KEY, nextKey); } catch (_) {}
-      const heroFrame = document.getElementById('hero-logo-frame');
-      if (heroFrame) {
-        heroFrame.classList.remove('lucky-pulse');
-        void heroFrame.offsetWidth;
-        heroFrame.classList.add('lucky-pulse');
-        triggerLuckyBurst(heroFrame, THEMES[nextKey].sparkColors);
-      }
+  function handleHeroLogoTap(event) {
+    const now = Date.now();
+    if (now - lastHeroTapTime < 320 && now - lastHeroTapTime > 0) {
+      cycleThemeWithLucky(event);
+      lastHeroTapTime = 0;
+      return;
     }
+    lastHeroTapTime = now;
+  }
 
-    function handleHeroLogoTap(event) {
-      const now = Date.now();
-      if (now - lastHeroTapTime < 320 && now - lastHeroTapTime > 0) {
-        cycleThemeWithLucky(event);
-        lastHeroTapTime = 0;
-        return;
-      }
-      lastHeroTapTime = now;
+  function statusBadge(status) {
+    if (status === 'public') return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">CÔNG KHAI</span>';
+    if (status === 'link') return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/30">CÓ QUYỀN QR</span>';
+    return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-zinc-500/25 text-zinc-200 border border-white/15">RIÊNG TƯ</span>';
+  }
+
+  function filterPortfolio(category) {
+    activeCategory = category;
+    document.querySelectorAll('#portfolio-filters .filter-btn').forEach(btn => {
+      const isActive = btn.textContent.trim() === category;
+      btn.className = isActive
+        ? 'filter-btn active px-3.5 py-1.5 rounded-full text-xs font-medium border border-white/15 btn-accent'
+        : 'filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium border border-white/15 bg-black/40 text-zinc-300 hover:text-white';
+    });
+    renderPortfolio();
+  }
+
+  function renderPortfolio() {
+    const grid = document.getElementById('portfolio-grid');
+    if (!grid) return;
+    const items = getPublicPortfolioItems().filter(it => activeCategory === 'Tất cả' || it.category === activeCategory);
+    if (!items.length) {
+      grid.innerHTML = '<div class="col-span-full glass-card rounded-2xl p-10 text-center text-zinc-400">Chưa có ảnh công khai nào từ các tệp hiện hành.</div>';
+      return;
     }
-
-    function statusBadge(status) {
-      if (status === 'public') return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">CÔNG KHAI</span>';
-      if (status === 'link') return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/30">CÓ QUYỀN QR</span>';
-      return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-zinc-500/25 text-zinc-200 border border-white/15">RIÊNG TƯ</span>';
-    }
-
-    function filterPortfolio(category) {
-      activeCategory = category;
-      document.querySelectorAll('#portfolio-filters .filter-btn').forEach(btn => {
-        const isActive = btn.textContent.trim() === category;
-        btn.className = isActive
-          ? 'filter-btn active px-3.5 py-1.5 rounded-full text-xs font-medium border border-white/15 btn-accent'
-          : 'filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium border border-white/15 bg-black/40 text-zinc-300 hover:text-white';
-      });
-      renderPortfolio();
-    }
-
-    function renderPortfolio() {
-      const grid = document.getElementById('portfolio-grid');
-      if (!grid) return;
-      const items = getPublicPortfolioItems().filter(it => activeCategory === 'Tất cả' || it.category === activeCategory);
-      if (!items.length) {
-        grid.innerHTML = '<div class="col-span-full glass-card rounded-2xl p-10 text-center text-zinc-400">Chưa có ảnh công khai nào từ các tệp hiện hành.</div>';
-        return;
-      }
-      grid.innerHTML = items.map(g => {
-        const safeTitle = (g.title || '').replace(/'/g, "\\'");
-        const safeDesc = (g.desc || '').replace(/'/g, "\\'");
-        return `
-          <article class="glass-card rounded-3xl overflow-hidden flex flex-col group tilt-card" data-tilt>
-            <div class="relative overflow-hidden bg-black cursor-pointer" onclick="openLightbox('${g.img}', '${safeTitle}', '${safeDesc}')">
-              <img src="${g.img}" alt="${g.title}" onerror="this.closest('article').style.display='none';" class="w-full aspect-[16/10] object-cover group-hover:scale-105 transition-transform duration-500" />
-              <span class="absolute top-3 left-3 px-2.5 py-1 bg-black/65 text-[11px] text-zinc-200 border border-white/10">${g.category}</span>
+    grid.innerHTML = items.map(g => {
+      const safeTitle = escapeJsSingle(g.title);
+      const safeDesc = escapeJsSingle(g.desc);
+      return `
+        <article class="glass-card rounded-3xl overflow-hidden flex flex-col group tilt-card" data-tilt>
+          <div class="relative overflow-hidden bg-black cursor-pointer" onclick="openLightbox('${g.img}', '${safeTitle}', '${safeDesc}')">
+            <img src="${g.img}" alt="${g.title}" onerror="this.closest('article').style.display='none';" class="w-full aspect-[16/10] object-cover group-hover:scale-105 transition-transform duration-500" />
+            <span class="absolute top-3 left-3 px-2.5 py-1 bg-black/65 text-[11px] text-zinc-200 border border-white/10">${g.category}</span>
+          </div>
+          <div class="p-5 flex-1 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">${statusBadge('public')}<span class="text-xs text-zinc-400">${g.date || g.albumTitle}</span></div>
+              <h3 class="font-serif text-xl text-white font-bold">${g.title}</h3>
+              <p class="text-xs sm:text-sm text-zinc-300 mt-1">${g.desc}</p>
             </div>
-            <div class="p-5 flex-1 flex flex-col justify-between gap-3">
-              <div>
-                <div class="flex items-center justify-between gap-2 mb-2">${statusBadge('public')}<span class="text-xs text-zinc-400">${g.date || g.albumTitle}</span></div>
-                <h3 class="font-serif text-xl text-white font-bold">${g.title}</h3>
-                <p class="text-xs sm:text-sm text-zinc-300 mt-1">${g.desc}</p>
-              </div>
-              <div class="text-[11px] text-zinc-500 pt-2 border-t border-white/5 flex items-center justify-between">
-                <span class="truncate">${g.albumTitle}</span>
-                <button type="button" onclick="openLightbox('${g.img}', '${safeTitle}', '${safeDesc}')" class="accent-text font-medium hover:underline">Xem lớn →</button>
-              </div>
+            <div class="text-[11px] text-zinc-500 pt-2 border-t border-white/5 flex items-center justify-between">
+              <span class="truncate">${g.albumTitle}</span>
+              <button type="button" onclick="openLightbox('${g.img}', '${safeTitle}', '${safeDesc}')" class="accent-text font-medium hover:underline">Xem lớn →</button>
             </div>
-          </article>
-        `;
-      }).join('');
-      initTiltCards();
+          </div>
+        </article>
+      `;
+    }).join('');
+    initTiltCards();
+  }
+
+  function quickFillCode(code) {
+    const input = document.getElementById('access-code-input');
+    if (input) input.value = code;
+    unlockGallery();
+  }
+
+  // Tải ảnh giữ nguyên file gốc (không re-encode canvas)
+  async function downloadPhotoByKey(key, fallbackName = 'danghuy-photo.jpg') {
+    const item = customerPhotoMap.get(key);
+    const src = item ? item.img : key;
+    if (!src) return;
+    const ext = (item && item.ext) ? item.ext : 'jpg';
+    const baseName = String(fallbackName || 'danghuy-photo').replace(/\.[^.]+$/, '');
+    const safeName = `${baseName}.${ext}`.replace(/[^\w.-]+/g, '_');
+
+    try {
+      const res = await fetch(src, { mode: 'cors' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = safeName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    } catch (_) {
+      const a = document.createElement('a');
+      a.href = src;
+      a.download = safeName;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
     }
+  }
 
-    function quickFillCode(code) {
-      document.getElementById('access-code-input').value = code;
-      unlockGallery();
+  async function unlockGallery() {
+    const code = normCode(document.getElementById('access-code-input')?.value);
+    const msg = document.getElementById('customer-msg');
+    const out = document.getElementById('customer-gallery-result');
+    await syncFromSharedSources();
+
+    const found = galleries.find(g => normCode(g.code) === code && !g.codeLocked);
+    if (customerBgTimer) { clearInterval(customerBgTimer); customerBgTimer = null; }
+
+    if (!code || !found) {
+      if (msg) msg.textContent = 'Mã truy cập không hợp lệ hoặc đã hết hạn. Liên hệ 0915639044.';
+      if (out) out.innerHTML = '';
+      return;
     }
+    if (msg) msg.textContent = '';
 
-    async function downloadPhotoItem(src, filename = 'danghuy-photo.jpg') {
-      if (!src) return;
-      const safeName = String(filename || 'danghuy-photo.jpg').replace(/[^\w.-]+/g, '_');
-      try {
-        const res = await fetch(src);
-        const blob = await res.blob();
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = safeName;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1500);
-      } catch (_) {
-        const a = document.createElement('a');
-        a.href = src;
-        a.download = safeName;
-        a.target = '_blank';
-        a.rel = 'noopener';
-        a.click();
-      }
-    }
+    const publicPool = getPublicPortfolioItems().map(p => p.img);
+    const items = Array.isArray(found.photos) && found.photos.length
+      ? found.photos.filter(p => (p.visibility || 'private') !== 'hidden' && p.img)
+      : (found.img ? [{ img: found.img, title: found.title, desc: found.desc, visibility: found.status || 'private', ext: 'jpg' }] : []);
 
-    async function unlockGallery() {
-      const code = normCode(document.getElementById('access-code-input').value);
-      const msg = document.getElementById('customer-msg');
-      const out = document.getElementById('customer-gallery-result');
-      await syncFromSharedSources();
+    customerPhotoMap.clear();
+    const fallback = `https://placehold.co/800x500/09090b/facc15?text=${encodeURIComponent(found.code || 'PHOTO')}`;
 
-      const found = galleries.find(g => normCode(g.code) === code && !g.codeLocked);
-      if (customerBgTimer) { clearInterval(customerBgTimer); customerBgTimer = null; }
-
-      if (!code || !found) {
-        msg.textContent = 'Mã truy cập không hợp lệ hoặc đã hết hạn. Liên hệ 0915639044.';
-        out.innerHTML = '';
-        return;
-      }
-      msg.textContent = '';
-
-      const publicPool = getPublicPortfolioItems().map(p => p.img);
-      const items = Array.isArray(found.photos) && found.photos.length
-        ? found.photos.filter(p => (p.visibility || 'private') !== 'hidden' && p.img)
-        : (found.img ? [{ img: found.img, title: found.title, desc: found.desc, visibility: found.status || 'private' }] : []);
-
-      const fallback = `https://placehold.co/800x500/09090b/facc15?text=${encodeURIComponent(found.code || 'PHOTO')}`;
-
+    if (out) {
       out.innerHTML = `
         <div class="glass-card rounded-3xl overflow-hidden relative p-6 sm:p-8 space-y-5">
           <div class="customer-public-backdrop">
@@ -1361,18 +1378,22 @@
           </div>
           <div class="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-4">
             ${items.map((p, idx) => {
-              const pTitle = String(p.title || found.title || `Anh_${idx + 1}`).replace(/'/g, "\\'");
-              const pDesc = String(p.desc || '').replace(/'/g, "\\'");
-              const fname = `${found.code || 'album'}_${idx + 1}.jpg`;
+              const key = `${found.id}_${idx}`;
+              const ext = (p.ext || 'jpg').replace(/[^\w]+/g, '') || 'jpg';
+              customerPhotoMap.set(key, { img: p.img, ext });
+              const isPub = (p.visibility || 'private') === 'public';
+              const pTitle = escapeJsSingle(p.title || found.title || `Anh_${idx + 1}`);
+              const pDesc = escapeJsSingle(p.desc || '');
+              const fname = `${found.code || 'album'}_${idx + 1}.${ext}`;
               return `
                 <article class="rounded-2xl overflow-hidden bg-black/60 border border-white/10 flex flex-col">
                   <img src="${p.img}" alt="${p.title || found.title}" onerror="this.onerror=null;this.src='${fallback}';" onclick="openLightbox('${p.img}', '${pTitle}', '${pDesc}')" class="w-full aspect-[16/10] object-cover cursor-pointer bg-black" />
                   <div class="p-4 flex-1 flex flex-col justify-between gap-3">
                     <div class="space-y-1">
-                      <h4 class="font-serif text-lg text-white ${(p.visibility||'private')==='public'?'font-bold':'font-semibold'}">${p.title || ''}</h4>
+                      <h4 class="font-serif text-lg text-white ${isPub ? 'font-bold' : 'font-semibold'}">${p.title || ''}</h4>
                       <p class="text-sm text-zinc-300">${p.desc || ''}</p>
                     </div>
-                    <button type="button" onclick="downloadPhotoItem('${p.img}', '${fname}')" class="w-full px-4 py-2.5 rounded-xl btn-accent font-semibold text-sm">Tải ảnh (${fname})</button>
+                    <button type="button" onclick="downloadPhotoByKey('${key}', '${fname}')" class="w-full px-4 py-2.5 rounded-xl btn-accent font-semibold text-sm">Tải ảnh (${fname})</button>
                   </div>
                 </article>
               `;
@@ -1380,275 +1401,259 @@
           </div>
         </div>
       `;
-
-      if (effectsEnabled && publicPool.length > 1) {
-        let idx = 0;
-        customerBgTimer = setInterval(() => {
-          idx = (idx + 1) % publicPool.length;
-          const bgImg = document.getElementById('customer-bg-img');
-          if (bgImg) bgImg.src = publicPool[idx];
-        }, 4500);
-      }
     }
 
-    function toggleFavorite(id) {
-      const g = galleries.find(item => item.id === id);
-      if (!g) return;
-      g.fav = !g.fav;
-      showToast(g.fav ? 'Đã thêm vào ảnh yêu thích!' : 'Đã bỏ yêu thích.');
-      unlockGallery();
+    if (effectsEnabled && publicPool.length > 1) {
+      let idx = 0;
+      customerBgTimer = setInterval(() => {
+        idx = (idx + 1) % publicPool.length;
+        const bgImg = document.getElementById('customer-bg-img');
+        if (bgImg) bgImg.src = publicPool[idx];
+      }, 4500);
     }
+  }
 
-    function renderAdmin() {
-      const totalEl = document.getElementById('stat-total');
-      const pubEl = document.getElementById('stat-public');
-      const privEl = document.getElementById('stat-private');
-      const tbody = document.getElementById('admin-table-body');
-      if (totalEl) totalEl.textContent = galleries.length;
-      if (pubEl) pubEl.textContent = galleries.filter(g => g.status === 'public').length;
-      if (privEl) privEl.textContent = galleries.filter(g => g.status !== 'public').length;
-      if (!tbody) return;
-      tbody.innerHTML = galleries.map(g => `
-        <tr class="hover:bg-white/[0.02]">
-          <td class="py-3.5 pr-4"><div class="font-medium text-white">${g.title}</div><div class="text-xs text-zinc-500">${g.img || ''}</div></td>
-          <td class="py-3.5 pr-4 text-zinc-300">${g.category}</td>
-          <td class="py-3.5 pr-4 text-zinc-400">${g.date}</td>
-          <td class="py-3.5 pr-4"><code class="px-2 py-0.5 rounded bg-white/10 text-amber-300 text-xs">${g.code}</code></td>
-          <td class="py-3.5 pr-4">${statusBadge(g.status)}</td>
-          <td class="py-3.5 text-right">
-            <button type="button" onclick="togglePublic(${g.id})" class="px-3 py-1.5 rounded-lg border border-white/15 bg-white/5 hover:border-amber-400 text-xs font-medium text-white">
-              ${g.status === 'public' ? 'Chuyển riêng tư' : 'Bật công khai'}
-            </button>
-          </td>
-        </tr>
-      `).join('');
-    }
+  function toggleFavorite(id) {
+    const g = galleries.find(item => item.id === id);
+    if (!g) return;
+    g.fav = !g.fav;
+    showToast(g.fav ? 'Đã thêm vào ảnh yêu thích!' : 'Đã bỏ yêu thích.');
+    unlockGallery();
+  }
 
-    function togglePublic(id) {
-      const g = galleries.find(item => item.id === id);
-      if (!g) return;
-      g.status = g.status === 'public' ? 'private' : 'public';
-      renderPortfolio();
-      renderPublicRibbons();
-      renderAdmin();
-      showToast(`Đã cập nhật "${g.title}".`);
-    }
+  function renderAdmin() {
+    const totalEl = document.getElementById('stat-total');
+    const pubEl = document.getElementById('stat-public');
+    const privEl = document.getElementById('stat-private');
+    const tbody = document.getElementById('admin-table-body');
+    if (totalEl) totalEl.textContent = galleries.length;
+    if (pubEl) pubEl.textContent = galleries.filter(g => g.status === 'public').length;
+    if (privEl) privEl.textContent = galleries.filter(g => g.status !== 'public').length;
+    if (!tbody) return;
+    tbody.innerHTML = galleries.map(g => `
+      <tr class="hover:bg-white/[0.02]">
+        <td class="py-3.5 pr-4"><div class="font-medium text-white">${g.title}</div><div class="text-xs text-zinc-500">${g.img || ''}</div></td>
+        <td class="py-3.5 pr-4 text-zinc-300">${g.category}</td>
+        <td class="py-3.5 pr-4 text-zinc-400">${g.date}</td>
+        <td class="py-3.5 pr-4"><code class="px-2 py-0.5 rounded bg-white/10 text-amber-300 text-xs">${g.code}</code></td>
+        <td class="py-3.5 pr-4">${statusBadge(g.status)}</td>
+        <td class="py-3.5 text-right">
+          <button type="button" onclick="togglePublic(${g.id})" class="px-3 py-1.5 rounded-lg border border-white/15 bg-white/5 hover:border-amber-400 text-xs font-medium text-white">
+            ${g.status === 'public' ? 'Chuyển riêng tư' : 'Bật công khai'}
+          </button>
+        </td>
+      </tr>
+    `).join('');
+  }
 
-    function initTiltCards() {
-      document.querySelectorAll('[data-tilt]').forEach(card => {
-        if (card.dataset.tiltBound) return;
-        card.dataset.tiltBound = '1';
-        card.addEventListener('mousemove', e => {
-          const r = card.getBoundingClientRect();
-          const rx = ((e.clientY - r.top - r.height / 2) / (r.height / 2)) * -5;
-          const ry = ((e.clientX - r.left - r.width / 2) / (r.width / 2)) * 5;
-          card.style.transform = `perspective(1000px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale3d(1.01, 1.01, 1.01)`;
-        });
-        card.addEventListener('mouseleave', () => {
-          card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
-        });
+  function togglePublic(id) {
+    const g = galleries.find(item => item.id === id);
+    if (!g) return;
+    g.status = g.status === 'public' ? 'private' : 'public';
+    renderPortfolio();
+    renderPublicRibbons();
+    renderAdmin();
+    showToast(`Đã cập nhật "${g.title}".`);
+  }
+
+  function initTiltCards() {
+    document.querySelectorAll('[data-tilt]').forEach(card => {
+      if (card.dataset.tiltBound) return;
+      card.dataset.tiltBound = '1';
+      card.addEventListener('mousemove', e => {
+        const r = card.getBoundingClientRect();
+        const rx = ((e.clientY - r.top - r.height / 2) / (r.height / 2)) * -5;
+        const ry = ((e.clientX - r.left - r.width / 2) / (r.width / 2)) * 5;
+        card.style.transform = `perspective(1000px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale3d(1.01, 1.01, 1.01)`;
       });
-    }
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+      });
+    });
+  }
 
-    let scene, camera, renderer, lensGroup, bokehGold, lensCoreMesh, goldLight, rimLight, goldMat, wireMat;
-    let mouseX = 0, mouseY = 0, targetMouseX = 0, targetMouseY = 0;
+  let scene, camera, renderer, lensGroup, bokehGold, lensCoreMesh, goldLight, rimLight, goldMat, wireMat;
+  let mouseX = 0, mouseY = 0, targetMouseX = 0, targetMouseY = 0;
 
-    function createBokehTexture(innerColor, outerColor) {
-      const c = document.createElement('canvas');
-      c.width = c.height = 128;
-      const ctx = c.getContext('2d');
-      const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
-      g.addColorStop(0, innerColor);
-      g.addColorStop(0.35, outerColor);
-      g.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, 128, 128);
-      return new THREE.CanvasTexture(c);
-    }
+  function createBokehTexture(innerColor, outerColor) {
+    const c = document.createElement('canvas');
+    c.width = c.height = 128;
+    const ctx = c.getContext('2d');
+    const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+    g.addColorStop(0, innerColor); g.addColorStop(0.35, outerColor); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128);
+    return new THREE.CanvasTexture(c);
+  }
 
-    function startFallback2D() {
-      const c = document.getElementById('fallback-2d-canvas');
-      if (!c) return;
-      c.style.display = 'block';
-      const ctx = c.getContext('2d');
-      const resize = () => { c.width = window.innerWidth; c.height = window.innerHeight; };
-      resize();
-      window.addEventListener('resize', resize);
-      const pts = Array.from({ length: 48 }, () => ({
-        x: Math.random() * c.width, y: Math.random() * c.height,
-        r: 1.5 + Math.random() * 4, vx: (Math.random() - 0.5) * 0.4, vy: (Math.random() - 0.5) * 0.4
+  function startFallback2D() {
+    const c = document.getElementById('fallback-2d-canvas');
+    if (!c) return;
+    c.style.display = 'block';
+    const ctx = c.getContext('2d');
+    const resize = () => { c.width = window.innerWidth; c.height = window.innerHeight; };
+    resize();
+    window.addEventListener('resize', resize);
+    const pts = Array.from({ length: 48 }, () => ({
+      x: Math.random() * c.width, y: Math.random() * c.height,
+      r: 1.5 + Math.random() * 4, vx: (Math.random() - 0.5) * 0.4, vy: (Math.random() - 0.5) * 0.4
+    }));
+    (function loop() {
+      requestAnimationFrame(loop);
+      if (!effectsEnabled) return;
+      ctx.clearRect(0, 0, c.width, c.height);
+      ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#facc15';
+      pts.forEach(p => {
+        p.x = (p.x + p.vx + c.width) % c.width;
+        p.y = (p.y + p.vy + c.height) % c.height;
+        ctx.globalAlpha = 0.35;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+      });
+    })();
+  }
+
+  function initThreeScene() {
+    try {
+      const canvas = document.getElementById('bg-canvas');
+      if (!canvas || typeof THREE === 'undefined') { startFallback2D(); return; }
+      scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x070709, 0.042);
+      camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 100);
+      camera.position.z = 11.5;
+
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.45));
+      goldLight = new THREE.PointLight(0xfacc15, 2.5, 32); goldLight.position.set(6, 5, 7); scene.add(goldLight);
+      rimLight = new THREE.PointLight(0x9ec5fe, 1.5, 32); rimLight.position.set(-7, -5, 4); scene.add(rimLight);
+
+      lensGroup = new THREE.Group(); scene.add(lensGroup);
+      goldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.88, roughness: 0.24, transparent: true, opacity: 0.72 });
+      const darkRingMat = new THREE.MeshStandardMaterial({ color: 0x27272a, metalness: 0.9, roughness: 0.35 });
+      wireMat = new THREE.MeshBasicMaterial({ color: 0xfacc15, wireframe: true, transparent: true, opacity: 0.15 });
+
+      if (!lensCoreMesh) {
+        const lensGeo = new THREE.SphereGeometry(2.45, 72, 72);
+        lensGeo.scale(1.0, 1.0, 0.24);
+        const lensShaderMat = new THREE.ShaderMaterial({
+          transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+          uniforms: { uTime: { value: 0 }, uAccent: { value: new THREE.Color(0xfacc15) }, uRim: { value: new THREE.Color(0x9ec5fe) } },
+          vertexShader: `
+            varying vec3 vNormalW; varying vec3 vViewDir;
+            void main() {
+              vec4 worldPos = modelMatrix * vec4(position, 1.0);
+              vNormalW = normalize(mat3(modelMatrix) * normal);
+              vViewDir = normalize(cameraPosition - worldPos.xyz);
+              gl_Position = projectionMatrix * viewMatrix * worldPos;
+            }
+          `,
+          fragmentShader: `
+            uniform float uTime; uniform vec3 uAccent; uniform vec3 uRim;
+            varying vec3 vNormalW; varying vec3 vViewDir;
+            void main() {
+              float ndotv = clamp(abs(dot(normalize(vNormalW), normalize(vViewDir))), 0.0, 1.0);
+              float fresnel = pow(1.0 - ndotv, 2.6);
+              float ringWave = 0.5 + 0.5 * sin(ndotv * 28.0 - uTime * 2.2);
+              vec3 chroma = mix(uRim, uAccent, smoothstep(0.2, 0.9, fresnel));
+              chroma += vec3(0.16, 0.28, 0.42) * pow(fresnel, 3.0) * (0.65 + 0.35 * sin(uTime * 1.4));
+              float spec = pow(max(dot(reflect(-normalize(vec3(0.5, 0.7, 1.0)), normalize(vNormalW)), normalize(vViewDir)), 0.0), 36.0);
+              vec3 col = chroma * (fresnel * 0.85 + ringWave * 0.08) + vec3(1.0, 0.96, 0.84) * spec * 0.9;
+              float alpha = clamp(fresnel * 0.58 + spec * 0.55 + 0.04, 0.0, 0.85);
+              gl_FragColor = vec4(col, alpha);
+            }
+          `
+        });
+        lensCoreMesh = new THREE.Mesh(lensGeo, lensShaderMat);
+        lensGroup.add(lensCoreMesh);
+
+        const bladeGeo = new THREE.PlaneGeometry(1.35, 0.22);
+        const bladeMat = new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.11, side: THREE.DoubleSide, blending: THREE.AdditiveBlending });
+        for (let b = 0; b < 9; b++) {
+          const ang = (b / 9) * Math.PI * 2;
+          const blade = new THREE.Mesh(bladeGeo, bladeMat);
+          blade.position.set(Math.cos(ang) * 2.95, Math.sin(ang) * 2.95, -0.12);
+          blade.rotation.z = ang + Math.PI * 0.36;
+          lensGroup.add(blade);
+        }
+      }
+
+      lensGroup.add(new THREE.Mesh(new THREE.TorusGeometry(4.5, 0.07, 16, 120), goldMat));
+      lensGroup.add(new THREE.Mesh(new THREE.TorusGeometry(4.95, 0.12, 8, 80), wireMat));
+      const midRing = new THREE.Mesh(new THREE.TorusGeometry(3.5, 0.14, 20, 100), darkRingMat); midRing.position.z = -0.35; lensGroup.add(midRing);
+      const innerRing = new THREE.Mesh(new THREE.TorusGeometry(2.65, 0.035, 12, 90), goldMat); innerRing.position.z = 0.25; lensGroup.add(innerRing);
+
+      const goldPos = new Float32Array(200 * 3);
+      for (let i = 0; i < 200; i++) {
+        goldPos[i * 3] = (Math.random() - 0.5) * 34;
+        goldPos[i * 3 + 1] = (Math.random() - 0.5) * 24;
+        goldPos[i * 3 + 2] = (Math.random() - 0.5) * 22;
+      }
+      const goldGeo = new THREE.BufferGeometry();
+      goldGeo.setAttribute('position', new THREE.BufferAttribute(goldPos, 3));
+      bokehGold = new THREE.Points(goldGeo, new THREE.PointsMaterial({
+        size: 0.58, map: createBokehTexture('rgba(255,228,130,0.95)', 'rgba(250,204,21,0.3)'),
+        transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.78
       }));
-      (function loop() {
-        requestAnimationFrame(loop);
-        if (!effectsEnabled) return;
-        ctx.clearRect(0, 0, c.width, c.height);
-        ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#facc15';
-        pts.forEach(p => {
-          p.x = (p.x + p.vx + c.width) % c.width;
-          p.y = (p.y + p.vy + c.height) % c.height;
-          ctx.globalAlpha = 0.35;
-          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
-        });
-      })();
-    }
+      scene.add(bokehGold);
 
-    function initThreeScene() {
-      try {
-        const canvas = document.getElementById('bg-canvas');
-        if (!canvas || typeof THREE === 'undefined') { startFallback2D(); return; }
-        scene = new THREE.Scene();
-        scene.fog = new THREE.FogExp2(0x070709, 0.042);
-        camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 100);
-        camera.position.z = 11.5;
-
-        renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-        renderer.setSize(window.innerWidth, window.innerHeight);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-
-        scene.add(new THREE.AmbientLight(0xffffff, 0.45));
-        goldLight = new THREE.PointLight(0xfacc15, 2.5, 32); goldLight.position.set(6, 5, 7); scene.add(goldLight);
-        rimLight = new THREE.PointLight(0x9ec5fe, 1.5, 32); rimLight.position.set(-7, -5, 4); scene.add(rimLight);
-
-        lensGroup = new THREE.Group(); scene.add(lensGroup);
-        goldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.88, roughness: 0.24, transparent: true, opacity: 0.72 });
-        const darkRingMat = new THREE.MeshStandardMaterial({ color: 0x27272a, metalness: 0.9, roughness: 0.35 });
-        wireMat = new THREE.MeshBasicMaterial({ color: 0xfacc15, wireframe: true, transparent: true, opacity: 0.15 });
-
-        if (!lensCoreMesh) {
-          const lensGeo = new THREE.SphereGeometry(2.45, 72, 72);
-          lensGeo.scale(1.0, 1.0, 0.24);
-          const lensShaderMat = new THREE.ShaderMaterial({
-            transparent: true,
-            depthWrite: false,
-            blending: THREE.AdditiveBlending,
-            uniforms: {
-              uTime: { value: 0 },
-              uAccent: { value: new THREE.Color(0xfacc15) },
-              uRim: { value: new THREE.Color(0x9ec5fe) }
-            },
-            vertexShader: `
-              varying vec3 vNormalW;
-              varying vec3 vViewDir;
-              void main() {
-                vec4 worldPos = modelMatrix * vec4(position, 1.0);
-                vNormalW = normalize(mat3(modelMatrix) * normal);
-                vViewDir = normalize(cameraPosition - worldPos.xyz);
-                gl_Position = projectionMatrix * viewMatrix * worldPos;
-              }
-            `,
-            fragmentShader: `
-              uniform float uTime;
-              uniform vec3 uAccent;
-              uniform vec3 uRim;
-              varying vec3 vNormalW;
-              varying vec3 vViewDir;
-              void main() {
-                float ndotv = clamp(abs(dot(normalize(vNormalW), normalize(vViewDir))), 0.0, 1.0);
-                float fresnel = pow(1.0 - ndotv, 2.6);
-                float ringWave = 0.5 + 0.5 * sin(ndotv * 28.0 - uTime * 2.2);
-                vec3 chroma = mix(uRim, uAccent, smoothstep(0.2, 0.9, fresnel));
-                chroma += vec3(0.16, 0.28, 0.42) * pow(fresnel, 3.0) * (0.65 + 0.35 * sin(uTime * 1.4));
-                float spec = pow(max(dot(reflect(-normalize(vec3(0.5, 0.7, 1.0)), normalize(vNormalW)), normalize(vViewDir)), 0.0), 36.0);
-                vec3 col = chroma * (fresnel * 0.85 + ringWave * 0.08) + vec3(1.0, 0.96, 0.84) * spec * 0.9;
-                float alpha = clamp(fresnel * 0.58 + spec * 0.55 + 0.04, 0.0, 0.85);
-                gl_FragColor = vec4(col, alpha);
-              }
-            `
-          });
-          lensCoreMesh = new THREE.Mesh(lensGeo, lensShaderMat);
-          lensGroup.add(lensCoreMesh);
-
-          const bladeGeo = new THREE.PlaneGeometry(1.35, 0.22);
-          const bladeMat = new THREE.MeshBasicMaterial({
-            color: 0xfacc15, transparent: true, opacity: 0.11, side: THREE.DoubleSide, blending: THREE.AdditiveBlending
-          });
-          for (let b = 0; b < 9; b++) {
-            const ang = (b / 9) * Math.PI * 2;
-            const blade = new THREE.Mesh(bladeGeo, bladeMat);
-            blade.position.set(Math.cos(ang) * 2.95, Math.sin(ang) * 2.95, -0.12);
-            blade.rotation.z = ang + Math.PI * 0.36;
-            lensGroup.add(blade);
-          }
-        }
-
-        lensGroup.add(new THREE.Mesh(new THREE.TorusGeometry(4.5, 0.07, 16, 120), goldMat));
-        lensGroup.add(new THREE.Mesh(new THREE.TorusGeometry(4.95, 0.12, 8, 80), wireMat));
-        const midRing = new THREE.Mesh(new THREE.TorusGeometry(3.5, 0.14, 20, 100), darkRingMat); midRing.position.z = -0.35; lensGroup.add(midRing);
-        const innerRing = new THREE.Mesh(new THREE.TorusGeometry(2.65, 0.035, 12, 90), goldMat); innerRing.position.z = 0.25; lensGroup.add(innerRing);
-
-        const goldPos = new Float32Array(200 * 3);
-        for (let i = 0; i < 200; i++) {
-          goldPos[i * 3] = (Math.random() - 0.5) * 34;
-          goldPos[i * 3 + 1] = (Math.random() - 0.5) * 24;
-          goldPos[i * 3 + 2] = (Math.random() - 0.5) * 22;
-        }
-        const goldGeo = new THREE.BufferGeometry();
-        goldGeo.setAttribute('position', new THREE.BufferAttribute(goldPos, 3));
-        bokehGold = new THREE.Points(goldGeo, new THREE.PointsMaterial({
-          size: 0.58, map: createBokehTexture('rgba(255,228,130,0.95)', 'rgba(250,204,21,0.3)'),
-          transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.78
-        }));
-        scene.add(bokehGold);
-
-        window.addEventListener('mousemove', e => {
-          targetMouseX = (e.clientX / window.innerWidth - 0.5) * 2;
-          targetMouseY = (e.clientY / window.innerHeight - 0.5) * 2;
-        });
-        window.addEventListener('resize', () => {
-          if (!camera || !renderer) return;
-          camera.aspect = window.innerWidth / window.innerHeight;
-          camera.updateProjectionMatrix();
-          renderer.setSize(window.innerWidth, window.innerHeight);
-        });
-      } catch (_) {
-        startFallback2D();
-      }
-    }
-
-    function animate() {
-      requestAnimationFrame(animate);
-      if (!effectsEnabled || document.hidden || !renderer || !scene || !camera) return;
-      const t = performance.now() * 0.0005;
-      mouseX += (targetMouseX - mouseX) * 0.045;
-      mouseY += (targetMouseY - mouseY) * 0.045;
-      if (lensGroup) {
-        lensGroup.rotation.z = t * 0.2;
-        lensGroup.rotation.x = Math.sin(t * 0.45) * 0.16 + mouseY * 0.25;
-        lensGroup.rotation.y = Math.cos(t * 0.4) * 0.18 + mouseX * 0.32;
-      }
-      if (lensCoreMesh && lensCoreMesh.material && lensCoreMesh.material.uniforms) {
-        lensCoreMesh.material.uniforms.uTime.value = performance.now() * 0.001;
-        const cfg = THEMES[currentThemeKey] || THEMES.default;
-        lensCoreMesh.material.uniforms.uAccent.value.setHex(cfg.accentHex);
-        lensCoreMesh.material.uniforms.uRim.value.setHex(cfg.rimHex);
-      }
-      if (bokehGold) {
-        bokehGold.rotation.y = t * 0.055 + mouseX * 0.1;
-        bokehGold.rotation.x = mouseY * 0.07;
-      }
-      renderer.render(scene, camera);
-    }
-
-    window.addEventListener('storage', (e) => {
-      if (e.key === BRIDGE_KEY || e.key === LOCAL_KEY) syncFromSharedSources();
-      if (e.key === THEME_KEY && e.newValue) setTheme(e.newValue);
-    });
-    if (bc) {
-      bc.addEventListener('message', (ev) => {
-        if (!ev || !ev.data) return;
-        if (ev.data.type === 'galleries_updated') syncFromSharedSources();
-        if (ev.data.type === 'theme_updated' && ev.data.theme) setTheme(ev.data.theme);
+      window.addEventListener('mousemove', e => {
+        targetMouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+        targetMouseY = (e.clientY / window.innerHeight - 0.5) * 2;
       });
-    }
+      window.addEventListener('resize', () => {
+        if (!camera || !renderer) return;
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+    } catch (_) { startFallback2D(); }
+  }
 
-    document.addEventListener('DOMContentLoaded', async () => {
-      const savedTheme = localStorage.getItem(THEME_KEY);
-      if (savedTheme && THEMES[savedTheme]) setTheme(savedTheme);
-      await syncFromSharedSources();
-      initTiltCards();
-      syncGalleriesFromSupabase();
+  function animate() {
+    requestAnimationFrame(animate);
+    if (!effectsEnabled || document.hidden || !renderer || !scene || !camera) return;
+    const t = performance.now() * 0.0005;
+    mouseX += (targetMouseX - mouseX) * 0.045;
+    mouseY += (targetMouseY - mouseY) * 0.045;
+    if (lensGroup) {
+      lensGroup.rotation.z = t * 0.2;
+      lensGroup.rotation.x = Math.sin(t * 0.45) * 0.16 + mouseY * 0.25;
+      lensGroup.rotation.y = Math.cos(t * 0.4) * 0.18 + mouseX * 0.32;
+    }
+    if (lensCoreMesh && lensCoreMesh.material && lensCoreMesh.material.uniforms) {
+      lensCoreMesh.material.uniforms.uTime.value = performance.now() * 0.001;
+      const cfg = THEMES[currentThemeKey] || THEMES.default;
+      lensCoreMesh.material.uniforms.uAccent.value.setHex(cfg.accentHex);
+      lensCoreMesh.material.uniforms.uRim.value.setHex(cfg.rimHex);
+    }
+    if (bokehGold) {
+      bokehGold.rotation.y = t * 0.055 + mouseX * 0.1;
+      bokehGold.rotation.x = mouseY * 0.07;
+    }
+    renderer.render(scene, camera);
+  }
+
+  window.addEventListener('storage', (e) => {
+    if (e.key === BRIDGE_KEY || e.key === LOCAL_KEY) syncFromSharedSources();
+    if (e.key === THEME_KEY && e.newValue) setTheme(e.newValue);
+  });
+  if (bc) {
+    bc.addEventListener('message', (ev) => {
+      if (!ev || !ev.data) return;
+      if (ev.data.type === 'galleries_updated') syncFromSharedSources();
+      if (ev.data.type === 'theme_updated' && ev.data.theme) setTheme(ev.data.theme);
     });
-    window.addEventListener('load', () => { initThreeScene(); animate(); });
-  </script>
+  }
+
+  document.addEventListener('DOMContentLoaded', async () => {
+    const savedTheme = localStorage.getItem(THEME_KEY);
+    if (savedTheme && THEMES[savedTheme]) setTheme(savedTheme);
+    await syncFromSharedSources();
+    initTiltCards();
+    syncGalleriesFromSupabase();
+  });
+  window.addEventListener('load', () => { initThreeScene(); animate(); });
+</script>
 </body>
 </html>
