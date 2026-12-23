@@ -436,6 +436,116 @@
       inset: 0;
       background: linear-gradient(180deg, rgba(10, 11, 14, 0.72), rgba(10, 11, 14, 0.92));
     }
+  
+    /* Hiệu ứng ảnh nền mờ mờ ngay phần Trang chủ (hiện lên rồi biến mất) */
+    .home-ambient-photo-wrap {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      border-radius: 28px;
+      mask-image: radial-gradient(ellipse at 55% 48%, rgba(0,0,0,0.92) 25%, rgba(0,0,0,0) 85%);
+      -webkit-mask-image: radial-gradient(ellipse at 55% 48%, rgba(0,0,0,0.92) 25%, rgba(0,0,0,0) 85%);
+    }
+    .home-ambient-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: blur(10px) saturate(1.15);
+      transform: scale(1.08);
+      opacity: 0;
+      transition: opacity 1.4s ease, transform 7s ease;
+    }
+    .home-ambient-photo.is-visible {
+      opacity: 0.24;
+      transform: scale(1.02);
+    }
+
+    /* 2 sợi dây băng rôn ảnh công khai chạy chậm */
+    .public-ribbon-stack {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow: hidden;
+      padding: 6px 0;
+    }
+    .public-ribbon-track {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(9, 10, 14, 0.42);
+      backdrop-filter: blur(8px);
+      padding: 10px 0;
+    }
+    .public-ribbon-track::before,
+    .public-ribbon-track::after {
+      content: "";
+      position: absolute;
+      top: 0; bottom: 0;
+      width: 72px;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .public-ribbon-track::before { left: 0; background: linear-gradient(90deg, var(--bg), transparent); }
+    .public-ribbon-track::after { right: 0; background: linear-gradient(270deg, var(--bg), transparent); }
+
+    .public-ribbon-strip {
+      display: flex;
+      gap: 14px;
+      width: max-content;
+      will-change: transform;
+    }
+    .ribbon-ltr { animation: ribbonMoveLTR 62s linear infinite; }
+    .ribbon-rtl { animation: ribbonMoveRTL 68s linear infinite; }
+    .public-ribbon-track:hover .public-ribbon-strip { animation-play-state: paused; }
+
+    @keyframes ribbonMoveLTR {
+      0%   { transform: translateX(-50%); }
+      100% { transform: translateX(0%); }
+    }
+    @keyframes ribbonMoveRTL {
+      0%   { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .ribbon-chip {
+      position: relative;
+      flex: 0 0 auto;
+      width: 184px;
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: #09090b;
+      cursor: pointer;
+    }
+    .ribbon-chip img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .ribbon-chip span {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      padding: 4px 8px;
+      font-size: 10px;
+      color: #f4f4f5;
+      background: linear-gradient(180deg, transparent, rgba(0,0,0,0.82));
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    body.effects-off .home-ambient-photo-wrap,
+    body.effects-off .public-ribbon-stack {
+      display: none !important;
+    }
+
   </style>
 </head>
 <body data-theme="default" class="antialiased selection:bg-amber-400/30 selection:text-white">
@@ -812,6 +922,51 @@
     ];
     let activeCategory = 'Tất cả';
 
+
+    let homeAmbientTimer = null;
+    let homeAmbientFadeTimer = null;
+
+    function renderPublicRibbons() {
+      const topEl = document.getElementById('ribbon-top-strip');
+      const botEl = document.getElementById('ribbon-bottom-strip');
+      if (!topEl || !botEl) return;
+      const pub = galleries.filter(g => g.status === 'public');
+      const pool = pub.length ? pub : galleries;
+      const buildItems = (list) => list.map(g => {
+        const fallback = `https://placehold.co/320x200/09090b/facc15?text=${encodeURIComponent(g.img)}`;
+        const safeTitle = (g.title || '').replace(/'/g, "\'");
+        const safeDesc = (g.desc || '').replace(/'/g, "\'");
+        return `<div class="ribbon-chip" onclick="openLightbox('${g.img}', '${safeTitle}', '${safeDesc}')"><img src="${g.img}" alt="${g.title}" onerror="this.onerror=null;this.src='${fallback}';" /><span>${g.title}</span></div>`;
+      }).join('');
+      const base = buildItems(pool);
+      topEl.innerHTML = base + base;
+      const baseRev = buildItems([...pool].reverse());
+      botEl.innerHTML = baseRev + baseRev;
+    }
+
+    function startHomeAmbientCycle() {
+      if (homeAmbientTimer) clearInterval(homeAmbientTimer);
+      if (homeAmbientFadeTimer) clearTimeout(homeAmbientFadeTimer);
+      const img = document.getElementById('home-ambient-img');
+      if (!img || !effectsEnabled) return;
+      const pub = galleries.filter(g => g.status === 'public');
+      const pool = pub.length ? pub : galleries;
+      if (!pool.length) return;
+      let idx = 0;
+
+      const step = () => {
+        if (!effectsEnabled) return;
+        const item = pool[idx % pool.length];
+        img.src = item.img;
+        img.classList.add('is-visible');
+        homeAmbientFadeTimer = setTimeout(() => img.classList.remove('is-visible'), 4200);
+        idx++;
+      };
+
+      step();
+      homeAmbientTimer = setInterval(step, 6200);
+    }
+
     function showToast(text) {
       const toast = document.getElementById('toast');
       document.getElementById('toast-text').textContent = text;
@@ -868,9 +1023,14 @@
       effectsEnabled = !effectsEnabled;
       document.body.classList.toggle('effects-off', !effectsEnabled);
       document.getElementById('fx-toggle-btn').textContent = effectsEnabled ? 'Hiệu ứng: Bật' : 'Hiệu ứng: Tắt';
-      if (!effectsEnabled && customerBgTimer) {
-        clearInterval(customerBgTimer);
-        customerBgTimer = null;
+      if (!effectsEnabled) {
+        if (customerBgTimer) { clearInterval(customerBgTimer); customerBgTimer = null; }
+        if (homeAmbientTimer) { clearInterval(homeAmbientTimer); homeAmbientTimer = null; }
+        if (homeAmbientFadeTimer) { clearTimeout(homeAmbientFadeTimer); homeAmbientFadeTimer = null; }
+        const img = document.getElementById('home-ambient-img');
+        if (img) img.classList.remove('is-visible');
+      } else {
+        startHomeAmbientCycle();
       }
     }
 
@@ -1081,45 +1241,7 @@
       showToast(`Đã tải ${files.length} ảnh xem trước.`);
     }
 
-
-    // Đồng bộ cấu hình Supabase đã lưu từ Admin (nếu có)
-    const SB_CFG_KEY = 'danghuy_supabase_cfg_v1';
-    function getSavedSupabaseCfg() {
-      try { return JSON.parse(localStorage.getItem(SB_CFG_KEY) || 'null'); } catch (e) { return null; }
-    }
-    async function syncGalleriesFromSupabase() {
-      const cfg = getSavedSupabaseCfg();
-      if (!cfg || !cfg.url || !cfg.anonKey) return;
-      try {
-        const table = (cfg.table || 'galleries').trim();
-        const endpoint = cfg.url.replace(/\/+$/, '') + '/rest/v1/' + encodeURIComponent(table) + '?select=*&order=id.asc';
-        const res = await fetch(endpoint, {
-          headers: {
-            'apikey': cfg.anonKey,
-            'Authorization': 'Bearer ' + cfg.anonKey
-          }
-        });
-        if (!res.ok) return;
-        const rows = await res.json();
-        if (Array.isArray(rows) && rows.length) {
-          galleries = rows.map((r, idx) => ({
-            id: r.id ?? (idx + 1),
-            title: r.title || 'Bộ ảnh',
-            category: r.category || 'Chân dung',
-            date: r.date || '2026-01-01',
-            img: r.img || '1.png',
-            code: r.code || '',
-            status: r.status || 'public',
-            desc: r.desc || '',
-            fav: Boolean(r.fav)
-          }));
-          renderPortfolio();
-        }
-      } catch (e) {}
-    }
-
-    function renderAdmin() { return; }
-    function _unusedAdmin() {
+    function renderAdmin() {
       document.getElementById('stat-total').textContent = galleries.length;
       document.getElementById('stat-public').textContent = galleries.filter(g => g.status === 'public').length;
       document.getElementById('stat-private').textContent = galleries.filter(g => g.status !== 'public').length;
@@ -1140,7 +1262,6 @@
       `).join('');
     }
 
-}
     function togglePublic(id) {
       const g = galleries.find(item => item.id === id);
       if (!g) return;
@@ -1347,7 +1468,7 @@
       renderer.render(scene, camera);
     }
 
-    document.addEventListener('DOMContentLoaded', () => { renderPortfolio(); initTiltCards(); syncGalleriesFromSupabase(); });
+    document.addEventListener('DOMContentLoaded', () => { renderPortfolio(); renderPublicRibbons(); startHomeAmbientCycle(); initTiltCards(); if (typeof syncGalleriesFromSupabase === 'function') syncGalleriesFromSupabase(); });
     window.addEventListener('load', () => { initThreeScene(); animate(); });
   </script>
 </body>
