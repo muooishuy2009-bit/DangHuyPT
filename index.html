@@ -876,6 +876,45 @@
       <p class="text-xs text-zinc-500">&copy; 2026 <span class="text-zinc-300 font-medium">DANGHUY Photographer</span> — Đặng Văn Huy | Visual Storyteller.</p>
     </div>
   </footer>
+
+  <script>
+async function openGalleryByCode(rawCode, msgEl, onReady) {
+  const CFG = window.DANGHUY_SUPABASE_CONFIG || {};
+  const baseUrl = String(CFG.url || '').replace(/\/+$/, '');
+  const key = String(CFG.anonKey || '');
+  const table = CFG.table || 'galleries';
+  const code = String(rawCode || '').trim().toUpperCase().replace(/\s+/g, '');
+
+  if (!code) {
+    if (msgEl) msgEl.textContent = 'Nhập mã truy cập.';
+    return;
+  }
+  if (msgEl) msgEl.textContent = 'Đang tải...';
+
+  const res = await fetch(
+    `${baseUrl}/rest/v1/${table}?code=eq.${encodeURIComponent(code)}&select=id,code,title,category,date,status,desc,img,photos,code_locked&limit=1`,
+    { headers: { apikey: key, Authorization: `Bearer ${key}` } }
+  );
+
+  if (!res.ok) {
+    if (msgEl) msgEl.textContent = `Lỗi máy chủ (${res.status}).`;
+    return;
+  }
+
+  const [row] = await res.json();
+  if (!row) {
+    if (msgEl) msgEl.textContent = 'Mã truy cập không hợp lệ.';
+    return;
+  }
+  if (row.code_locked) {
+    if (msgEl) msgEl.textContent = 'Mã đang bị khóa.';
+    return;
+  }
+
+  if (msgEl) msgEl.textContent = '';
+  onReady({ ...row, photos: Array.isArray(row.photos) ? row.photos : [] });
+}
+</script>
 <script>
   const THEMES = {
     default: { logo: '1.png', banner: '1.png', accentHex: 0xfacc15, rimHex: 0x9ec5fe, sparkColors: ['#facc15', '#fef08a', '#ffffff', '#f59e0b'] },
