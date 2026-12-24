@@ -11,6 +11,39 @@
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="./config.js"></script>
+  <script>
+(() => {
+  const CFG = window.DANGHUY_SUPABASE_CONFIG || {};
+  const SUPABASE_URL = String(CFG.url || '').replace(/\/+$/, '');
+  const SUPABASE_KEY = String(CFG.anonKey || '');
+  const TABLE = CFG.table || 'galleries';
+  const BUCKET = CFG.bucket || 'photos';
+  const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+  const normCode = (v) => String(v || '').trim().toUpperCase().replace(/\s+/g, '');
+  const ensureUuid = (v) => UUID_RE.test(String(v || '').trim())
+    ? String(v).trim()
+    : (crypto?.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+        const r = (Math.random() * 16) | 0;
+        return ((c === 'x' ? r : (r & 0x3) | 0x8)).toString(16);
+      }));
+  const headers = (extra = {}) => ({ apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, ...extra });
+  const safeName = (n) => String(n || 'photo.jpg').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9._-]/g, '_');
+
+  async function uploadPhoto(code, file) {
+    const path = `${normCode(code)}/${Date.now()}_${safeName(file.name)}`;
+    const res = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${path}`, {
+      method: 'POST',
+      headers: headers({ 'Content-Type': file.type || 'application/octet-stream', 'x-upsert': 'true' }),
+      body: file,
+    });
+    if (!res.ok) throw new Error(await res.text());
+    return `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${path}`;
+  }
+
+  window.DANGHUY_SB = { SUPABASE_URL, TABLE, normCode, ensureUuid, headers, uploadPhoto };
+})();
+</script>
 
   <style>
     :root { --bg:#070709; --surface:rgba(18,20,26,0.72); --accent:#facc15; --accent-soft:rgba(250,204,21,0.2); --accent-text:#111111; --border:rgba(255,255,255,0.14); --silver:#e4e4e7; }
