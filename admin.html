@@ -926,6 +926,47 @@
     renderAdmin();
     renderPortfolio();
   });
+  async function saveAlbumToSupabase({ id, code, title, category, date, status, desc, fav, code_locked, photos = [], draftFiles = [] }) {
+  const { SUPABASE_URL, TABLE, normCode, ensureUuid, headers, uploadPhoto } = window.DANGHUY_SB;
+  const cleanCode = normCode(code);
+  if (!cleanCode) throw new Error('Thiếu mã truy cập');
+
+  const uploaded = [];
+  for (const item of draftFiles) {
+    if (item?.file instanceof File) {
+      const img = await uploadPhoto(cleanCode, item.file);
+      uploaded.push({ img, title: item.title || item.file.name, visibility: item.visibility || 'public' });
+    } else if (item?.img) {
+      uploaded.push({ img: item.img, title: item.title || 'Ảnh', visibility: item.visibility || 'public' });
+    }
+  }
+
+  const finalPhotos = uploaded.length ? uploaded : (Array.isArray(photos) ? photos : []);
+  if (!finalPhotos.length) throw new Error('Cần ít nhất 1 ảnh');
+
+  const payload = [{
+    id: ensureUuid(id),
+    code: cleanCode,
+    title: String(title || cleanCode).trim(),
+    category: String(category || 'Chân dung').trim(),
+    date: date || new Date().toISOString().slice(0, 10),
+    status: status === 'public' ? 'public' : 'private',
+    desc: String(desc || '').trim(),
+    img: finalPhotos[0].img,
+    photos: finalPhotos,
+    fav: Boolean(fav),
+    code_locked: Boolean(code_locked),
+    updated_at: new Date().toISOString(),
+  }];
+
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${TABLE}?on_conflict=code`, {
+    method: 'POST',
+    headers: headers({ 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=representation' }),
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) throw new Error(await res.text());
+  return (await res.json())[0];
+}
 </script>
 </body>
 </html>
