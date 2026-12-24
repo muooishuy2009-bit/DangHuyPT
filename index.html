@@ -1003,12 +1003,13 @@ async function openGalleryByCode(rawCode, msgEl, onReady) {
     });
   }
 
-  function mergeGalleries(baseList, extraList) {
-    const byId = new Map();
+function mergeGalleries(baseList, extraList) {
+    const byKey = new Map();
     [...(baseList || []), ...(extraList || [])].forEach((g, idx) => {
       if (!g) return;
-      const id = g.id ?? `idx_${idx}`;
-      const prev = byId.get(id);
+      const code = normCode(g.code);
+      const key = code || String(g.id ?? `idx_${idx}`);
+      const prev = byKey.get(key);
       const curPhotos = Array.isArray(g.photos) ? g.photos : [];
       const prevPhotos = Array.isArray(prev?.photos) ? prev.photos : [];
       const photos = curPhotos.length ? curPhotos.map((p, i) => ({
@@ -1017,17 +1018,171 @@ async function openGalleryByCode(rawCode, msgEl, onReady) {
         img: p.img || prevPhotos[i]?.img || g.img || '',
         ext: p.ext || prevPhotos[i]?.ext || 'jpg'
       })) : prevPhotos;
-      byId.set(id, {
+      const locked = Boolean(g.code_locked ?? g.codeLocked ?? prev?.code_locked ?? prev?.codeLocked);
+      byKey.set(key, {
         ...prev,
         ...g,
-        id,
-        code: normCode(g.code || prev?.code),
-        codeLocked: Boolean(g.codeLocked ?? g.code_locked ?? prev?.codeLocked),
+        id: g.id ?? prev?.id ?? `idx_${idx}`,
+        code,
+        code_locked: locked,
+        codeLocked: locked,
         img: g.img || photos[0]?.img || prev?.img || '',
         photos
       });
     });
-    return Array.from(byId.values());
+    return Array.from(byKey.values());
+  }
+
+  async function syncGalleriesFromSupabase() {
+    try {
+      const cfg = getSupabaseCfg();
+      if (!cfg) return;
+      const res = await fetch(`${cfg.url}/rest/v1/${encodeURIComponent(cfg.table)}?select=*&order=updated_at.desc.nullslast&limit=100`, {
+        headers: { 'apikey': cfg.anonKey, 'Authorization': `Bearer ${cfg.anonKey}` },
+        cache: 'no-store'
+      });
+      if (!res.ok) return;
+      const rows = await res.json();
+      if (Array.isArray(rows) && rows.length) {
+        const remote = rows.map((r, i) => ({
+          id: r.id ?? (i + 1),
+          title: r.title || 'Bộ ảnh',
+          category: r.category || 'Chân dung',
+          date: r.date || '2026-01-01',
+          img: r.img || '',
+          code: normCode(r.code),
+          status: r.status || 'private',
+          desc: r.desc || '',
+          fav: Boolean(r.fav),
+          code_locked: Boolean(r.code_locked),
+          codeLocked: Boolean(r.code_locked),
+          photos: Array.isArray(r.photos) ? r.photos : (r.img ? [{ img: r.img, title: r.title || 'Ảnh', desc: r.desc || '', visibility: r.status || 'private' }] : [])
+        }));
+        galleries = mergeGalleries(remote, galleries);
+        renderPortfolio();
+        renderPublicRibbons();
+        startHomeAmbientCycle();
+        renderAdmin();
+      }
+    } catch (_) {}
+  }
+
+  async function unlockGallery() {
+    const code = normCode(document.getElementById('access-code-input')?.value);
+    const msg = document.getElementById('customer-msg');
+    const out = document.getElementById('customer-gallery-result');
+    if (customerBgTimer) { clearInterval(customerBgTimer); customerBgTimer = null; }
+
+    if (!code) {
+      if (msg) msg.textContent = 'Vui lòng nhập mã truy cập. Liên hệ 0915639044.';
+      if (out) out.innerHTML = '';
+      return;
+    }
+
+    let found = null;
+    const cfg = getSupabaseCfg();
+    if (cfg) {
+      try {
+        const res = await fetch(
+          `${cfg.url}/rest/v1/${encodeURIComponent(cfg.table)}?code=eq.${encodeURIComponent(code)}&select=*&limit=1`,
+          { headers: { 'apikey': cfg.anonKey, 'Authorization': `Bearer ${cfg.anonKey}` }, cache: 'no-store' }
+        );
+        if (res.ok) {
+          const rows = await res.json();
+          if (Array.isArray(rows) && rows[0]) {
+            const r = rows[0];
+            found = {
+              id: r.id,
+              title: r.title || 'Bộ ảnh',
+              category: r.category || 'Chân dung',
+              date: r.date || '',
+              img: r.img || '',
+              code: normCode(r.code),
+              status: r.status || 'private',
+              desc: r.desc || '',
+              fav: Boolean(r.fav),
+              code_locked: Boolean(r.code_locked),
+              codeLocked: Boolean(r.code_locked),
+              photos: Array.isArray(r.photos) ? r.photos : []
+            };
+          }
+        }
+      } catch (_) {}
+    }
+
+    if (!found) {
+      await syncFromSharedSources();
+      found = galleries.find(g => normCode(g.code) === code) || null;
+    }
+
+    if (!found || Boolean(found.code_locked ?? found.codeLocked)) {
+      if (msg) msg.textContent = (found && (found.code_locked ?? found.codeLocked))
+        ? 'Mã truy cập đang bị khóa. Liên hệ 0915639044.'
+        : 'Mã truy cập không hợp lệ hoặc đã hết hạn. Liên hệ 0915639044.';
+      if (out) out.innerHTML = '';
+      return;
+    }
+    if (msg) msg.textContent = '';
+
+    const publicPool = getPublicPortfolioItems().map(p => p.img);
+    const items = Array.isArray(found.photos) && found.photos.length
+      ? found.photos.filter(p => (p.visibility || 'private') !== 'hidden' && p.img)
+      : (found.img ? [{ img: found.img, title: found.title, desc: found.desc, visibility: found.status || 'private', ext: 'jpg' }] : []);
+
+    customerPhotoMap.clear();
+    const fallback = `https://placehold.co/800x500/09090b/facc15?text=${encodeURIComponent(found.code || 'PHOTO')}`;
+    const safeAlbumId = String(found.id || found.code).replace(/[^\w-]/g, '_');
+
+    if (out) {
+      out.innerHTML = `
+        <div class="glass-card rounded-3xl overflow-hidden relative p-6 sm:p-8 space-y-5">
+          <div class="customer-public-backdrop">
+            <img id="customer-bg-img" src="${publicPool[0] || found.img || ''}" alt="" onerror="this.style.display='none';" />
+          </div>
+          <div class="relative z-10 flex flex-wrap items-center justify-between gap-3">
+            <div class="space-y-2">
+              ${statusBadge(found.status || 'private')}
+              <h3 class="font-serif text-2xl sm:text-3xl text-white font-semibold">${found.title}</h3>
+              <p class="text-sm text-zinc-200 leading-relaxed">${found.desc || ''}</p>
+              <p class="text-xs text-zinc-400">Ngày chụp: <span class="text-zinc-200">${found.date || ''}</span> • ${found.category || ''}</p>
+            </div>
+            <button type="button" onclick="toggleFavorite('${escapeJsSingle(String(found.id))}')" class="px-4 py-2.5 rounded-xl border border-white/15 bg-black/40 text-sm font-medium ${found.fav ? 'text-rose-400 border-rose-400/50' : 'text-zinc-200'}">${found.fav ? '♥ Đã thích' : '♡ Yêu thích'}</button>
+          </div>
+          <div class="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            ${items.map((p, idx) => {
+              const key = `${safeAlbumId}_${idx}`;
+              const ext = (p.ext || 'jpg').replace(/[^\w]+/g, '') || 'jpg';
+              customerPhotoMap.set(key, { img: p.img, ext });
+              const isPub = (p.visibility || 'private') === 'public';
+              const pTitle = escapeJsSingle(p.title || found.title || `Anh_${idx + 1}`);
+              const pDesc = escapeJsSingle(p.desc || '');
+              const fname = `${found.code || 'album'}_${idx + 1}.${ext}`;
+              return `
+                <article class="rounded-2xl overflow-hidden bg-black/60 border border-white/10 flex flex-col">
+                  <img src="${p.img}" alt="${p.title || found.title}" onerror="this.onerror=null;this.src='${fallback}';" onclick="openLightbox('${p.img}', '${pTitle}', '${pDesc}')" class="w-full aspect-[16/10] object-cover cursor-pointer bg-black" />
+                  <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+                    <div class="space-y-1">
+                      <h4 class="font-serif text-lg text-white ${isPub ? 'font-bold' : 'font-semibold'}">${p.title || ''}</h4>
+                      <p class="text-sm text-zinc-300">${p.desc || ''}</p>
+                    </div>
+                    <button type="button" onclick="downloadPhotoByKey('${key}', '${fname}')" class="w-full px-4 py-2.5 rounded-xl btn-accent font-semibold text-sm">Tải ảnh (${fname})</button>
+                  </div>
+                </article>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    if (effectsEnabled && publicPool.length > 1) {
+      let idx = 0;
+      customerBgTimer = setInterval(() => {
+        idx = (idx + 1) % publicPool.length;
+        const bgImg = document.getElementById('customer-bg-img');
+        if (bgImg) bgImg.src = publicPool[idx];
+      }, 4500);
+    }
   }
 
   function getPublicPortfolioItems() {
