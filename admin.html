@@ -11,39 +11,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="./config.js"></script>
-  <script>
-(() => {
-  const CFG = window.DANGHUY_SUPABASE_CONFIG || {};
-  const SUPABASE_URL = String(CFG.url || '').replace(/\/+$/, '');
-  const SUPABASE_KEY = String(CFG.anonKey || '');
-  const TABLE = CFG.table || 'galleries';
-  const BUCKET = CFG.bucket || 'photos';
-  const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-
-  const normCode = (v) => String(v || '').trim().toUpperCase().replace(/\s+/g, '');
-  const ensureUuid = (v) => UUID_RE.test(String(v || '').trim())
-    ? String(v).trim()
-    : (crypto?.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
-        const r = (Math.random() * 16) | 0;
-        return ((c === 'x' ? r : (r & 0x3) | 0x8)).toString(16);
-      }));
-  const headers = (extra = {}) => ({ apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, ...extra });
-  const safeName = (n) => String(n || 'photo.jpg').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9._-]/g, '_');
-
-  async function uploadPhoto(code, file) {
-    const path = `${normCode(code)}/${Date.now()}_${safeName(file.name)}`;
-    const res = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${path}`, {
-      method: 'POST',
-      headers: headers({ 'Content-Type': file.type || 'application/octet-stream', 'x-upsert': 'true' }),
-      body: file,
-    });
-    if (!res.ok) throw new Error(await res.text());
-    return `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${path}`;
-  }
-
-  window.DANGHUY_SB = { SUPABASE_URL, TABLE, normCode, ensureUuid, headers, uploadPhoto };
-})();
-</script>
 
   <style>
     :root { --bg:#070709; --surface:rgba(18,20,26,0.72); --accent:#facc15; --accent-soft:rgba(250,204,21,0.2); --accent-text:#111111; --border:rgba(255,255,255,0.14); --silver:#e4e4e7; }
@@ -99,6 +66,9 @@
     .nav-logo-gold img { width:100%; height:100%; object-fit:cover; }
     .photo-slot-card { background:rgba(0,0,0,0.48); border:1px solid rgba(255,255,255,0.12); border-radius:16px; overflow:hidden; min-width:0; transition:transform .25s ease, border-color .25s ease; }
     .photo-slot-card:hover { transform:translateY(-2px); border-color:rgba(255,255,255,0.28); }
+    .inspector-photo-card { background:rgba(0,0,0,0.52); border:1px solid rgba(255,255,255,0.12); border-radius:16px; padding:10px; display:flex; flex-direction:column; gap:8px; }
+    .inspector-photo-thumb { position:relative; width:100%; aspect-ratio:16/10; border-radius:12px; overflow:hidden; background:#09090b; border:1px solid rgba(255,255,255,0.1); }
+    .inspector-photo-thumb img { width:100%; height:100%; object-fit:cover; display:block; }
     #toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(80px); opacity:0; z-index:95; transition:all .28s ease; }
     #toast.show { transform:translateX(-50%) translateY(0); opacity:1; }
   </style>
@@ -230,7 +200,7 @@
           </select>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button type="button" onclick="saveAlbumPackage()" class="px-5 py-2.5 rounded-xl btn-accent font-semibold text-xs">Lưu tệp mới</button>
+          <button type="button" id="save-album-btn" onclick="saveAlbumPackage()" class="px-5 py-2.5 rounded-xl btn-accent font-semibold text-xs">Lưu tệp mới</button>
           <button type="button" onclick="generateRandomAccessCode()" class="px-4 py-2.5 rounded-xl border border-white/15 bg-white/5 text-xs text-white">Tạo mã ngẫu nhiên</button>
         </div>
       </div>
@@ -291,7 +261,7 @@
       <div id="inspector-photos-grid" class="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
     </div>
   </div>
-  
+
 <script>
   const BRIDGE_KEY = 'danghuy_shared_galleries_v1';
   const LOCAL_KEY = 'danghuy_albums_local_v1';
@@ -300,6 +270,7 @@
   const SB_CFG_KEY = 'danghuy_supabase_cfg_v1';
   const THEME_KEY = 'danghuy_theme_v1';
   const ADMIN_PASS = 'danghuy2009';
+  const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
   const bc = ('BroadcastChannel' in window) ? new BroadcastChannel('danghuy_gallery_sync_v1') : null;
 
   let galleries = [];
@@ -311,6 +282,16 @@
 
   function normCode(v) {
     return String(v || '').trim().toUpperCase().replace(/\s+/g, '');
+  }
+
+  function ensureUuid(v) {
+    const s = String(v || '').trim();
+    if (UUID_RE.test(s)) return s;
+    if (globalThis.crypto && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+      const r = (Math.random() * 16) | 0;
+      return ((c === 'x' ? r : (r & 0x3) | 0x8)).toString(16);
+    });
   }
 
   function escapeAttr(v) {
@@ -357,7 +338,6 @@
     } catch (_) { return []; }
   }
 
-  // Giữ nguyên file gốc (không resize / không nén canvas)
   function fileToRawDataUrl(file) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -435,7 +415,10 @@
   function persistAndBroadcast() {
     const clean = galleries.map(g => ({
       ...g,
+      id: ensureUuid(g.id),
       code: normCode(g.code),
+      code_locked: Boolean(g.code_locked ?? g.codeLocked),
+      codeLocked: Boolean(g.code_locked ?? g.codeLocked),
       photos: (g.photos || []).map(p => ({
         ...p,
         img: (p.img || '').startsWith('blob:') ? '' : (p.img || '')
@@ -544,16 +527,22 @@
   }
 
   function getSupabaseCfg() {
-    try {
-      const cfg = JSON.parse(localStorage.getItem(SB_CFG_KEY) || 'null');
-      if (!cfg?.url || !cfg?.anonKey) return null;
-      return {
-        url: normalizeSupabaseUrl(cfg.url),
-        anonKey: String(cfg.anonKey).trim(),
-        table: (document.getElementById('sb-table')?.value || cfg.table || 'galleries').trim(),
-        bucket: (document.getElementById('sb-bucket')?.value || cfg.bucket || 'photos').trim()
-      };
-    } catch (_) { return null; }
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(SB_CFG_KEY) || 'null'); } catch (_) {}
+    const shared = window.DANGHUY_SUPABASE_CONFIG;
+    const url = normalizeSupabaseUrl(
+      document.getElementById('sb-url')?.value || saved?.url || shared?.url || ''
+    );
+    const anonKey = String(
+      document.getElementById('sb-key')?.value || saved?.anonKey || shared?.anonKey || ''
+    ).trim();
+    if (!url || !anonKey) return null;
+    return {
+      url,
+      anonKey,
+      table: (document.getElementById('sb-table')?.value || saved?.table || shared?.table || 'galleries').trim(),
+      bucket: (document.getElementById('sb-bucket')?.value || saved?.bucket || shared?.bucket || 'photos').trim()
+    };
   }
 
   function updateSupabaseBadge(ok, text) {
@@ -576,14 +565,15 @@
   async function pullFromSupabase() {
     const cfg = getSupabaseCfg();
     if (!cfg) return;
-    const res = await fetch(`${cfg.url}/rest/v1/${encodeURIComponent(cfg.table)}?select=*&limit=50`, {
-      headers: buildSupabaseHeaders(cfg.anonKey)
+    const res = await fetch(`${cfg.url}/rest/v1/${encodeURIComponent(cfg.table)}?select=*&order=updated_at.desc.nullslast&limit=100`, {
+      headers: buildSupabaseHeaders(cfg.anonKey),
+      cache: 'no-store'
     });
     if (!res.ok) return updateSupabaseBadge(false, `Lỗi ${res.status}`);
     const rows = await res.json();
-    if (Array.isArray(rows) && rows.length) {
-      galleries = rows.map((r, i) => ({
-        id: r.id ?? (i + 1),
+    if (Array.isArray(rows)) {
+      galleries = rows.map((r) => ({
+        id: ensureUuid(r.id),
         title: r.title || 'Bộ ảnh',
         category: r.category || 'Chân dung',
         date: r.date || '',
@@ -591,6 +581,9 @@
         status: r.status || 'private',
         desc: r.desc || '',
         img: r.img || '',
+        fav: Boolean(r.fav),
+        code_locked: Boolean(r.code_locked),
+        codeLocked: Boolean(r.code_locked),
         photos: Array.isArray(r.photos) ? r.photos : (r.img ? [{ img: r.img, title: r.title || 'Ảnh', desc: r.desc || '', visibility: r.status || 'private' }] : [])
       }));
       persistAndBroadcast();
@@ -610,7 +603,7 @@
   }
 
   async function uploadToStorage(file, code, cfg) {
-    const safe = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+    const safe = `${Date.now()}_${file.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9._-]/g, '_')}`;
     const path = `${code}/${safe}`;
     const res = await fetch(`${cfg.url}/storage/v1/object/${encodeURIComponent(cfg.bucket)}/${path}`, {
       method: 'POST',
@@ -624,56 +617,114 @@
     return `${cfg.url}/storage/v1/object/public/${encodeURIComponent(cfg.bucket)}/${path}`;
   }
 
+  async function upsertAlbumRowToSupabase(album, cfg) {
+    const photos = Array.isArray(album.photos) ? album.photos : [];
+    const payload = [{
+      id: ensureUuid(album.id),
+      code: normCode(album.code),
+      title: String(album.title || album.code || 'Bộ ảnh').trim(),
+      category: String(album.category || 'Chân dung').trim(),
+      date: album.date || new Date().toISOString().slice(0, 10),
+      status: album.status === 'public' ? 'public' : 'private',
+      desc: String(album.desc || '').trim(),
+      img: photos[0]?.img || album.img || '',
+      photos,
+      fav: Boolean(album.fav),
+      code_locked: Boolean(album.code_locked ?? album.codeLocked),
+      updated_at: new Date().toISOString()
+    }];
+
+    const res = await fetch(`${cfg.url}/rest/v1/${encodeURIComponent(cfg.table)}?on_conflict=code`, {
+      method: 'POST',
+      headers: buildSupabaseHeaders(cfg.anonKey, {
+        'Content-Type': 'application/json',
+        'Prefer': 'resolution=merge-duplicates,return=representation'
+      }),
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error(`Upsert galleries lỗi (${res.status}): ${await res.text()}`);
+    const [saved] = await res.json();
+    return saved || payload[0];
+  }
+
   async function saveAlbumPackage() {
     if (!albumDraftPhotos.length) return showToast('Hãy chèn ít nhất 1 ảnh ở Mục 1.');
+    const btn = document.getElementById('save-album-btn');
     const title = (document.getElementById('album-title-input')?.value || '').trim() || `Bộ ảnh ${galleries.length + 1}`;
     const code = normCode(document.getElementById('album-code-input')?.value) || ('DH' + Math.random().toString(36).slice(2, 7).toUpperCase());
     const category = document.getElementById('album-category-input')?.value || 'Chân dung';
     const status = document.getElementById('album-status-input')?.value || 'private';
     const cfg = getSupabaseCfg();
+    const existing = galleries.find(g => normCode(g.code) === code);
+    const id = ensureUuid(existing?.id);
+
+    if (btn) btn.disabled = true;
     const photos = [];
     let fallbackCount = 0;
 
-    for (const p of albumDraftPhotos) {
-      let imgUrl = '';
-      const mimeType = p.file?.type || p.mimeType || 'image/jpeg';
-      const ext = (p.file?.name || '').split('.').pop()?.toLowerCase() || p.ext || 'jpg';
+    try {
+      for (const p of albumDraftPhotos) {
+        let imgUrl = '';
+        const mimeType = p.file?.type || p.mimeType || 'image/jpeg';
+        const ext = (p.file?.name || '').split('.').pop()?.toLowerCase() || p.ext || 'jpg';
 
-      if (cfg && p.file) {
-        try { imgUrl = await uploadToStorage(p.file, code, cfg); } catch (_) { fallbackCount++; }
+        if (cfg && p.file) {
+          try { imgUrl = await uploadToStorage(p.file, code, cfg); } catch (_) { fallbackCount++; }
+        }
+        if (!imgUrl && p.file) {
+          imgUrl = await fileToRawDataUrl(p.file).catch(() => '');
+        }
+        photos.push({
+          img: imgUrl,
+          mimeType,
+          ext,
+          title: (p.title || title).trim(),
+          desc: (p.desc || '').trim(),
+          visibility: p.visibility || 'private',
+          sizeBytes: p.sizeBytes || 0
+        });
       }
-      if (!imgUrl && p.file) {
-        imgUrl = await fileToRawDataUrl(p.file).catch(() => '');
+
+      let album = {
+        id,
+        title,
+        code,
+        category,
+        status: status === 'public' ? 'public' : 'private',
+        date: new Date().toISOString().slice(0, 10),
+        img: photos[0]?.img || '',
+        desc: photos[0]?.desc || '',
+        fav: Boolean(existing?.fav),
+        code_locked: Boolean(existing?.code_locked ?? existing?.codeLocked),
+        codeLocked: Boolean(existing?.code_locked ?? existing?.codeLocked),
+        photos
+      };
+
+      let dbSynced = false;
+      if (cfg) {
+        const saved = await upsertAlbumRowToSupabase(album, cfg);
+        album = { ...album, id: ensureUuid(saved.id || id), code: normCode(saved.code || code) };
+        dbSynced = true;
+        updateSupabaseBadge(true, 'Đã đồng bộ');
       }
-      photos.push({
-        img: imgUrl,
-        mimeType,
-        ext,
-        title: (p.title || title).trim(),
-        desc: (p.desc || '').trim(),
-        visibility: p.visibility || 'private',
-        sizeBytes: p.sizeBytes || 0
-      });
+
+      galleries = [album, ...galleries.filter(g => normCode(g.code) !== code)];
+      clearAlbumDraft();
+      persistAndBroadcast();
+      renderAdmin();
+      activeCategory = 'Tất cả';
+      renderPortfolio();
+      showToast(
+        dbSynced
+          ? `Đã lưu & đồng bộ "${title}" (mã ${code}).`
+          : (fallbackCount ? `Đã lưu "${title}" (mã ${code}, giữ file gốc cục bộ).` : `Đã lưu "${title}" (mã ${code}).`)
+      );
+    } catch (err) {
+      console.error(err);
+      showToast(err.message || 'Lỗi lưu bộ ảnh.');
+    } finally {
+      if (btn) btn.disabled = false;
     }
-
-    const album = {
-      id: Date.now(),
-      title,
-      code,
-      category,
-      status,
-      date: new Date().toISOString().slice(0, 10),
-      img: photos[0]?.img || '',
-      desc: photos[0]?.desc || '',
-      photos
-    };
-    galleries.unshift(album);
-    clearAlbumDraft();
-    persistAndBroadcast();
-    renderAdmin();
-    activeCategory = 'Tất cả';
-    renderPortfolio();
-    showToast(fallbackCount ? `Đã lưu "${title}" (mã ${code}, giữ file gốc cục bộ).` : `Đã lưu "${title}" (mã ${code}).`);
   }
 
   function renderAdmin() {
@@ -693,23 +744,24 @@
     grid.innerHTML = galleries.map(g => {
       const photos = g.photos || [];
       const bytes = photos.reduce((s, p) => s + (p.sizeBytes || 0), 0);
+      const safeId = escapeAttr(g.id);
       return `
-        <div class="photo-slot-card p-3 flex items-center gap-3 cursor-pointer" ondblclick="openFolderInspector(${g.id})">
+        <div class="photo-slot-card p-3 flex items-center gap-3 cursor-pointer" ondblclick="openFolderInspector('${safeId}')">
           <img src="${photos[0]?.img || g.img || ''}" class="w-16 h-12 object-cover rounded-lg bg-black shrink-0" />
           <div class="min-w-0 flex-1">
             <div class="text-sm font-bold text-white truncate">${escapeAttr(g.title)}</div>
             <div class="text-[11px] text-zinc-400">${photos.length} ảnh • ${formatBytes(bytes)} • Mã: ${escapeAttr(g.code)}</div>
           </div>
-          <button type="button" onclick="event.stopPropagation();openFolderInspector(${g.id})" class="px-2.5 py-1 rounded-lg bg-white/10 text-xs text-white">Xem</button>
+          <button type="button" onclick="event.stopPropagation();openFolderInspector('${safeId}')" class="px-2.5 py-1 rounded-lg bg-white/10 text-xs text-white">Xem</button>
         </div>
       `;
     }).join('');
   }
 
   function openFolderInspector(id) {
-    const g = galleries.find(x => x.id === id);
+    const g = galleries.find(x => String(x.id) === String(id));
     if (!g) return;
-    activeInspectorFolderId = id;
+    activeInspectorFolderId = g.id;
     const photos = g.photos || [];
     const pubCount = photos.filter(p => (p.visibility || 'public') === 'public').length;
     const privCount = photos.filter(p => p.visibility === 'private').length;
@@ -721,6 +773,7 @@
     if (titleEl) titleEl.textContent = g.title;
     if (metaEl) metaEl.textContent = `Mã: ${g.code || '—'} • ${photos.length} ảnh (Công khai: ${pubCount} | Riêng tư: ${privCount} | Ẩn: ${hidCount})`;
 
+    const safeId = escapeAttr(g.id);
     if (gridEl) {
       gridEl.innerHTML = photos.map((p, i) => {
         const vis = p.visibility || 'private';
@@ -732,15 +785,15 @@
               <img src="${p.img || ''}" alt="${safeTitle}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'w-full h-full flex items-center justify-center text-[11px] text-rose-300 px-2 text-center',textContent:'Lỗi tải ảnh'}));" />
               <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-black/75 text-white border border-white/10">#${i + 1}</span>
             </div>
-            <input type="text" value="${safeTitle}" placeholder="Tên nội dung" onchange="gPhotoEdit(${id},${i},'title',this.value)" class="w-full bg-black/60 border border-white/15 rounded-lg px-2.5 py-1.5 text-xs text-white font-bold" />
-            <input type="text" value="${safeDesc}" placeholder="Nội dung tấm ảnh" onchange="gPhotoEdit(${id},${i},'desc',this.value)" class="w-full bg-black/60 border border-white/15 rounded-lg px-2.5 py-1.5 text-xs text-zinc-300" />
+            <input type="text" value="${safeTitle}" placeholder="Tên nội dung" onchange="gPhotoEdit('${safeId}',${i},'title',this.value)" class="w-full bg-black/60 border border-white/15 rounded-lg px-2.5 py-1.5 text-xs text-white font-bold" />
+            <input type="text" value="${safeDesc}" placeholder="Nội dung tấm ảnh" onchange="gPhotoEdit('${safeId}',${i},'desc',this.value)" class="w-full bg-black/60 border border-white/15 rounded-lg px-2.5 py-1.5 text-xs text-zinc-300" />
             <div class="flex items-center justify-between gap-2 pt-0.5">
-              <select onchange="gPhotoEdit(${id},${i},'visibility',this.value);openFolderInspector(${id});" class="flex-1 min-w-0 bg-black/75 border border-white/15 rounded-lg px-2 py-1.5 text-xs text-white">
+              <select onchange="gPhotoEdit('${safeId}',${i},'visibility',this.value);openFolderInspector('${safeId}');" class="flex-1 min-w-0 bg-black/75 border border-white/15 rounded-lg px-2 py-1.5 text-xs text-white">
                 <option value="private" ${vis==='private'?'selected':''}>Riêng tư (mã)</option>
                 <option value="public" ${vis==='public'?'selected':''}>Công khai</option>
                 <option value="hidden" ${vis==='hidden'?'selected':''}>Ẩn ảnh</option>
               </select>
-              <button type="button" onclick="deletePhoto(${id},${i})" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30 text-xs shrink-0">Xóa</button>
+              <button type="button" onclick="deletePhoto('${safeId}',${i})" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30 text-xs shrink-0">Xóa</button>
             </div>
           </div>
         `;
@@ -749,13 +802,20 @@
     document.getElementById('folder-inspector-modal')?.classList.remove('hidden');
   }
 
+  async function syncAlbumIfConfigured(g) {
+    const cfg = getSupabaseCfg();
+    if (!cfg || !g) return;
+    try { await upsertAlbumRowToSupabase(g, cfg); } catch (_) {}
+  }
+
   function setInspectorVisibility(vis) {
     if (activeInspectorFolderId == null) return;
-    const g = galleries.find(x => x.id === activeInspectorFolderId);
+    const g = galleries.find(x => String(x.id) === String(activeInspectorFolderId));
     if (!g) return;
     g.photos = (g.photos || []).map(p => ({ ...p, visibility: vis }));
     g.status = vis === 'public' ? 'public' : 'private';
     persistAndBroadcast();
+    syncAlbumIfConfigured(g);
     openFolderInspector(activeInspectorFolderId);
     renderAdmin();
     renderPortfolio();
@@ -763,30 +823,42 @@
   }
 
   function gPhotoEdit(folderId, idx, field, val) {
-    const g = galleries.find(x => x.id === folderId);
+    const g = galleries.find(x => String(x.id) === String(folderId));
     if (!g?.photos?.[idx]) return;
     g.photos[idx][field] = val;
     persistAndBroadcast();
+    syncAlbumIfConfigured(g);
     renderPortfolio();
   }
 
   function deletePhoto(folderId, idx) {
-    const g = galleries.find(x => x.id === folderId);
+    const g = galleries.find(x => String(x.id) === String(folderId));
     if (!g) return;
     g.photos.splice(idx, 1);
     persistAndBroadcast();
+    syncAlbumIfConfigured(g);
     openFolderInspector(folderId);
     renderAdmin();
     renderPortfolio();
   }
 
-  function deleteActiveInspectorFolder() {
+  async function deleteActiveInspectorFolder() {
     if (activeInspectorFolderId == null) return;
-    galleries = galleries.filter(x => x.id !== activeInspectorFolderId);
+    const target = galleries.find(x => String(x.id) === String(activeInspectorFolderId));
+    galleries = galleries.filter(x => String(x.id) !== String(activeInspectorFolderId));
     closeFolderInspector();
     persistAndBroadcast();
     renderAdmin();
     renderPortfolio();
+    const cfg = getSupabaseCfg();
+    if (cfg && target?.code) {
+      try {
+        await fetch(`${cfg.url}/rest/v1/${encodeURIComponent(cfg.table)}?code=eq.${encodeURIComponent(normCode(target.code))}`, {
+          method: 'DELETE',
+          headers: buildSupabaseHeaders(cfg.anonKey)
+        });
+      } catch (_) {}
+    }
   }
 
   function closeFolderInspector() {
@@ -822,13 +894,39 @@
     `).join('');
   }
 
-  function unlockGallery() {
+  async function unlockGallery() {
     const code = normCode(document.getElementById('access-code-input')?.value);
     const out = document.getElementById('customer-gallery-result');
     const msg = document.getElementById('customer-msg');
-    const found = galleries.find(g => normCode(g.code) === code && !g.codeLocked);
+    const cfg = getSupabaseCfg();
+    let found = null;
+
+    if (cfg && code) {
+      try {
+        const res = await fetch(
+          `${cfg.url}/rest/v1/${encodeURIComponent(cfg.table)}?code=eq.${encodeURIComponent(code)}&select=*&limit=1`,
+          { headers: buildSupabaseHeaders(cfg.anonKey), cache: 'no-store' }
+        );
+        if (res.ok) {
+          const rows = await res.json();
+          if (Array.isArray(rows) && rows[0]) {
+            const r = rows[0];
+            found = {
+              ...r,
+              codeLocked: Boolean(r.code_locked),
+              photos: Array.isArray(r.photos) ? r.photos : []
+            };
+          }
+        }
+      } catch (_) {}
+    }
+
     if (!found) {
-      if (msg) msg.textContent = 'Mã không hợp lệ.';
+      found = galleries.find(g => normCode(g.code) === code) || null;
+    }
+
+    if (!code || !found || Boolean(found.code_locked ?? found.codeLocked)) {
+      if (msg) msg.textContent = (found && (found.code_locked ?? found.codeLocked)) ? 'Mã đang bị khóa.' : 'Mã không hợp lệ.';
       if (out) out.innerHTML = '';
       return;
     }
@@ -926,47 +1024,6 @@
     renderAdmin();
     renderPortfolio();
   });
-  async function saveAlbumToSupabase({ id, code, title, category, date, status, desc, fav, code_locked, photos = [], draftFiles = [] }) {
-  const { SUPABASE_URL, TABLE, normCode, ensureUuid, headers, uploadPhoto } = window.DANGHUY_SB;
-  const cleanCode = normCode(code);
-  if (!cleanCode) throw new Error('Thiếu mã truy cập');
-
-  const uploaded = [];
-  for (const item of draftFiles) {
-    if (item?.file instanceof File) {
-      const img = await uploadPhoto(cleanCode, item.file);
-      uploaded.push({ img, title: item.title || item.file.name, visibility: item.visibility || 'public' });
-    } else if (item?.img) {
-      uploaded.push({ img: item.img, title: item.title || 'Ảnh', visibility: item.visibility || 'public' });
-    }
-  }
-
-  const finalPhotos = uploaded.length ? uploaded : (Array.isArray(photos) ? photos : []);
-  if (!finalPhotos.length) throw new Error('Cần ít nhất 1 ảnh');
-
-  const payload = [{
-    id: ensureUuid(id),
-    code: cleanCode,
-    title: String(title || cleanCode).trim(),
-    category: String(category || 'Chân dung').trim(),
-    date: date || new Date().toISOString().slice(0, 10),
-    status: status === 'public' ? 'public' : 'private',
-    desc: String(desc || '').trim(),
-    img: finalPhotos[0].img,
-    photos: finalPhotos,
-    fav: Boolean(fav),
-    code_locked: Boolean(code_locked),
-    updated_at: new Date().toISOString(),
-  }];
-
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/${TABLE}?on_conflict=code`, {
-    method: 'POST',
-    headers: headers({ 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=representation' }),
-    body: JSON.stringify(payload),
-  });
-  if (!res.ok) throw new Error(await res.text());
-  return (await res.json())[0];
-}
 </script>
 </body>
 </html>
