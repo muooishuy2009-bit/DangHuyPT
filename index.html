@@ -109,7 +109,6 @@
       transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* Thứ tự độ sâu: video (1) -> ribbon dưới layer3 (2) -> layer3 (3) -> ribbon dưới layer2 (4) -> layer2 (5) -> layer1 (6) */
     .depth-layer-vid {
       z-index: 1;
       opacity: 0.42;
@@ -157,7 +156,7 @@
     }
 
     /* =========================================================
-       BĂNG CÁT SÉT ẢNH UỐN LƯỢN — 1 DƯỚI LAYER 3, 1 DƯỚI LAYER 2
+       BĂNG PHIM 35MM UỐN LƯỢN — 1 DƯỚI LAYER 3, 1 DƯỚI LAYER 2
        ========================================================= */
     .curved-ribbons-wrap {
       position: fixed;
@@ -170,58 +169,91 @@
       position: fixed;
       left: -4%;
       width: 108%;
-      height: 132px;
+      height: 154px;
       display: block;
       overflow: visible;
       pointer-events: none;
     }
 
-    /* Băng cát sét 1: nằm ngay dưới layer 3 (z-index: 2 < layer3: 3) */
+    /* Dải phim 1: nằm ngay dưới layer 3 (z-index: 2 < layer3: 3) */
     #curved-ribbon-top {
       z-index: 2;
-      top: 22%;
-      opacity: 0.78;
-      filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.55));
+      top: 20%;
+      opacity: 0.84;
+      filter: drop-shadow(0 14px 30px rgba(0, 0, 0, 0.65));
       animation: ribbonEnterL3 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
     }
 
-    /* Băng cát sét 2: nằm ngay dưới layer 2 (z-index: 4 < layer2: 5) */
+    /* Dải phim 2: nằm ngay dưới layer 2 (z-index: 4 < layer2: 5) */
     #curved-ribbon-bot {
       z-index: 4;
-      bottom: 12%;
-      opacity: 0.92;
-      filter: drop-shadow(0 16px 34px rgba(0, 0, 0, 0.68));
+      bottom: 10%;
+      opacity: 0.95;
+      filter: drop-shadow(0 18px 36px rgba(0, 0, 0, 0.75));
       animation: ribbonEnterL2 1.45s cubic-bezier(0.16, 1, 0.3, 1) 0.36s both;
     }
 
     @keyframes ribbonEnterL3 {
       0%   { opacity: 0; transform: translate3d(-40px, 28px, 0) scale(0.96); }
-      100% { opacity: 0.78; transform: translate3d(0, 0, 0) scale(1); }
+      100% { opacity: 0.84; transform: translate3d(0, 0, 0) scale(1); }
     }
 
     @keyframes ribbonEnterL2 {
       0%   { opacity: 0; transform: translate3d(40px, 34px, 0) scale(0.96); }
-      100% { opacity: 0.92; transform: translate3d(0, 0, 0) scale(1); }
+      100% { opacity: 0.95; transform: translate3d(0, 0, 0) scale(1); }
     }
 
     .curved-ribbon-svg g {
       pointer-events: auto;
     }
 
-    .ribbon-tile-img {
-      width: 152px;
-      height: 86px;
-      object-fit: cover;
-      border: 1.5px solid color-mix(in srgb, var(--accent) 55%, rgba(255, 255, 255, 0.25));
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65), 0 0 16px var(--accent-soft);
-      background: #09090b;
-      transition: transform 0.25s ease, border-color 0.25s ease;
+    .film-strip-cell {
+      width: 174px;
+      height: 112px;
+      background: #060608;
+      border: 1px solid color-mix(in srgb, var(--accent) 45%, rgba(255, 255, 255, 0.2));
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.72), 0 0 16px var(--accent-soft);
+      padding: 16px 7px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.24s ease, border-color 0.24s ease;
     }
 
-    .curved-ribbon-svg g:hover .ribbon-tile-img {
+    .curved-ribbon-svg g:hover .film-strip-cell {
       transform: scale(1.06);
       border-color: var(--accent);
     }
+
+    .film-sprocket-row {
+      position: absolute;
+      left: 6px;
+      right: 6px;
+      height: 6px;
+      background-image: repeating-linear-gradient(
+        to right,
+        rgba(244, 244, 245, 0.92) 0px,
+        rgba(244, 244, 245, 0.92) 8px,
+        transparent 8px,
+        transparent 16px
+      );
+      pointer-events: none;
+    }
+    .film-sprocket-row.top { top: 5px; }
+    .film-sprocket-row.bot { bottom: 5px; }
+
+    .ribbon-tile-img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      background: #08080b;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      filter: none !important;
+    }
+
+    .film-strip-cell.is-landscape .ribbon-tile-img { object-fit: cover; }
+    .film-strip-cell.is-portrait .ribbon-tile-img  { object-fit: contain; }
 
     body:not([data-active-tab="home"]) .curved-ribbon-svg {
       display: none !important;
@@ -800,7 +832,7 @@
 
     <!-- TAB 1: TRANG CHỦ -->
     <section id="tab-home" class="tab-view active space-y-16 sm:space-y-24">
-      <div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center min-h-[68vh] pt-4 relative">
         <div class="home-ambient-photo-wrap" aria-hidden="true">
           <img id="home-ambient-img" class="home-ambient-photo" alt="" />
         </div>
@@ -835,14 +867,14 @@
         </div>
       </div>
 
-      <!-- 2 băng cát sét ảnh công khai uốn lượn (1 dưới layer 3, 1 dưới layer 2) -->
-      <div class="curved-ribbons-wrap" aria-label="Băng rôn ảnh công khai uốn lượn">
-        <svg id="curved-ribbon-top" class="curved-ribbon-svg" viewBox="0 0 1440 120" preserveAspectRatio="none">
-          <defs><path id="ribbon-path-top" d="M -120 78 Q 360 12, 720 64 T 1560 52" fill="none" /></defs>
+      <!-- 2 băng phim 35mm ảnh công khai uốn lượn (1 dưới layer 3, 1 dưới layer 2) -->
+      <div class="curved-ribbons-wrap" aria-label="Băng phim 35mm ảnh công khai uốn lượn">
+        <svg id="curved-ribbon-top" class="curved-ribbon-svg" viewBox="0 0 1440 144" preserveAspectRatio="none">
+          <defs><path id="ribbon-path-top" d="M -140 86 Q 360 16, 720 72 T 1580 58" fill="none" /></defs>
           <g id="ribbon-top-items"></g>
         </svg>
-        <svg id="curved-ribbon-bot" class="curved-ribbon-svg" viewBox="0 0 1440 120" preserveAspectRatio="none">
-          <defs><path id="ribbon-path-bot" d="M -120 34 Q 380 106, 760 52 T 1560 76" fill="none" /></defs>
+        <svg id="curved-ribbon-bot" class="curved-ribbon-svg" viewBox="0 0 1440 144" preserveAspectRatio="none">
+          <defs><path id="ribbon-path-bot" d="M -140 42 Q 380 118, 760 60 T 1580 86" fill="none" /></defs>
           <g id="ribbon-bot-items"></g>
         </svg>
       </div>
@@ -1204,8 +1236,31 @@ async function openGalleryByCode(rawCode, msgEl, onReady) {
       const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
       g.style.cursor = 'pointer';
       const fo = document.createElementNS('http://www.w3.org/2000/svg', 'foreignObject');
-      fo.setAttribute('width', '152'); fo.setAttribute('height', '86'); fo.setAttribute('x', '-76'); fo.setAttribute('y', '-43');
-      fo.innerHTML = `<img xmlns="http://www.w3.org/1999/xhtml" src="${item.img}" class="ribbon-tile-img" alt="${item.title}" />`;
+      fo.setAttribute('width', '174'); fo.setAttribute('height', '112'); fo.setAttribute('x', '-87'); fo.setAttribute('y', '-56');
+
+      const cell = document.createElement('div');
+      cell.className = 'film-strip-cell is-landscape';
+
+      const topSprocket = document.createElement('div');
+      topSprocket.className = 'film-sprocket-row top';
+      const botSprocket = document.createElement('div');
+      botSprocket.className = 'film-sprocket-row bot';
+
+      const img = document.createElement('img');
+      img.className = 'ribbon-tile-img';
+      img.src = item.img;
+      img.alt = item.title;
+      img.decoding = 'async';
+      img.addEventListener('load', () => {
+        const isPortrait = img.naturalHeight > img.naturalWidth;
+        cell.classList.toggle('is-portrait', isPortrait);
+        cell.classList.toggle('is-landscape', !isPortrait);
+      });
+
+      cell.appendChild(topSprocket);
+      cell.appendChild(img);
+      cell.appendChild(botSprocket);
+      fo.appendChild(cell);
       g.appendChild(fo);
       g.addEventListener('click', () => openLightbox(item.img, item.title, item.desc));
       groupEl.appendChild(g);
@@ -1813,3 +1868,4 @@ async function openGalleryByCode(rawCode, msgEl, onReady) {
 </script>
 </body>
 </html>
+```[cite: 10]
