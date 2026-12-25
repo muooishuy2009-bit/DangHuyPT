@@ -2,7 +2,7 @@
 <html lang="vi" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Đặng Văn Huy — DANGHUY Photographer | Visual Storyteller</title>
 
   <!-- Tailwind CSS -->
@@ -39,17 +39,19 @@
   <style>
     :root {
       --bg: #070709;
-      --surface: rgba(18, 20, 26, 0.74);
+      --surface: rgba(18, 20, 26, 0.76);
       --accent: #facc15;
       --accent-soft: rgba(250, 204, 21, 0.2);
       --accent-text: #111111;
       --border: rgba(255, 255, 255, 0.12);
       --silver: #e4e4e7;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
     body[data-theme="noel"] {
       --bg: #11080a;
-      --surface: rgba(33, 15, 20, 0.76);
+      --surface: rgba(33, 15, 20, 0.78);
       --accent: #e11d48;
       --accent-soft: rgba(225, 29, 72, 0.22);
       --accent-text: #ffffff;
@@ -58,7 +60,7 @@
 
     body[data-theme="dalat"] {
       --bg: #081210;
-      --surface: rgba(16, 32, 27, 0.76);
+      --surface: rgba(16, 32, 27, 0.78);
       --accent: #d97706;
       --accent-soft: rgba(217, 119, 6, 0.22);
       --accent-text: #ffffff;
@@ -67,7 +69,7 @@
 
     body[data-theme="tet"] {
       --bg: #160806;
-      --surface: rgba(42, 16, 11, 0.78);
+      --surface: rgba(42, 16, 11, 0.8);
       --accent: #fbbf24;
       --accent-soft: rgba(251, 191, 36, 0.24);
       --accent-text: #7f1d1d;
@@ -81,13 +83,15 @@
       color: var(--silver);
       font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
       overflow-x: hidden;
-      min-height: 100vh;
+      min-height: 100dvh;
       margin: 0;
+      padding-bottom: var(--safe-bottom);
       transition: background-color 0.45s ease;
+      -webkit-text-size-adjust: 100%;
     }
 
     /* =========================================================
-       4-LAYER 3D DEPTH STAGE — MỞ ĐẦU HÀO NHOÁNG + XẾP TẦNG
+       4-LAYER 3D DEPTH STAGE
        ========================================================= */
     .depth-stage-4l {
       position: fixed;
@@ -109,62 +113,20 @@
       transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .depth-layer-vid {
-      z-index: 1;
-      opacity: 0.42;
-      filter: saturate(1.12) contrast(1.05);
-      animation: layerIntroVid 1.5s cubic-bezier(0.16, 1, 0.3, 1) both;
-    }
+    .depth-layer-vid { z-index: 1; opacity: 0.42; filter: saturate(1.12) contrast(1.05); animation: layerIntroVid 1.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .depth-layer-3   { z-index: 3; opacity: 0.56; animation: layerIntroBack 1.35s cubic-bezier(0.16, 1, 0.3, 1) 0.14s both; }
+    .depth-layer-2   { z-index: 5; opacity: 0.74; animation: layerIntroMid 1.25s cubic-bezier(0.16, 1, 0.3, 1) 0.28s both; }
+    .depth-layer-1   { z-index: 6; opacity: 0.94; animation: layerIntroFront 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.42s both; }
 
-    .depth-layer-3 {
-      z-index: 3;
-      opacity: 0.56;
-      animation: layerIntroBack 1.35s cubic-bezier(0.16, 1, 0.3, 1) 0.14s both;
-    }
-
-    .depth-layer-2 {
-      z-index: 5;
-      opacity: 0.74;
-      animation: layerIntroMid 1.25s cubic-bezier(0.16, 1, 0.3, 1) 0.28s both;
-    }
-
-    .depth-layer-1 {
-      z-index: 6;
-      opacity: 0.94;
-      animation: layerIntroFront 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.42s both;
-    }
-
-    @keyframes layerIntroVid {
-      0%   { opacity: 0; transform: scale(1.22); filter: blur(18px) brightness(0.4); }
-      100% { opacity: 0.42; transform: scale(1.08); filter: saturate(1.12) contrast(1.05); }
-    }
-
-    @keyframes layerIntroBack {
-      0%   { opacity: 0; transform: translate3d(0, 36px, 0) scale(1.16); filter: blur(14px) brightness(1.4); }
-      100% { opacity: 0.56; transform: translate3d(0, 0, 0) scale(1.06); filter: blur(0) brightness(1); }
-    }
-
-    @keyframes layerIntroMid {
-      0%   { opacity: 0; transform: translate3d(0, 52px, 0) scale(1.18); filter: blur(12px) drop-shadow(0 0 36px var(--accent-soft)); }
-      100% { opacity: 0.74; transform: translate3d(0, 0, 0) scale(1.05); filter: blur(0) drop-shadow(0 0 0 transparent); }
-    }
-
-    @keyframes layerIntroFront {
-      0%   { opacity: 0; transform: translate3d(0, 72px, 0) scale(1.22); filter: blur(10px) brightness(1.65) drop-shadow(0 0 48px var(--accent)); }
-      65%  { opacity: 1; filter: blur(0) brightness(1.18) drop-shadow(0 0 24px var(--accent-soft)); }
-      100% { opacity: 0.94; transform: translate3d(0, 0, 0) scale(1.04); filter: blur(0) brightness(1); }
-    }
+    @keyframes layerIntroVid   { 0% { opacity: 0; transform: scale(1.22); filter: blur(18px) brightness(0.4); } 100% { opacity: 0.42; transform: scale(1.08); } }
+    @keyframes layerIntroBack  { 0% { opacity: 0; transform: translate3d(0,36px,0) scale(1.16); filter: blur(14px) brightness(1.4); } 100% { opacity: 0.56; transform: translate3d(0,0,0) scale(1.06); } }
+    @keyframes layerIntroMid   { 0% { opacity: 0; transform: translate3d(0,52px,0) scale(1.18); filter: blur(12px); } 100% { opacity: 0.74; transform: translate3d(0,0,0) scale(1.05); } }
+    @keyframes layerIntroFront { 0% { opacity: 0; transform: translate3d(0,72px,0) scale(1.22); filter: blur(10px) brightness(1.65); } 100% { opacity: 0.94; transform: translate3d(0,0,0) scale(1.04); } }
 
     /* =========================================================
-       BĂNG PHIM 35MM UỐN LƯỢN — 1 DƯỚI LAYER 3, 1 DƯỚI LAYER 2
+       BĂNG PHIM 35MM UỐN LƯỢN
        ========================================================= */
-    .curved-ribbons-wrap {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      overflow: visible;
-    }
-
+    .curved-ribbons-wrap { position: fixed; inset: 0; pointer-events: none; overflow: visible; }
     .curved-ribbon-svg {
       position: fixed;
       left: -4%;
@@ -175,44 +137,16 @@
       pointer-events: none;
     }
 
-    /* Dải phim 1: nằm ngay dưới layer 3 (z-index: 2 < layer3: 3) */
-    #curved-ribbon-top {
-      z-index: 2;
-      top: 20%;
-      opacity: 0.84;
-      filter: drop-shadow(0 14px 30px rgba(0, 0, 0, 0.65));
-      animation: ribbonEnterL3 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
-    }
-
-    /* Dải phim 2: nằm ngay dưới layer 2 (z-index: 4 < layer2: 5) */
-    #curved-ribbon-bot {
-      z-index: 4;
-      bottom: 10%;
-      opacity: 0.95;
-      filter: drop-shadow(0 18px 36px rgba(0, 0, 0, 0.75));
-      animation: ribbonEnterL2 1.45s cubic-bezier(0.16, 1, 0.3, 1) 0.36s both;
-    }
-
-    @keyframes ribbonEnterL3 {
-      0%   { opacity: 0; transform: translate3d(-40px, 28px, 0) scale(0.96); }
-      100% { opacity: 0.84; transform: translate3d(0, 0, 0) scale(1); }
-    }
-
-    @keyframes ribbonEnterL2 {
-      0%   { opacity: 0; transform: translate3d(40px, 34px, 0) scale(0.96); }
-      100% { opacity: 0.95; transform: translate3d(0, 0, 0) scale(1); }
-    }
-
-    .curved-ribbon-svg g {
-      pointer-events: auto;
-    }
+    #curved-ribbon-top { z-index: 2; top: 20%; opacity: 0.84; filter: drop-shadow(0 14px 30px rgba(0,0,0,0.65)); }
+    #curved-ribbon-bot { z-index: 4; bottom: 10%; opacity: 0.95; filter: drop-shadow(0 18px 36px rgba(0,0,0,0.75)); }
+    .curved-ribbon-svg g { pointer-events: auto; }
 
     .film-strip-cell {
       width: 174px;
       height: 112px;
       background: #060608;
-      border: 1px solid color-mix(in srgb, var(--accent) 45%, rgba(255, 255, 255, 0.2));
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.72), 0 0 16px var(--accent-soft);
+      border: 1px solid color-mix(in srgb, var(--accent) 45%, rgba(255,255,255,0.2));
+      box-shadow: 0 12px 28px rgba(0,0,0,0.72), 0 0 16px var(--accent-soft);
       padding: 16px 7px;
       position: relative;
       display: flex;
@@ -221,53 +155,34 @@
       transition: transform 0.24s ease, border-color 0.24s ease;
     }
 
-    .curved-ribbon-svg g:hover .film-strip-cell {
-      transform: scale(1.06);
-      border-color: var(--accent);
-    }
-
     .film-sprocket-row {
       position: absolute;
       left: 6px;
       right: 6px;
       height: 6px;
-      background-image: repeating-linear-gradient(
-        to right,
-        rgba(244, 244, 245, 0.92) 0px,
-        rgba(244, 244, 245, 0.92) 8px,
-        transparent 8px,
-        transparent 16px
-      );
+      background-image: repeating-linear-gradient(to right, rgba(244,244,245,0.92) 0 8px, transparent 8px 16px);
       pointer-events: none;
     }
     .film-sprocket-row.top { top: 5px; }
     .film-sprocket-row.bot { bottom: 5px; }
 
-    .ribbon-tile-img {
-      width: 100%;
-      height: 100%;
-      display: block;
-      background: #08080b;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      filter: none !important;
-    }
-
+    .ribbon-tile-img { width: 100%; height: 100%; display: block; background: #08080b; border: 1px solid rgba(255,255,255,0.14); filter: none !important; }
     .film-strip-cell.is-landscape .ribbon-tile-img { object-fit: cover; }
-    .film-strip-cell.is-portrait .ribbon-tile-img  { object-fit: contain; }
+    .film-strip-cell.is-portrait  .ribbon-tile-img { object-fit: contain; }
 
-    body:not([data-active-tab="home"]) .curved-ribbon-svg {
-      display: none !important;
+    body:not([data-active-tab="home"]) .curved-ribbon-svg { display: none !important; }
+
+    @media (max-width: 767px) {
+      .curved-ribbon-svg { height: 104px; left: -8%; width: 116%; }
+      #curved-ribbon-top { top: 52%; opacity: 0.55; }
+      #curved-ribbon-bot { bottom: 18%; opacity: 0.65; }
+      .film-strip-cell { width: 122px; height: 80px; padding: 12px 5px; }
+      .depth-layer-vid { opacity: 0.28; }
+      .depth-layer-3   { opacity: 0.36; }
+      .depth-layer-2   { opacity: 0.52; }
     }
 
-    #bg-canvas, #fallback-2d-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      z-index: 1;
-      pointer-events: none;
-      display: block;
-    }
+    #bg-canvas, #fallback-2d-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 1; pointer-events: none; display: block; }
 
     body.effects-off .depth-stage-4l,
     body.effects-off #bg-canvas,
@@ -275,366 +190,132 @@
     body.effects-off .intro-smoke-layer,
     body.effects-off .intro-halo,
     body.effects-off .curved-ribbons-wrap,
-    body.effects-off .curved-ribbon-svg {
-      display: none !important;
-    }
+    body.effects-off .curved-ribbon-svg { display: none !important; }
 
     .cinema-vignette {
-      position: fixed;
-      inset: 0;
-      z-index: 2;
-      pointer-events: none;
+      position: fixed; inset: 0; z-index: 2; pointer-events: none;
       background:
-        radial-gradient(circle at 50% 42%, rgba(7, 7, 9, 0.08) 0%, rgba(7, 7, 9, 0.68) 72%, rgba(7, 7, 9, 0.95) 100%),
-        linear-gradient(180deg, rgba(7, 7, 9, 0.52) 0%, rgba(7, 7, 9, 0.06) 38%, rgba(7, 7, 9, 0.78) 100%);
+        radial-gradient(circle at 50% 42%, rgba(7,7,9,0.08) 0%, rgba(7,7,9,0.68) 72%, rgba(7,7,9,0.95) 100%),
+        linear-gradient(180deg, rgba(7,7,9,0.52) 0%, rgba(7,7,9,0.06) 38%, rgba(7,7,9,0.78) 100%);
     }
 
     .content-layer { position: relative; z-index: 10; }
 
     .glass-card {
       background: var(--surface);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       border: 1px solid var(--border);
-      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      box-shadow: 0 18px 44px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.12);
       transition: transform 0.18s ease-out, border-color 0.3s ease, box-shadow 0.3s ease, background 0.4s ease;
       transform-style: preserve-3d;
       will-change: transform;
     }
 
-    .glass-card:hover {
-      border-color: var(--accent);
-      box-shadow: 0 26px 65px rgba(0, 0, 0, 0.62), 0 0 28px var(--accent-soft);
+    @media (hover: hover) {
+      .glass-card:hover { border-color: var(--accent); box-shadow: 0 24px 60px rgba(0,0,0,0.6), 0 0 26px var(--accent-soft); }
     }
 
     .glass-nav {
-      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      background: color-mix(in srgb, var(--bg) 86%, transparent);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--border);
+      padding-top: var(--safe-top);
     }
 
     .accent-text { color: var(--accent); }
-
-    .btn-accent {
-      background: var(--accent);
-      color: var(--accent-text);
-      box-shadow: 0 0 24px var(--accent-soft);
-      transition: transform 0.15s ease, filter 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .btn-accent:hover { filter: brightness(1.08); }
+    .btn-accent { background: var(--accent); color: var(--accent-text); box-shadow: 0 0 22px var(--accent-soft); transition: transform 0.15s ease, filter 0.2s ease; }
     .btn-accent:active { transform: scale(0.97); }
 
-    .nav-tab {
-      color: #d4d4d8;
-      transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
-    }
-    .nav-tab:hover { color: #ffffff; }
-    .nav-tab.active {
-      color: var(--accent);
-      background: var(--accent-soft);
-      border-color: color-mix(in srgb, var(--accent) 45%, transparent);
-    }
+    .nav-tab { color: #d4d4d8; transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease; }
+    .nav-tab.active { color: var(--accent); background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
 
-    .tab-view { display: none; animation: viewFadeIn 0.38s cubic-bezier(0.22, 1, 0.36, 1); }
+    .tab-view { display: none; animation: viewFadeIn 0.34s cubic-bezier(0.22, 1, 0.36, 1); }
     .tab-view.active { display: block; }
+    @keyframes viewFadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 
-    @keyframes viewFadeIn {
-      from { opacity: 0; transform: translateY(14px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    .tilt-inner { transform: translateZ(16px); }
-
-    .hero-gradient-text {
-      background: linear-gradient(118deg, #ffffff 8%, var(--accent) 58%, #fff8dc 94%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
+    .tilt-inner { transform: translateZ(12px); }
+    .hero-gradient-text { background: linear-gradient(118deg, #ffffff 8%, var(--accent) 58%, #fff8dc 94%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
     .logo-gold-frame {
-      position: relative;
-      width: 485px;
-      max-width: 100%;
-      aspect-ratio: 485 / 202;
-      border-radius: 0;
-      overflow: hidden;
-      background: #09090b;
-      cursor: pointer;
-      user-select: none;
-      -webkit-tap-highlight-color: transparent;
-      filter:
-        drop-shadow(0 16px 32px rgba(212, 175, 55, 0.34))
-        drop-shadow(0 5px 12px rgba(250, 204, 21, 0.22));
-      transition: transform 0.25s ease, filter 0.3s ease;
+      position: relative; width: 485px; max-width: 100%; aspect-ratio: 485 / 202; overflow: hidden; background: #09090b;
+      cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
+      filter: drop-shadow(0 14px 28px rgba(212,175,55,0.32));
     }
-
-    .logo-gold-frame:hover {
-      transform: translateY(-2px);
-      filter:
-        drop-shadow(0 20px 42px rgba(250, 204, 21, 0.48))
-        drop-shadow(0 6px 16px rgba(212, 175, 55, 0.35));
-    }
-
-    .logo-gold-frame img {
-      display: block;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      border-radius: 0;
-      pointer-events: none;
-    }
-
+    .logo-gold-frame img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
     .logo-gold-frame::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background: linear-gradient(
-        125deg,
-        rgba(255, 240, 168, 0.44) 0%,
-        rgba(212, 175, 55, 0.16) 32%,
-        rgba(212, 175, 55, 0.02) 62%,
-        rgba(180, 132, 24, 0.32) 100%
-      );
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(125deg, rgba(255,240,168,0.42) 0%, rgba(212,175,55,0.14) 35%, rgba(180,132,24,0.28) 100%);
       mix-blend-mode: screen;
     }
 
-    .logo-gold-frame.lucky-pulse,
-    .corner-fx-logo.lucky-pulse {
-      animation: luckyGoldPulse 0.62s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
+    .logo-gold-frame.lucky-pulse, .corner-fx-logo.lucky-pulse { animation: luckyGoldPulse 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
     @keyframes luckyGoldPulse {
-      0%   { transform: scale(0.95); filter: brightness(1.55) drop-shadow(0 0 28px rgba(250, 204, 21, 0.85)); }
-      50%  { transform: scale(1.045); filter: brightness(1.25) drop-shadow(0 0 46px rgba(250, 204, 21, 0.75)); }
-      100% { transform: scale(1); filter: drop-shadow(0 16px 32px rgba(212, 175, 55, 0.34)); }
+      0% { transform: scale(0.95); filter: brightness(1.5); }
+      50% { transform: scale(1.04); filter: brightness(1.25); }
+      100% { transform: scale(1); }
     }
 
-    .nav-logo-gold {
-      position: relative;
-      height: 46px;
-      aspect-ratio: 485 / 202;
-      width: auto;
-      border-radius: 0;
-      overflow: hidden;
-      background: #09090b;
-      filter: drop-shadow(0 6px 14px rgba(212, 175, 55, 0.35));
-    }
-
-    .nav-logo-gold img {
-      display: block;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      border-radius: 0;
-    }
-
-    .nav-logo-gold::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background: linear-gradient(125deg, rgba(255, 240, 168, 0.35), transparent 60%, rgba(212, 175, 55, 0.25));
-      mix-blend-mode: screen;
-    }
+    .nav-logo-gold { position: relative; height: 38px; aspect-ratio: 485 / 202; width: auto; overflow: hidden; background: #09090b; }
+    @media (min-width: 640px) { .nav-logo-gold { height: 46px; } }
+    .nav-logo-gold img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
     .corner-fx-logo {
       position: fixed;
-      left: 18px;
-      bottom: 18px;
+      left: max(12px, env(safe-area-inset-left, 12px));
+      bottom: max(12px, calc(var(--safe-bottom) + 12px));
       z-index: 65;
-      width: 124px;
+      width: 96px;
       aspect-ratio: 485 / 202;
       background: #09090b;
       border: 1px solid color-mix(in srgb, var(--accent) 55%, rgba(255,255,255,0.22));
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65), 0 0 18px var(--accent-soft);
+      box-shadow: 0 10px 24px rgba(0,0,0,0.65), 0 0 16px var(--accent-soft);
       overflow: hidden;
       cursor: pointer;
       user-select: none;
       -webkit-tap-highlight-color: transparent;
-      transition: transform 0.25s ease, border-color 0.3s ease, box-shadow 0.3s ease;
     }
-    .corner-fx-logo:hover {
-      transform: translateY(-2px) scale(1.03);
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.75), 0 0 28px var(--accent);
-    }
-    .corner-fx-logo img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      pointer-events: none;
-    }
-    .corner-fx-logo::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background: linear-gradient(120deg, transparent 25%, rgba(255,255,255,0.32) 50%, transparent 75%);
-      transform: translateX(-140%);
-      animation: cornerSweep 4.5s ease-in-out infinite;
-    }
-    @keyframes cornerSweep {
-      0%, 72% { transform: translateX(-140%); }
-      100% { transform: translateX(140%); }
-    }
+    @media (min-width: 640px) { .corner-fx-logo { left: 18px; bottom: 18px; width: 124px; } }
+    .corner-fx-logo img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
 
     #intro-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 100;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      overflow: hidden;
-      background:
-        radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--accent) 18%, #141620) 0%, rgba(6, 7, 10, 0.98) 62%, #020204 100%);
-      opacity: 1;
-      visibility: visible;
+      position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 20px; overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--accent) 18%, #141620) 0%, rgba(6,7,10,0.98) 62%, #020204 100%);
       transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.65s ease, transform 0.65s ease;
     }
+    #intro-overlay.intro-hidden { opacity: 0; visibility: hidden; pointer-events: none; transform: scale(1.04); }
 
-    #intro-overlay.intro-hidden {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-      transform: scale(1.04);
-    }
-
-    .intro-stage-frame {
-      position: relative;
-      padding: 10px;
-      animation: introLogoGrand 1.15s cubic-bezier(0.16, 1, 0.3, 1) both;
-    }
+    .intro-stage-frame { position: relative; padding: 8px; animation: introLogoGrand 1.15s cubic-bezier(0.16, 1, 0.3, 1) both; }
     .intro-stage-frame::before {
-      content: "";
-      position: absolute;
-      inset: -14px;
-      border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
-      box-shadow: 0 0 42px var(--accent-soft), inset 0 0 28px var(--accent-soft);
-      pointer-events: none;
-      animation: introRingPulse 2.4s ease-in-out infinite;
+      content: ""; position: absolute; inset: -12px; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+      box-shadow: 0 0 36px var(--accent-soft); pointer-events: none;
     }
-    .intro-stage-frame .logo-gold-frame::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      z-index: 2;
-      pointer-events: none;
-      background: linear-gradient(108deg, transparent 20%, rgba(255, 250, 214, 0.62) 48%, rgba(255,255,255,0.12) 56%, transparent 78%);
-      transform: translateX(-160%);
-      animation: introSheenSweep 2.2s cubic-bezier(0.22, 1, 0.36, 1) 0.35s forwards;
-    }
-    @keyframes introLogoGrand {
-      0%   { opacity: 0; transform: scale(0.84) translateY(18px); filter: blur(8px); }
-      100% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); }
-    }
-    @keyframes introRingPulse {
-      0%, 100% { opacity: 0.45; transform: scale(0.99); }
-      50%      { opacity: 1; transform: scale(1.02); }
-    }
-    @keyframes introSheenSweep {
-      0%   { transform: translateX(-160%); }
-      100% { transform: translateX(160%); }
-    }
+    @keyframes introLogoGrand { 0% { opacity: 0; transform: scale(0.84) translateY(18px); filter: blur(8px); } 100% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); } }
 
-    .intro-smoke-layer {
-      position: absolute;
-      inset: -35%;
-      pointer-events: none;
-      filter: blur(64px);
-      opacity: 0.75;
-      mix-blend-mode: screen;
-    }
+    .intro-smoke-layer { position: absolute; inset: -35%; pointer-events: none; filter: blur(64px); opacity: 0.72; mix-blend-mode: screen; }
+    .intro-smoke-1 { background: radial-gradient(circle at 30% 45%, var(--accent-soft) 0%, transparent 45%), radial-gradient(circle at 72% 58%, color-mix(in srgb, var(--accent) 28%, transparent) 0%, transparent 50%); }
+    .intro-smoke-2 { background: radial-gradient(circle at 65% 32%, color-mix(in srgb, var(--accent) 22%, rgba(255,255,255,0.16)) 0%, transparent 48%); }
+    .intro-halo { position: absolute; width: 540px; max-width: 94vw; height: 240px; background: radial-gradient(ellipse at center, var(--accent-soft) 0%, transparent 72%); filter: blur(42px); pointer-events: none; }
 
-    .intro-smoke-1 {
-      background:
-        radial-gradient(circle at 30% 45%, var(--accent-soft) 0%, transparent 45%),
-        radial-gradient(circle at 72% 58%, color-mix(in srgb, var(--accent) 28%, transparent) 0%, transparent 50%);
-      animation: smokeDriftA 12s ease-in-out infinite alternate;
-    }
-
-    .intro-smoke-2 {
-      background:
-        radial-gradient(circle at 65% 32%, color-mix(in srgb, var(--accent) 22%, rgba(255, 255, 255, 0.16)) 0%, transparent 48%),
-        radial-gradient(circle at 28% 68%, rgba(255, 255, 255, 0.08) 0%, transparent 44%);
-      animation: smokeDriftB 16s ease-in-out infinite alternate;
-    }
-
-    @keyframes smokeDriftA { 0% { transform: translate(-4%, -3%) scale(1); } 100% { transform: translate(3%, 4%) scale(1.08); } }
-    @keyframes smokeDriftB { 0% { transform: translate(4%, 3%) scale(1.04); } 100% { transform: translate(-3%, -4%) scale(1.02); } }
-
-    .intro-halo {
-      position: absolute;
-      width: 540px;
-      max-width: 94vw;
-      height: 240px;
-      background: radial-gradient(ellipse at center, var(--accent-soft) 0%, transparent 72%);
-      filter: blur(42px);
-      pointer-events: none;
-      animation: haloPulse 2.6s ease-in-out infinite;
-    }
-
-    @keyframes haloPulse { 0%, 100% { opacity: 0.65; } 50% { opacity: 1; } }
-
-    .intro-progress-track {
-      width: min(280px, 76vw);
-      height: 3px;
-      background: rgba(255, 255, 255, 0.14);
-      overflow: hidden;
-    }
-
-    .intro-progress-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, rgba(255, 255, 255, 0.75), var(--accent));
-      box-shadow: 0 0 14px var(--accent);
-      animation: introProgress3s 3s linear forwards;
-    }
-
+    .intro-progress-track { width: min(260px, 76vw); height: 3px; background: rgba(255,255,255,0.14); overflow: hidden; }
+    .intro-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, rgba(255,255,255,0.75), var(--accent)); animation: introProgress3s 3s linear forwards; }
     @keyframes introProgress3s { from { width: 0%; } to { width: 100%; } }
 
-    .lucky-burst-layer {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 90;
-      overflow: hidden;
-    }
-
+    .lucky-burst-layer { position: fixed; inset: 0; pointer-events: none; z-index: 90; overflow: hidden; }
     .lucky-flash {
-      position: fixed;
-      width: 130px;
-      height: 130px;
-      transform: translate(-50%, -50%) scale(0.3);
-      background: radial-gradient(circle, rgba(255, 255, 255, 0.92) 0%, var(--accent) 30%, transparent 72%);
-      opacity: 0.9;
-      pointer-events: none;
-      animation: luckyFlashExpand 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      position: fixed; width: 120px; height: 120px; transform: translate(-50%, -50%) scale(0.3);
+      background: radial-gradient(circle, rgba(255,255,255,0.92) 0%, var(--accent) 30%, transparent 72%);
+      pointer-events: none; animation: luckyFlashExpand 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
-
-    @keyframes luckyFlashExpand {
-      0%   { transform: translate(-50%, -50%) scale(0.3); opacity: 0.9; }
-      100% { transform: translate(-50%, -50%) scale(5.4); opacity: 0; }
-    }
+    @keyframes luckyFlashExpand { 0% { transform: translate(-50%,-50%) scale(0.3); opacity: 0.9; } 100% { transform: translate(-50%,-50%) scale(5.2); opacity: 0; } }
 
     .lucky-particle {
-      position: fixed;
-      width: var(--p-size, 10px);
-      height: var(--p-size, 10px);
-      transform: translate(-50%, -50%);
-      pointer-events: none;
-      animation: luckyParticleFly var(--p-dur, 900ms) cubic-bezier(0.12, 0.78, 0.32, 1) forwards;
-      filter: drop-shadow(0 0 8px var(--p-color, #facc15));
+      position: fixed; width: var(--p-size, 10px); height: var(--p-size, 10px); transform: translate(-50%, -50%);
+      pointer-events: none; animation: luckyParticleFly var(--p-dur, 900ms) cubic-bezier(0.12, 0.78, 0.32, 1) forwards;
     }
-
     @keyframes luckyParticleFly {
-      0%   { opacity: 1; transform: translate(-50%, -50%) scale(0.4) rotate(0deg); }
-      70%  { opacity: 0.95; }
+      0% { opacity: 1; transform: translate(-50%,-50%) scale(0.4) rotate(0deg); }
       100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px))) scale(1.15) rotate(var(--rot, 180deg)); }
     }
 
@@ -643,67 +324,37 @@
 
     #toast {
       position: fixed;
-      bottom: 26px;
+      bottom: calc(var(--safe-bottom) + 76px);
       left: 50%;
       transform: translateX(-50%) translateY(90px);
       opacity: 0;
       z-index: 80;
       pointer-events: none;
       transition: all 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      max-width: calc(100vw - 32px);
     }
+    @media (min-width: 640px) { #toast { bottom: 26px; } }
     #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
 
-    .customer-public-backdrop {
-      position: absolute;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      overflow: hidden;
-    }
-    .customer-public-backdrop img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      filter: blur(12px) saturate(1.15);
-      transform: scale(1.1);
-      opacity: 0.32;
-      transition: opacity 0.6s ease;
-    }
-    .customer-public-backdrop::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, rgba(10, 11, 14, 0.72), rgba(10, 11, 14, 0.92));
-    }
+    .customer-public-backdrop { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+    .customer-public-backdrop img { width: 100%; height: 100%; object-fit: cover; filter: blur(12px) saturate(1.15); transform: scale(1.1); opacity: 0.32; }
+    .customer-public-backdrop::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,11,14,0.72), rgba(10,11,14,0.92)); }
 
     .home-ambient-photo-wrap {
-      position: absolute;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      overflow: hidden;
-      border-radius: 28px;
+      position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; border-radius: 28px;
       mask-image: radial-gradient(ellipse at 55% 48%, rgba(0,0,0,0.92) 25%, rgba(0,0,0,0) 85%);
       -webkit-mask-image: radial-gradient(ellipse at 55% 48%, rgba(0,0,0,0.92) 25%, rgba(0,0,0,0) 85%);
     }
-    .home-ambient-photo {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      filter: blur(10px) saturate(1.15);
-      transform: scale(1.08);
-      opacity: 0;
-      transition: opacity 1.4s ease, transform 7s ease;
-    }
-    .home-ambient-photo.is-visible {
-      opacity: 0.24;
-      transform: scale(1.02);
-    }
+    .home-ambient-photo { width: 100%; height: 100%; object-fit: cover; filter: blur(10px) saturate(1.15); transform: scale(1.08); opacity: 0; transition: opacity 1.4s ease, transform 7s ease; }
+    .home-ambient-photo.is-visible { opacity: 0.24; transform: scale(1.02); }
+
+    .filter-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+    .filter-scroll::-webkit-scrollbar { display: none; }
   </style>
 </head>
 <body data-theme="default" data-active-tab="home" class="antialiased selection:bg-amber-400/30 selection:text-white">
 
-  <!-- 4 LAYER NỀN 3D (video ở sau cùng -> layer3 -> layer2 -> layer1) -->
+  <!-- 4 LAYER NỀN 3D -->
   <div id="depth-stage-4l" class="depth-stage-4l" aria-hidden="true">
     <video id="layer-vid" class="depth-layer depth-layer-vid" src="./layer/layer_vid.mp4" autoplay muted loop playsinline preload="metadata"></video>
     <img id="layer-3" class="depth-layer depth-layer-3" src="./layer/layer3.png" alt="" onerror="this.style.display='none'" />
@@ -717,8 +368,8 @@
     <div class="intro-smoke-layer intro-smoke-2" aria-hidden="true"></div>
     <div class="intro-halo" aria-hidden="true"></div>
 
-    <div class="relative z-10 flex flex-col items-center text-center max-w-xl w-full gap-6">
-      <div class="intro-stage-frame">
+    <div class="relative z-10 flex flex-col items-center text-center max-w-xl w-full gap-5 sm:gap-6">
+      <div class="intro-stage-frame w-full flex justify-center">
         <div class="logo-gold-frame">
           <img id="intro-logo" src="1.png" width="485" height="202" alt="DANGHUY Photographer Logo" onerror="this.onerror=null;this.src='1.png';" />
         </div>
@@ -726,14 +377,14 @@
 
       <div class="space-y-1">
         <h2 class="font-serif text-2xl sm:text-3xl text-white font-semibold tracking-wide">ĐẶNG VĂN HUY</h2>
-        <p class="text-xs sm:text-sm tracking-[0.22em] uppercase text-zinc-400">Photographer &nbsp;|&nbsp; Visual Storyteller</p>
+        <p class="text-[11px] sm:text-sm tracking-[0.2em] uppercase text-zinc-400">Photographer &nbsp;|&nbsp; Visual Storyteller</p>
       </div>
 
       <div class="intro-progress-track" aria-hidden="true">
         <div class="intro-progress-fill"></div>
       </div>
 
-      <button type="button" onclick="window.__dismissIntro && window.__dismissIntro()" class="px-7 py-2.5 rounded-full btn-accent font-semibold text-sm tracking-wide">
+      <button type="button" onclick="window.__dismissIntro && window.__dismissIntro()" class="min-h-[44px] px-7 py-2.5 rounded-full btn-accent font-semibold text-sm tracking-wide">
         Vào ngay
       </button>
     </div>
@@ -757,42 +408,30 @@
   </script>
 
   <div id="lucky-burst-layer" class="lucky-burst-layer" aria-hidden="true"></div>
-
-  <!-- Logo góc nhỏ: nhấp đúp để đổi màu & hiệu ứng -->
-  <div
-    id="corner-fx-logo"
-    class="corner-fx-logo"
-    title="Nhấp đúp để đổi màu & hiệu ứng"
-    ondblclick="cycleThemeWithLucky(event)"
-    ontouchend="handleHeroLogoTap(event)"
-  >
-    <img id="corner-logo-img" src="1.png" alt="Logo góc đổi hiệu ứng" onerror="this.onerror=null;this.src='1.png';" />
-  </div>
-
   <canvas id="bg-canvas"></canvas>
   <canvas id="fallback-2d-canvas" style="display:none;"></canvas>
   <div class="cinema-vignette"></div>
 
-  <div id="toast" class="px-5 py-2.5 rounded-full glass-card text-sm text-white font-medium flex items-center gap-2">
-    <span class="w-2 h-2 rounded-full" style="background: var(--accent);"></span>
+  <div id="toast" class="px-4 py-2.5 rounded-full glass-card text-xs sm:text-sm text-white font-medium flex items-center gap-2 whitespace-nowrap">
+    <span class="w-2 h-2 rounded-full shrink-0" style="background: var(--accent);"></span>
     <span id="toast-text">Đã cập nhật!</span>
   </div>
 
-  <div id="lightbox" class="fixed inset-0 z-[90] bg-black/92 backdrop-blur-md flex items-center justify-center p-4 sm:p-8" onclick="closeLightbox()">
-    <div class="relative max-w-5xl w-full flex flex-col items-center gap-4" onclick="event.stopPropagation()">
-      <button type="button" onclick="closeLightbox()" class="self-end px-4 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white text-sm border border-white/15">Đóng ✕</button>
-      <img id="lightbox-img" src="" alt="" class="max-h-[75vh] w-auto border border-white/15 shadow-2xl object-contain bg-black" />
-      <div class="text-center">
-        <h4 id="lightbox-title" class="font-serif text-xl sm:text-2xl text-white font-semibold"></h4>
-        <p id="lightbox-desc" class="text-sm text-zinc-400 mt-1"></p>
+  <div id="lightbox" class="fixed inset-0 z-[90] bg-black/92 backdrop-blur-md flex items-center justify-center p-3 sm:p-8" onclick="closeLightbox()">
+    <div class="relative max-w-5xl w-full flex flex-col items-center gap-3 sm:gap-4" onclick="event.stopPropagation()">
+      <button type="button" onclick="closeLightbox()" class="self-end min-h-[40px] px-4 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white text-sm border border-white/15">Đóng ✕</button>
+      <img id="lightbox-img" src="" alt="" class="max-h-[70dvh] sm:max-h-[75vh] w-auto max-w-full border border-white/15 shadow-2xl object-contain bg-black" />
+      <div class="text-center px-2">
+        <h4 id="lightbox-title" class="font-serif text-lg sm:text-2xl text-white font-semibold"></h4>
+        <p id="lightbox-desc" class="text-xs sm:text-sm text-zinc-400 mt-1"></p>
       </div>
     </div>
   </div>
 
   <!-- HEADER -->
   <header class="fixed top-0 left-0 right-0 z-40 glass-nav">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-3">
-      <button type="button" onclick="switchTab('home')" class="flex items-center shrink-0 focus:outline-none" aria-label="Trang chủ DANGHUY Photographer">
+    <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 h-14 sm:h-[72px] flex items-center justify-between gap-2">
+      <button type="button" onclick="switchTab('home')" class="flex items-center shrink-0 focus:outline-none min-h-[44px]" aria-label="Trang chủ DANGHUY Photographer">
         <span class="nav-logo-gold">
           <img id="site-logo" src="1.png" width="485" height="202" alt="DANGHUY Photographer Logo" onerror="this.onerror=null;this.src='1.png';" />
         </span>
@@ -805,11 +444,11 @@
         <button type="button" data-tab="contact" onclick="switchTab('contact')" class="nav-tab px-3.5 py-2 rounded-full border border-transparent">Liên hệ</button>
       </nav>
 
-      <div class="flex items-center gap-2 shrink-0">
-        <button type="button" id="fx-toggle-btn" onclick="toggleEffects()" class="px-3 py-1.5 rounded-full border border-white/15 bg-black/50 text-xs text-zinc-200 hover:text-white">
-          Hiệu ứng: Bật
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button type="button" id="fx-toggle-btn" onclick="toggleEffects()" class="min-h-[38px] px-3 py-1.5 rounded-full border border-white/15 bg-black/55 text-xs text-zinc-200 hover:text-white">
+          FX: Bật
         </button>
-        <button type="button" onclick="toggleMobileMenu()" aria-label="Mở menu" class="lg:hidden p-2 rounded-xl border border-white/15 bg-black/50 text-zinc-200 hover:text-white">
+        <button type="button" onclick="toggleMobileMenu()" aria-label="Mở menu" class="lg:hidden min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl border border-white/15 bg-black/55 text-zinc-200 hover:text-white">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round" />
           </svg>
@@ -817,57 +456,52 @@
       </div>
     </div>
 
-    <div id="mobile-menu" class="hidden lg:hidden border-t border-white/10 bg-black/90 backdrop-blur-xl px-4 py-3">
-      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-sm font-medium">
-        <button type="button" data-tab="home" onclick="switchTab('home');toggleMobileMenu(false)" class="nav-tab active px-3 py-2.5 rounded-xl border border-transparent text-left">Trang chủ</button>
-        <button type="button" data-tab="portfolio" onclick="switchTab('portfolio');toggleMobileMenu(false)" class="nav-tab px-3 py-2.5 rounded-xl border border-transparent text-left">Portfolio</button>
-        <button type="button" data-tab="customer" onclick="switchTab('customer');toggleMobileMenu(false)" class="nav-tab px-3 py-2.5 rounded-xl border border-transparent text-left">Bộ ảnh của tôi</button>
-        <button type="button" data-tab="contact" onclick="switchTab('contact');toggleMobileMenu(false)" class="nav-tab px-3 py-2.5 rounded-xl border border-transparent text-left">Liên hệ</button>
+    <div id="mobile-menu" class="hidden lg:hidden border-t border-white/10 bg-black/92 backdrop-blur-xl px-3.5 py-3">
+      <div class="grid grid-cols-2 gap-2 text-sm font-medium">
+        <button type="button" data-tab="home" onclick="switchTab('home');toggleMobileMenu(false)" class="nav-tab active min-h-[44px] px-3.5 py-2.5 rounded-xl border border-transparent text-left">Trang chủ</button>
+        <button type="button" data-tab="portfolio" onclick="switchTab('portfolio');toggleMobileMenu(false)" class="nav-tab min-h-[44px] px-3.5 py-2.5 rounded-xl border border-transparent text-left">Portfolio</button>
+        <button type="button" data-tab="customer" onclick="switchTab('customer');toggleMobileMenu(false)" class="nav-tab min-h-[44px] px-3.5 py-2.5 rounded-xl border border-transparent text-left">Bộ ảnh của tôi</button>
+        <button type="button" data-tab="contact" onclick="switchTab('contact');toggleMobileMenu(false)" class="nav-tab min-h-[44px] px-3.5 py-2.5 rounded-xl border border-transparent text-left">Liên hệ</button>
       </div>
     </div>
   </header>
 
   <!-- MAIN -->
-  <main class="content-layer pt-24 sm:pt-28 pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+  <main class="content-layer pt-20 sm:pt-28 pb-24 sm:pb-16 px-3.5 sm:px-6 lg:px-8 max-w-7xl mx-auto">
 
     <!-- TAB 1: TRANG CHỦ -->
-    <section id="tab-home" class="tab-view active space-y-16 sm:space-y-24">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center min-h-[68vh] pt-4 relative">
+    <section id="tab-home" class="tab-view active space-y-10 sm:space-y-24">
+      <div>
         <div class="home-ambient-photo-wrap" aria-hidden="true">
           <img id="home-ambient-img" class="home-ambient-photo" alt="" />
         </div>
 
-        <div class="lg:col-span-6 text-center lg:text-left space-y-5 relative z-10">
-          <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-white/15 bg-black/45 backdrop-blur-md">
+        <div class="lg:col-span-6 text-center lg:text-left space-y-4 sm:space-y-5 relative z-10">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-white/15 bg-black/50 backdrop-blur-md">
             <span class="w-2 h-2 rounded-full animate-pulse" style="background: var(--accent);"></span>
-            <span class="text-xs sm:text-sm tracking-[0.2em] uppercase accent-text font-medium">Photographer &nbsp;|&nbsp; Visual Storyteller</span>
+            <span class="text-[11px] sm:text-sm tracking-[0.16em] sm:tracking-[0.2em] uppercase accent-text font-medium">Photographer &nbsp;|&nbsp; Visual Storyteller</span>
           </div>
 
-          <h1 class="font-serif text-4xl sm:text-6xl font-bold leading-[1.06] hero-gradient-text">ĐẶNG VĂN HUY</h1>
-          <p class="font-serif italic text-xl sm:text-2xl text-zinc-100/95">“Lưu giữ khoảnh khắc, kể chuyện bằng hình ảnh.”</p>
+          <h1 class="font-serif text-3xl sm:text-6xl font-bold leading-[1.08] hero-gradient-text">ĐẶNG VĂN HUY</h1>
+          <p class="font-serif italic text-lg sm:text-2xl text-zinc-100/95">“Lưu giữ khoảnh khắc, kể chuyện bằng hình ảnh.”</p>
           <p class="max-w-2xl mx-auto lg:mx-0 text-sm sm:text-base text-zinc-300/90 font-light leading-relaxed">
             Tôi là Đặng Văn Huy, một người yêu nhiếp ảnh và đam mê kể chuyện bằng hình ảnh. Tôi tìm kiếm vẻ đẹp trong ánh sáng, màu sắc và những khoảnh khắc đời thường, để biến mỗi khung hình thành một kỷ niệm có thể lưu giữ lâu dài.
           </p>
 
-          <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 pt-2">
-            <button type="button" onclick="switchTab('portfolio')" class="w-full sm:w-auto px-7 py-3.5 rounded-full btn-accent font-semibold text-sm sm:text-base">Khám phá Portfolio</button>
-            <button type="button" onclick="switchTab('customer')" class="w-full sm:w-auto px-7 py-3.5 rounded-full glass-card text-white font-medium text-sm sm:text-base">Nhập mã QR / Xem ảnh</button>
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3 pt-1">
+            <button type="button" onclick="switchTab('portfolio')" class="min-h-[46px] w-full sm:w-auto px-7 py-3 rounded-full btn-accent font-semibold text-sm sm:text-base">Khám phá Portfolio</button>
+            <button type="button" onclick="switchTab('customer')" class="min-h-[46px] w-full sm:w-auto px-7 py-3 rounded-full glass-card text-white font-medium text-sm sm:text-base">Nhập mã QR / Xem ảnh</button>
           </div>
         </div>
 
         <div class="lg:col-span-6 flex justify-center lg:justify-end relative z-10">
-          <div
-            id="hero-logo-frame"
-            class="logo-gold-frame"
-            ondblclick="cycleThemeWithLucky(event)"
-            ontouchend="handleHeroLogoTap(event)"
-          >
+          <div id="hero-logo-frame" class="logo-gold-frame" ondblclick="cycleThemeWithLucky(event)" ontouchend="handleHeroLogoTap(event)">
             <img id="hero-banner" src="1.png" width="485" height="202" alt="DANGHUY Photographer Logo" onerror="this.onerror=null;this.src='1.png';" />
           </div>
         </div>
       </div>
 
-      <!-- 2 băng phim 35mm ảnh công khai uốn lượn (1 dưới layer 3, 1 dưới layer 2) -->
+      <!-- 2 băng phim 35mm ảnh công khai uốn lượn -->
       <div class="curved-ribbons-wrap" aria-label="Băng phim 35mm ảnh công khai uốn lượn">
         <svg id="curved-ribbon-top" class="curved-ribbon-svg" viewBox="0 0 1440 144" preserveAspectRatio="none">
           <defs><path id="ribbon-path-top" d="M -140 86 Q 360 16, 720 72 T 1580 58" fill="none" /></defs>
@@ -879,125 +513,125 @@
         </svg>
       </div>
 
-      <div class="glass-card rounded-3xl p-7 sm:p-12 tilt-card" data-tilt>
+      <div class="glass-card rounded-3xl p-5 sm:p-12 tilt-card" data-tilt>
         <div class="tilt-inner max-w-4xl">
-          <div class="flex items-center gap-3 mb-4">
-            <span class="h-px w-10" style="background: var(--accent);"></span>
-            <span class="text-xs tracking-[0.24em] uppercase accent-text font-semibold">01 / Câu chuyện</span>
+          <div class="flex items-center gap-3 mb-3 sm:mb-4">
+            <span class="h-px w-8 sm:w-10" style="background: var(--accent);"></span>
+            <span class="text-xs tracking-[0.22em] uppercase accent-text font-semibold">01 / Câu chuyện</span>
           </div>
-          <h2 class="font-serif text-3xl sm:text-4xl text-white font-semibold mb-5">Lời giới thiệu</h2>
-          <p class="text-base sm:text-lg text-zinc-200/95 font-light leading-[1.9]">
+          <h2 class="font-serif text-2xl sm:text-4xl text-white font-semibold mb-3 sm:mb-5">Lời giới thiệu</h2>
+          <p class="text-sm sm:text-lg text-zinc-200/95 font-light leading-[1.85]">
             Xin chào, tôi là <span class="accent-text font-medium">Đặng Văn Huy</span>. Tôi yêu thích nhiếp ảnh và xem mỗi bức ảnh là một cách lưu giữ cảm xúc, câu chuyện và những khoảnh khắc đáng nhớ. Với tôi, nhiếp ảnh không chỉ là việc ghi lại một khung hình đẹp, mà còn là quá trình quan sát, cảm nhận ánh sáng, màu sắc và tìm ra góc nhìn riêng cho từng câu chuyện.
           </p>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <article class="glass-card rounded-3xl p-7 tilt-card" data-tilt>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+        <article class="glass-card rounded-3xl p-5 sm:p-7 tilt-card" data-tilt>
           <div class="tilt-inner">
-            <h3 class="font-serif text-2xl text-white font-semibold mb-2.5">Lĩnh vực quan tâm</h3>
-            <p class="text-zinc-300 font-light leading-relaxed">Chân dung, đời sống, thiên nhiên và khoảnh khắc thường ngày.</p>
+            <h3 class="font-serif text-xl sm:text-2xl text-white font-semibold mb-2">Lĩnh vực quan tâm</h3>
+            <p class="text-sm sm:text-base text-zinc-300 font-light leading-relaxed">Chân dung, đời sống, thiên nhiên và khoảnh khắc thường ngày.</p>
           </div>
         </article>
-        <article class="glass-card rounded-3xl p-7 tilt-card" data-tilt>
+        <article class="glass-card rounded-3xl p-5 sm:p-7 tilt-card" data-tilt>
           <div class="tilt-inner">
-            <h3 class="font-serif text-2xl text-white font-semibold mb-2.5">Phong cách</h3>
-            <p class="text-zinc-300 font-light leading-relaxed">Tự nhiên, điện ảnh, giàu cảm xúc, Nàng thơ.</p>
+            <h3 class="font-serif text-xl sm:text-2xl text-white font-semibold mb-2">Phong cách</h3>
+            <p class="text-sm sm:text-base text-zinc-300 font-light leading-relaxed">Tự nhiên, điện ảnh, giàu cảm xúc, Nàng thơ.</p>
           </div>
         </article>
-        <article class="glass-card rounded-3xl p-7 tilt-card" data-tilt>
+        <article class="glass-card rounded-3xl p-5 sm:p-7 tilt-card" data-tilt>
           <div class="tilt-inner">
-            <h3 class="font-serif text-2xl text-white font-semibold mb-2.5">Định hướng</h3>
-            <p class="text-zinc-300 font-light leading-relaxed">Hướng đến hình ảnh tự nhiên, có chiều sâu; không ngừng học hỏi, thử nghiệm cách chụp, ánh sáng, bố cục và hậu kỳ.</p>
+            <h3 class="font-serif text-xl sm:text-2xl text-white font-semibold mb-2">Định hướng</h3>
+            <p class="text-sm sm:text-base text-zinc-300 font-light leading-relaxed">Hướng đến hình ảnh tự nhiên, có chiều sâu; không ngừng học hỏi, thử nghiệm cách chụp, ánh sáng, bố cục và hậu kỳ.</p>
           </div>
         </article>
-        <article class="glass-card rounded-3xl p-7 tilt-card" data-tilt>
+        <article class="glass-card rounded-3xl p-5 sm:p-7 tilt-card" data-tilt>
           <div class="tilt-inner">
-            <h3 class="font-serif text-2xl text-white font-semibold mb-2.5">Điều tôi theo đuổi</h3>
-            <p class="text-zinc-300 font-light leading-relaxed">Một bức ảnh giá trị không chỉ ở kỹ thuật mà ở cảm xúc nó truyền tải — chỉn chu, chân thật và ý nghĩa với người trong khung hình.</p>
+            <h3 class="font-serif text-xl sm:text-2xl text-white font-semibold mb-2">Điều tôi theo đuổi</h3>
+            <p class="text-sm sm:text-base text-zinc-300 font-light leading-relaxed">Một bức ảnh giá trị không chỉ ở kỹ thuật mà ở cảm xúc nó truyền tải — chỉn chu, chân thật và ý nghĩa với người trong khung hình.</p>
           </div>
         </article>
       </div>
 
-      <div class="glass-card rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-6">
-        <img src="5.png" alt="Tài nguyên 5.png" onerror="this.onerror=null;this.src='https://placehold.co/240x150/09090b/facc15?text=5.png';" class="w-full sm:w-56 aspect-[16/10] object-cover border border-white/15 bg-black" />
+      <div class="glass-card rounded-3xl p-5 sm:p-8 flex flex-col sm:flex-row items-center gap-5 sm:gap-6">
+        <img src="5.png" alt="Tài nguyên 5.png" onerror="this.onerror=null;this.src='https://placehold.co/240x150/09090b/facc15?text=5.png';" class="w-full sm:w-56 aspect-[16/10] object-cover border border-white/15 bg-black rounded-xl" />
         <div class="space-y-1 text-center sm:text-left">
-          <p class="font-serif italic text-xl text-zinc-100">“Cảm ơn bạn đã ghé thăm portfolio của tôi. Hy vọng những khung hình tại đây sẽ giúp bạn cảm nhận được góc nhìn, sự sáng tạo và hành trình tôi đang theo đuổi qua nhiếp ảnh.”</p>
+          <p class="font-serif italic text-base sm:text-xl text-zinc-100">“Cảm ơn bạn đã ghé thăm portfolio của tôi. Hy vọng những khung hình tại đây sẽ giúp bạn cảm nhận được góc nhìn, sự sáng tạo và hành trình tôi đang theo đuổi qua nhiếp ảnh.”</p>
           <p class="text-xs tracking-[0.22em] uppercase accent-text font-semibold pt-1">— Đặng Văn Huy —</p>
         </div>
       </div>
     </section>
 
     <!-- TAB 2: PORTFOLIO CÔNG KHAI -->
-    <section id="tab-portfolio" class="tab-view space-y-8">
-      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+    <section id="tab-portfolio" class="tab-view space-y-6 sm:space-y-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-4">
         <div>
-          <span class="text-xs tracking-[0.24em] uppercase accent-text font-semibold block mb-2">Portfolio</span>
-          <h2 class="font-serif text-3xl sm:text-4xl text-white font-semibold">Những khung hình được chọn lọc</h2>
+          <span class="text-xs tracking-[0.24em] uppercase accent-text font-semibold block mb-1.5">Portfolio</span>
+          <h2 class="font-serif text-2xl sm:text-4xl text-white font-semibold">Những khung hình được chọn lọc</h2>
         </div>
-        <div id="portfolio-filters" class="flex flex-wrap gap-2">
-          <button type="button" onclick="filterPortfolio('Tất cả')" class="filter-btn active px-3.5 py-1.5 rounded-full text-xs font-medium border border-white/15 btn-accent">Tất cả</button>
-          <button type="button" onclick="filterPortfolio('Chân dung')" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium border border-white/15 bg-black/40 text-zinc-300 hover:text-white">Chân dung</button>
-          <button type="button" onclick="filterPortfolio('Nàng thơ')" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium border border-white/15 bg-black/40 text-zinc-300 hover:text-white">Nàng thơ</button>
-          <button type="button" onclick="filterPortfolio('Đời sống')" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium border border-white/15 bg-black/40 text-zinc-300 hover:text-white">Đời sống</button>
-          <button type="button" onclick="filterPortfolio('Thiên nhiên')" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium border border-white/15 bg-black/40 text-zinc-300 hover:text-white">Thiên nhiên</button>
+        <div id="portfolio-filters" class="filter-scroll flex gap-2 pb-1">
+          <button type="button" onclick="filterPortfolio('Tất cả')" class="filter-btn active shrink-0 min-h-[38px] px-4 py-1.5 rounded-full text-xs font-medium border border-white/15 btn-accent">Tất cả</button>
+          <button type="button" onclick="filterPortfolio('Chân dung')" class="filter-btn shrink-0 min-h-[38px] px-4 py-1.5 rounded-full text-xs font-medium border border-white/15 bg-black/45 text-zinc-300 hover:text-white">Chân dung</button>
+          <button type="button" onclick="filterPortfolio('Nàng thơ')" class="filter-btn shrink-0 min-h-[38px] px-4 py-1.5 rounded-full text-xs font-medium border border-white/15 bg-black/45 text-zinc-300 hover:text-white">Nàng thơ</button>
+          <button type="button" onclick="filterPortfolio('Đời sống')" class="filter-btn shrink-0 min-h-[38px] px-4 py-1.5 rounded-full text-xs font-medium border border-white/15 bg-black/45 text-zinc-300 hover:text-white">Đời sống</button>
+          <button type="button" onclick="filterPortfolio('Thiên nhiên')" class="filter-btn shrink-0 min-h-[38px] px-4 py-1.5 rounded-full text-xs font-medium border border-white/15 bg-black/45 text-zinc-300 hover:text-white">Thiên nhiên</button>
         </div>
       </div>
-      <div id="portfolio-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      <div id="portfolio-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6"></div>
     </section>
 
     <!-- TAB 3: BỘ ẢNH CỦA TÔI -->
-    <section id="tab-customer" class="tab-view space-y-8">
-      <div class="glass-card rounded-3xl p-7 sm:p-10 max-w-3xl mx-auto">
-        <span class="text-xs tracking-[0.24em] uppercase accent-text font-semibold block mb-2">Dành cho khách hàng</span>
-        <h2 class="font-serif text-3xl sm:text-4xl text-white font-semibold mb-3">Truy cập bộ ảnh bằng mã QR</h2>
-        <p class="text-sm text-zinc-300 mb-6">Nhập mã truy cập do nhiếp ảnh gia cấp (ví dụ mã bạn tạo bên Admin).</p>
+    <section id="tab-customer" class="tab-view space-y-6 sm:space-y-8">
+      <div class="glass-card rounded-3xl p-5 sm:p-10 max-w-3xl mx-auto">
+        <span class="text-xs tracking-[0.24em] uppercase accent-text font-semibold block mb-1.5">Dành cho khách hàng</span>
+        <h2 class="font-serif text-2xl sm:text-4xl text-white font-semibold mb-2.5">Truy cập bộ ảnh bằng mã QR</h2>
+        <p class="text-xs sm:text-sm text-zinc-300 mb-5">Nhập mã truy cập do nhiếp ảnh gia cấp (ví dụ mã bạn tạo bên Admin).</p>
 
         <div class="flex flex-col sm:flex-row gap-3">
-          <input type="text" id="access-code-input" placeholder="Nhập mã truy cập (VD: KH12A3)" onkeydown="if(event.key==='Enter') unlockGallery()" class="flex-1 bg-black/55 text-white border border-white/15 rounded-xl px-4 py-3 text-sm uppercase focus:outline-none focus:border-amber-400" />
-          <button type="button" onclick="unlockGallery()" class="px-6 py-3 rounded-xl btn-accent font-semibold text-sm shrink-0">Mở bộ ảnh</button>
+          <input type="text" id="access-code-input" autocapitalize="characters" autocomplete="off" placeholder="Nhập mã truy cập (VD: KH12A3)" onkeydown="if(event.key==='Enter') unlockGallery()" class="flex-1 min-h-[48px] bg-black/60 text-white border border-white/15 rounded-xl px-4 py-3 text-base sm:text-sm uppercase focus:outline-none focus:border-amber-400" />
+          <button type="button" onclick="unlockGallery()" class="min-h-[48px] px-6 py-3 rounded-xl btn-accent font-semibold text-sm shrink-0">Mở bộ ảnh</button>
         </div>
-        <p id="customer-msg" class="mt-3 text-sm text-rose-400 min-h-[20px]"></p>
+        <p id="customer-msg" class="mt-3 text-xs sm:text-sm text-rose-400 min-h-[20px]"></p>
       </div>
 
       <div id="customer-gallery-result" class="max-w-4xl mx-auto"></div>
     </section>
 
     <!-- TAB 5: LIÊN HỆ -->
-    <section id="tab-contact" class="tab-view space-y-8">
+    <section id="tab-contact" class="tab-view space-y-6 sm:space-y-8">
       <div class="max-w-4xl mx-auto">
-        <div class="text-center mb-10">
-          <span class="text-xs tracking-[0.24em] uppercase accent-text font-semibold block mb-2">Kết nối</span>
-          <h2 class="font-serif text-3xl sm:text-4xl text-white font-semibold mb-3">Thông tin liên hệ</h2>
+        <div class="text-center mb-6 sm:mb-10">
+          <span class="text-xs tracking-[0.24em] uppercase accent-text font-semibold block mb-1.5">Kết nối</span>
+          <h2 class="font-serif text-2xl sm:text-4xl text-white font-semibold">Thông tin liên hệ</h2>
         </div>
 
-        <div class="glass-card rounded-3xl p-6 sm:p-10">
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-            <div class="p-5 rounded-2xl bg-white/[0.03] border border-white/10">
-              <p class="text-xs uppercase tracking-widest text-zinc-400 mb-2">Nhiếp ảnh gia</p>
+        <div class="glass-card rounded-3xl p-5 sm:p-10">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+            <div class="p-4 sm:p-5 rounded-2xl bg-white/[0.03] border border-white/10">
+              <p class="text-xs uppercase tracking-widest text-zinc-400 mb-1.5">Nhiếp ảnh gia</p>
               <p class="font-serif text-xl text-white font-semibold mb-1">Đặng Văn Huy</p>
               <p class="text-xs accent-text">Photographer | Visual Storyteller</p>
             </div>
 
-            <div class="p-5 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col justify-between gap-4">
+            <div class="p-4 sm:p-5 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col justify-between gap-3.5">
               <div>
-                <p class="text-xs uppercase tracking-widest text-zinc-400 mb-2">Số điện thoại</p>
+                <p class="text-xs uppercase tracking-widest text-zinc-400 mb-1.5">Số điện thoại</p>
                 <a href="tel:0915639044" class="text-lg font-semibold text-white hover:text-amber-300">0915639044</a>
               </div>
               <div class="flex gap-2">
-                <a href="tel:0915639044" class="flex-1 text-center px-3 py-2 rounded-xl btn-accent text-xs font-semibold">Gọi ngay</a>
-                <button type="button" onclick="copyText('0915639044', 'Đã sao chép số điện thoại!')" class="px-3 py-2 rounded-xl border border-white/15 bg-white/5 text-xs text-zinc-200 hover:text-white">Sao chép</button>
+                <a href="tel:0915639044" class="flex-1 min-h-[42px] flex items-center justify-center px-3 py-2 rounded-xl btn-accent text-xs font-semibold">Gọi ngay</a>
+                <button type="button" onclick="copyText('0915639044', 'Đã sao chép số điện thoại!')" class="min-h-[42px] px-3.5 py-2 rounded-xl border border-white/15 bg-white/5 text-xs text-zinc-200 hover:text-white">Sao chép</button>
               </div>
             </div>
 
-            <div class="p-5 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col justify-between gap-4">
+            <div class="p-4 sm:p-5 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col justify-between gap-3.5">
               <div>
-                <p class="text-xs uppercase tracking-widest text-zinc-400 mb-2">Email</p>
+                <p class="text-xs uppercase tracking-widest text-zinc-400 mb-1.5">Email</p>
                 <a href="mailto:dngh28102009@gmail.com" class="text-sm font-medium text-white hover:text-amber-300 break-all">dngh28102009@gmail.com</a>
               </div>
               <div class="flex gap-2">
-                <a href="mailto:dngh28102009@gmail.com" class="flex-1 text-center px-3 py-2 rounded-xl btn-accent text-xs font-semibold">Gửi email</a>
-                <button type="button" onclick="copyText('dngh28102009@gmail.com', 'Đã sao chép email!')" class="px-3 py-2 rounded-xl border border-white/15 bg-white/5 text-xs text-zinc-200 hover:text-white">Sao chép</button>
+                <a href="mailto:dngh28102009@gmail.com" class="flex-1 min-h-[42px] flex items-center justify-center px-3 py-2 rounded-xl btn-accent text-xs font-semibold">Gửi email</a>
+                <button type="button" onclick="copyText('dngh28102009@gmail.com', 'Đã sao chép email!')" class="min-h-[42px] px-3.5 py-2 rounded-xl border border-white/15 bg-white/5 text-xs text-zinc-200 hover:text-white">Sao chép</button>
               </div>
             </div>
           </div>
@@ -1006,15 +640,15 @@
     </section>
   </main>
 
-  <footer class="content-layer border-t border-white/10 mt-10 pt-14 pb-10 px-4 sm:px-6 text-center bg-black/50 backdrop-blur-md">
-    <div class="max-w-4xl mx-auto flex flex-col items-center gap-5">
+  <footer class="content-layer border-t border-white/10 mt-10 pt-10 pb-24 sm:pb-10 px-4 sm:px-6 text-center bg-black/55 backdrop-blur-md">
+    <div class="max-w-4xl mx-auto flex flex-col items-center gap-4 sm:gap-5">
       <div class="logo-gold-frame">
         <img src="end.png" width="485" height="202" alt="DANGHUY Photographer End Logo" onerror="this.onerror=null;this.src='1.png';" />
       </div>
-      <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs sm:text-sm text-zinc-400">
+      <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs sm:text-sm text-zinc-400">
         <a href="tel:0915639044" class="hover:text-white transition-colors">0915639044</a>
         <span class="text-white/20">•</span>
-        <a href="mailto:dngh28102009@gmail.com" class="hover:text-white transition-colors">dngh28102009@gmail.com</a>
+        <a href="mailto:dngh28102009@gmail.com" class="hover:text-white transition-colors break-all">dngh28102009@gmail.com</a>
       </div>
       <p class="text-xs text-zinc-500">&copy; 2026 <span class="text-zinc-300 font-medium">DANGHUY Photographer</span> — Đặng Văn Huy | Visual Storyteller.</p>
     </div>
@@ -1028,31 +662,18 @@ async function openGalleryByCode(rawCode, msgEl, onReady) {
   const table = CFG.table || 'galleries';
   const code = String(rawCode || '').trim().toUpperCase().replace(/\s+/g, '');
 
-  if (!code) {
-    if (msgEl) msgEl.textContent = 'Nhập mã truy cập.';
-    return;
-  }
+  if (!code) { if (msgEl) msgEl.textContent = 'Nhập mã truy cập.'; return; }
   if (msgEl) msgEl.textContent = 'Đang tải...';
 
   const res = await fetch(
     `${baseUrl}/rest/v1/${table}?code=eq.${encodeURIComponent(code)}&select=id,code,title,category,date,status,desc,img,photos,code_locked&limit=1`,
     { headers: { apikey: key, Authorization: `Bearer ${key}` } }
   );
-
-  if (!res.ok) {
-    if (msgEl) msgEl.textContent = `Lỗi máy chủ (${res.status}).`;
-    return;
-  }
+  if (!res.ok) { if (msgEl) msgEl.textContent = `Lỗi máy chủ (${res.status}).`; return; }
 
   const [row] = await res.json();
-  if (!row) {
-    if (msgEl) msgEl.textContent = 'Mã truy cập không hợp lệ.';
-    return;
-  }
-  if (row.code_locked) {
-    if (msgEl) msgEl.textContent = 'Mã đang bị khóa.';
-    return;
-  }
+  if (!row) { if (msgEl) msgEl.textContent = 'Mã truy cập không hợp lệ.'; return; }
+  if (row.code_locked) { if (msgEl) msgEl.textContent = 'Mã đang bị khóa.'; return; }
 
   if (msgEl) msgEl.textContent = '';
   onReady({ ...row, photos: Array.isArray(row.photos) ? row.photos : [] });
@@ -1074,9 +695,12 @@ async function openGalleryByCode(rawCode, msgEl, onReady) {
   const THEME_KEY = 'danghuy_theme_v1';
   const bc = ('BroadcastChannel' in window) ? new BroadcastChannel('danghuy_gallery_sync_v1') : null;
 
+  const isMobileViewport = () => window.matchMedia('(max-width: 767px)').matches;
+  const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   let currentThemeKey = 'default';
   let lastHeroTapTime = 0;
-  let effectsEnabled = true;
+  let effectsEnabled = !prefersReducedMotion();
   let customerBgTimer = null;
   let homeAmbientTimer = null;
   let homeAmbientFadeTimer = null;
@@ -1177,7 +801,7 @@ async function openGalleryByCode(rawCode, msgEl, onReady) {
           photos: Array.isArray(r.photos) ? r.photos : (r.img ? [{ img: r.img, title: r.title || 'Ảnh', desc: r.desc || '', visibility: r.status || 'private' }] : [])
         }));
         galleries = mergeGalleries(remote, galleries);
-        renderPortfolio(); renderPublicRibbons(); startHomeAmbientCycle(); renderAdmin();
+        renderPortfolio(); renderPublicRibbons(); startHomeAmbientCycle();
       }
     } catch (_) {}
   }
@@ -1214,7 +838,7 @@ async function openGalleryByCode(rawCode, msgEl, onReady) {
       const keptDefaults = galleries.filter(d => !sharedIds.has(String(d.id)) && !sharedCodes.has(normCode(d.code)));
       galleries = [...shared, ...keptDefaults];
     }
-    renderPortfolio(); renderPublicRibbons(); startHomeAmbientCycle(); renderAdmin();
+    renderPortfolio(); renderPublicRibbons(); startHomeAmbientCycle();
   }
 
   const ribbonControllers = [];
@@ -1223,12 +847,16 @@ async function openGalleryByCode(rawCode, msgEl, onReady) {
     const groupEl = document.getElementById(groupId);
     if (!pathEl || !groupEl) return null;
 
+    const mobile = isMobileViewport();
     const pool = getPublicPortfolioItems().filter(x => Boolean(x.img));
     const items = pool.length ? pool : ['1.png', '2.png', '3.png', '4.png', '5.png'].map(img => ({ img, title: 'DANGHUY', desc: '' }));
     const totalLen = pathEl.getTotalLength();
-    const count = Math.max(8, Math.min(14, items.length * 2));
+    const count = Math.max(mobile ? 5 : 8, Math.min(mobile ? 8 : 14, items.length * 2));
     const spacing = totalLen / count;
     const nodes = [];
+
+    const foW = mobile ? 124 : 174;
+    const foH = mobile ? 82 : 112;
 
     groupEl.innerHTML = '';
     for (let i = 0; i < count; i++) {
@@ -1236,7 +864,8 @@ async function openGalleryByCode(rawCode, msgEl, onReady) {
       const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
       g.style.cursor = 'pointer';
       const fo = document.createElementNS('http://www.w3.org/2000/svg', 'foreignObject');
-      fo.setAttribute('width', '174'); fo.setAttribute('height', '112'); fo.setAttribute('x', '-87'); fo.setAttribute('y', '-56');
+      fo.setAttribute('width', String(foW)); fo.setAttribute('height', String(foH));
+      fo.setAttribute('x', String(-foW / 2)); fo.setAttribute('y', String(-foH / 2));
 
       const cell = document.createElement('div');
       cell.className = 'film-strip-cell is-landscape';
@@ -1266,7 +895,7 @@ async function openGalleryByCode(rawCode, msgEl, onReady) {
       groupEl.appendChild(g);
       nodes.push({ el: g, baseOffset: i * spacing });
     }
-    return { pathEl, totalLen, nodes, speedPxPerSec, reverse, shift: 0 };
+    return { pathEl, totalLen, nodes, speedPxPerSec: mobile ? speedPxPerSec * 0.72 : speedPxPerSec, reverse, shift: 0 };
   }
 
   function renderPublicRibbons() {
@@ -1334,6 +963,12 @@ async function openGalleryByCode(rawCode, msgEl, onReady) {
   }
 
   function copyText(text, message) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast(message)).catch(() => fallbackCopy(text, message));
+    } else fallbackCopy(text, message);
+  }
+
+  function fallbackCopy(text, message) {
     try {
       const el = document.createElement('textarea');
       el.value = text; el.style.position = 'fixed'; el.style.opacity = '0';
@@ -1373,13 +1008,17 @@ async function openGalleryByCode(rawCode, msgEl, onReady) {
 
   function closeLightbox() { document.getElementById('lightbox')?.classList.remove('open'); }
 
-  function toggleEffects() {
-    effectsEnabled = !effectsEnabled;
+  function syncEffectsUI() {
     document.body.classList.toggle('effects-off', !effectsEnabled);
     const btn = document.getElementById('fx-toggle-btn');
-    if (btn) btn.textContent = effectsEnabled ? 'Hiệu ứng: Bật' : 'Hiệu ứng: Tắt';
+    if (btn) btn.textContent = effectsEnabled ? (isMobileViewport() ? 'FX: Bật' : 'Hiệu ứng: Bật') : (isMobileViewport() ? 'FX: Tắt' : 'Hiệu ứng: Tắt');
     const vid = document.getElementById('layer-vid');
     if (vid) { if (effectsEnabled) vid.play().catch(() => {}); else vid.pause(); }
+  }
+
+  function toggleEffects() {
+    effectsEnabled = !effectsEnabled;
+    syncEffectsUI();
     if (!effectsEnabled) {
       clearInterval(customerBgTimer); customerBgTimer = null;
       clearInterval(homeAmbientTimer); homeAmbientTimer = null;
@@ -1402,19 +1041,19 @@ async function openGalleryByCode(rawCode, msgEl, onReady) {
     layer.appendChild(flash);
     setTimeout(() => flash.remove(), 750);
 
+    const count = isMobileViewport() ? 14 : 24;
     const starSVG = '<svg viewBox="0 0 24 24" fill="currentColor" class="w-full h-full"><path d="M12 1.5l2.8 7.7 7.7 2.8-7.7 2.8L12 22.5l-2.8-7.7L1.5 12l7.7-2.8L12 1.5z"/></svg>';
-    for (let i = 0; i < 24; i++) {
+    for (let i = 0; i < count; i++) {
       const p = document.createElement('div');
       p.className = 'lucky-particle';
-      const angle = (Math.PI * 2 * i) / 24 + (Math.random() - 0.5) * 0.4;
-      const dist = 90 + Math.random() * 185;
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+      const dist = (isMobileViewport() ? 65 : 90) + Math.random() * (isMobileViewport() ? 110 : 185);
       const color = colors[i % colors.length];
-      const dur = 680 + Math.random() * 460;
+      const dur = 680 + Math.random() * 420;
       p.style.left = cx + 'px'; p.style.top = cy + 'px'; p.style.color = color;
-      p.style.setProperty('--p-color', color);
-      p.style.setProperty('--p-size', (9 + Math.random() * 14).toFixed(1) + 'px');
+      p.style.setProperty('--p-size', (8 + Math.random() * 12).toFixed(1) + 'px');
       p.style.setProperty('--dx', (Math.cos(angle) * dist).toFixed(1) + 'px');
-      p.style.setProperty('--dy', (Math.sin(angle) * dist - 16).toFixed(1) + 'px');
+      p.style.setProperty('--dy', (Math.sin(angle) * dist - 14).toFixed(1) + 'px');
       p.style.setProperty('--p-dur', dur.toFixed(0) + 'ms');
       p.style.setProperty('--rot', ((Math.random() > 0.5 ? 1 : -1) * (120 + Math.random() * 240)).toFixed(0) + 'deg');
       if (i % 3 === 0) p.innerHTML = starSVG;
@@ -1455,7 +1094,7 @@ async function openGalleryByCode(rawCode, msgEl, onReady) {
 
   function handleHeroLogoTap(event) {
     const now = Date.now();
-    if (now - lastHeroTapTime < 320 && now - lastHeroTapTime > 0) {
+    if (now - lastHeroTapTime < 340 && now - lastHeroTapTime > 0) {
       cycleThemeWithLucky(event);
       lastHeroTapTime = 0;
       return;
@@ -1474,8 +1113,8 @@ async function openGalleryByCode(rawCode, msgEl, onReady) {
     document.querySelectorAll('#portfolio-filters .filter-btn').forEach(btn => {
       const isActive = btn.textContent.trim() === category;
       btn.className = isActive
-        ? 'filter-btn active px-3.5 py-1.5 rounded-full text-xs font-medium border border-white/15 btn-accent'
-        : 'filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium border border-white/15 bg-black/40 text-zinc-300 hover:text-white';
+        ? 'filter-btn active shrink-0 min-h-[38px] px-4 py-1.5 rounded-full text-xs font-medium border border-white/15 btn-accent'
+        : 'filter-btn shrink-0 min-h-[38px] px-4 py-1.5 rounded-full text-xs font-medium border border-white/15 bg-black/45 text-zinc-300 hover:text-white';
     });
     renderPortfolio();
   }
@@ -1494,18 +1133,18 @@ async function openGalleryByCode(rawCode, msgEl, onReady) {
       return `
         <article class="glass-card rounded-3xl overflow-hidden flex flex-col group tilt-card" data-tilt>
           <div class="relative overflow-hidden bg-black cursor-pointer" onclick="openLightbox('${g.img}', '${safeTitle}', '${safeDesc}')">
-            <img src="${g.img}" alt="${g.title}" onerror="this.closest('article').style.display='none';" class="w-full aspect-[16/10] object-cover group-hover:scale-105 transition-transform duration-500" />
-            <span class="absolute top-3 left-3 px-2.5 py-1 bg-black/65 text-[11px] text-zinc-200 border border-white/10">${g.category}</span>
+            <img src="${g.img}" alt="${g.title}" loading="lazy" onerror="this.closest('article').style.display='none';" class="w-full aspect-[16/10] object-cover group-hover:scale-105 transition-transform duration-500" />
+            <span class="absolute top-3 left-3 px-2.5 py-1 bg-black/65 text-[11px] text-zinc-200 border border-white/10 rounded-md">${g.category}</span>
           </div>
-          <div class="p-5 flex-1 flex flex-col justify-between gap-3">
+          <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3">
             <div>
               <div class="flex items-center justify-between gap-2 mb-2">${statusBadge('public')}<span class="text-xs text-zinc-400">${g.date || g.albumTitle}</span></div>
-              <h3 class="font-serif text-xl text-white font-bold">${g.title}</h3>
+              <h3 class="font-serif text-lg sm:text-xl text-white font-bold">${g.title}</h3>
               <p class="text-xs sm:text-sm text-zinc-300 mt-1">${g.desc}</p>
             </div>
             <div class="text-[11px] text-zinc-500 pt-2 border-t border-white/5 flex items-center justify-between">
               <span class="truncate">${g.albumTitle}</span>
-              <button type="button" onclick="openLightbox('${g.img}', '${safeTitle}', '${safeDesc}')" class="accent-text font-medium hover:underline">Xem lớn →</button>
+              <button type="button" onclick="openLightbox('${g.img}', '${safeTitle}', '${safeDesc}')" class="accent-text font-medium hover:underline py-1">Xem lớn →</button>
             </div>
           </div>
         </article>
@@ -1594,16 +1233,16 @@ async function openGalleryByCode(rawCode, msgEl, onReady) {
 
     if (out) {
       out.innerHTML = `
-        <div class="glass-card rounded-3xl overflow-hidden relative p-6 sm:p-8 space-y-5">
+        <div class="glass-card rounded-3xl overflow-hidden relative p-5 sm:p-8 space-y-5">
           <div class="customer-public-backdrop"><img id="customer-bg-img" src="${publicPool[0] || found.img || ''}" alt="" onerror="this.style.display='none';" /></div>
           <div class="relative z-10 flex flex-wrap items-center justify-between gap-3">
-            <div class="space-y-2">
+            <div class="space-y-1.5">
               ${statusBadge(found.status || 'private')}
-              <h3 class="font-serif text-2xl sm:text-3xl text-white font-semibold">${found.title}</h3>
-              <p class="text-sm text-zinc-200 leading-relaxed">${found.desc || ''}</p>
+              <h3 class="font-serif text-xl sm:text-3xl text-white font-semibold">${found.title}</h3>
+              <p class="text-xs sm:text-sm text-zinc-200 leading-relaxed">${found.desc || ''}</p>
               <p class="text-xs text-zinc-400">Ngày chụp: <span class="text-zinc-200">${found.date || ''}</span> • ${found.category || ''}</p>
             </div>
-            <button type="button" onclick="toggleFavorite('${escapeJsSingle(String(found.id))}')" class="px-4 py-2.5 rounded-xl border border-white/15 bg-black/40 text-sm font-medium ${found.fav ? 'text-rose-400 border-rose-400/50' : 'text-zinc-200'}">${found.fav ? '♥ Đã thích' : '♡ Yêu thích'}</button>
+            <button type="button" onclick="toggleFavorite('${escapeJsSingle(String(found.id))}')" class="min-h-[42px] px-4 py-2 rounded-xl border border-white/15 bg-black/45 text-sm font-medium ${found.fav ? 'text-rose-400 border-rose-400/50' : 'text-zinc-200'}">${found.fav ? '♥ Đã thích' : '♡ Yêu thích'}</button>
           </div>
           <div class="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-4">
             ${items.map((p, idx) => {
@@ -1616,13 +1255,13 @@ async function openGalleryByCode(rawCode, msgEl, onReady) {
               const fname = `${found.code || 'album'}_${idx + 1}.${ext}`;
               return `
                 <article class="rounded-2xl overflow-hidden bg-black/60 border border-white/10 flex flex-col">
-                  <img src="${p.img}" alt="${p.title || found.title}" onerror="this.onerror=null;this.src='${fallback}';" onclick="openLightbox('${p.img}', '${pTitle}', '${pDesc}')" class="w-full aspect-[16/10] object-cover cursor-pointer bg-black" />
+                  <img src="${p.img}" alt="${p.title || found.title}" loading="lazy" onerror="this.onerror=null;this.src='${fallback}';" onclick="openLightbox('${p.img}', '${pTitle}', '${pDesc}')" class="w-full aspect-[16/10] object-cover cursor-pointer bg-black" />
                   <div class="p-4 flex-1 flex flex-col justify-between gap-3">
                     <div class="space-y-1">
-                      <h4 class="font-serif text-lg text-white ${isPub ? 'font-bold' : 'font-semibold'}">${p.title || ''}</h4>
-                      <p class="text-sm text-zinc-300">${p.desc || ''}</p>
+                      <h4 class="font-serif text-base sm:text-lg text-white ${isPub ? 'font-bold' : 'font-semibold'}">${p.title || ''}</h4>
+                      <p class="text-xs sm:text-sm text-zinc-300">${p.desc || ''}</p>
                     </div>
-                    <button type="button" onclick="downloadPhotoByKey('${key}', '${fname}')" class="w-full px-4 py-2.5 rounded-xl btn-accent font-semibold text-sm">Tải ảnh (${fname})</button>
+                    <button type="button" onclick="downloadPhotoByKey('${key}', '${fname}')" class="min-h-[44px] w-full px-4 py-2.5 rounded-xl btn-accent font-semibold text-sm">Tải ảnh (${fname})</button>
                   </div>
                 </article>
               `;
@@ -1649,40 +1288,8 @@ async function openGalleryByCode(rawCode, msgEl, onReady) {
     unlockGallery();
   }
 
-  function renderAdmin() {
-    const totalEl = document.getElementById('stat-total');
-    const pubEl = document.getElementById('stat-public');
-    const privEl = document.getElementById('stat-private');
-    const tbody = document.getElementById('admin-table-body');
-    if (totalEl) totalEl.textContent = galleries.length;
-    if (pubEl) pubEl.textContent = galleries.filter(g => g.status === 'public').length;
-    if (privEl) privEl.textContent = galleries.filter(g => g.status !== 'public').length;
-    if (!tbody) return;
-    tbody.innerHTML = galleries.map(g => `
-      <tr class="hover:bg-white/[0.02]">
-        <td class="py-3.5 pr-4"><div class="font-medium text-white">${g.title}</div><div class="text-xs text-zinc-500">${g.img || ''}</div></td>
-        <td class="py-3.5 pr-4 text-zinc-300">${g.category}</td>
-        <td class="py-3.5 pr-4 text-zinc-400">${g.date}</td>
-        <td class="py-3.5 pr-4"><code class="px-2 py-0.5 rounded bg-white/10 text-amber-300 text-xs">${g.code}</code></td>
-        <td class="py-3.5 pr-4">${statusBadge(g.status)}</td>
-        <td class="py-3.5 text-right">
-          <button type="button" onclick="togglePublic('${escapeJsSingle(String(g.id))}')" class="px-3 py-1.5 rounded-lg border border-white/15 bg-white/5 hover:border-amber-400 text-xs font-medium text-white">
-            ${g.status === 'public' ? 'Chuyển riêng tư' : 'Bật công khai'}
-          </button>
-        </td>
-      </tr>
-    `).join('');
-  }
-
-  function togglePublic(id) {
-    const g = galleries.find(item => String(item.id) === String(id));
-    if (!g) return;
-    g.status = g.status === 'public' ? 'private' : 'public';
-    renderPortfolio(); renderPublicRibbons(); renderAdmin();
-    showToast(`Đã cập nhật "${g.title}".`);
-  }
-
   function initTiltCards() {
+    if (isMobileViewport() || !window.matchMedia('(hover: hover)').matches) return;
     document.querySelectorAll('[data-tilt]').forEach(card => {
       if (card.dataset.tiltBound) return;
       card.dataset.tiltBound = '1';
@@ -1708,7 +1315,7 @@ async function openGalleryByCode(rawCode, msgEl, onReady) {
     pTargetY = (e.clientY / window.innerHeight - 0.5) * 2;
   }, { passive: true });
   window.addEventListener('deviceorientation', (e) => {
-    if (e.gamma == null || e.beta == null) return;
+    if (isMobileViewport() || e.gamma == null || e.beta == null) return;
     pTargetX = Math.max(-1, Math.min(1, e.gamma / 30));
     pTargetY = Math.max(-1, Math.min(1, (e.beta - 45) / 30));
   }, { passive: true });
@@ -1716,14 +1323,15 @@ async function openGalleryByCode(rawCode, msgEl, onReady) {
   (function tick4Layers() {
     requestAnimationFrame(tick4Layers);
     if (!effectsEnabled || document.hidden) return;
+    const factor = isMobileViewport() ? 0.3 : 1;
     pCurX += (pTargetX - pCurX) * 0.06;
     pCurY += (pTargetY - pCurY) * 0.06;
     for (const l of depthLayers4L) {
       if (!l.el) continue;
-      const tx = (-pCurX * l.depth).toFixed(2);
-      const ty = (-pCurY * l.depth * 0.65).toFixed(2);
-      const ry = (pCurX * (l.depth * 0.08)).toFixed(2);
-      const rx = (-pCurY * (l.depth * 0.06)).toFixed(2);
+      const tx = (-pCurX * l.depth * factor).toFixed(2);
+      const ty = (-pCurY * l.depth * 0.65 * factor).toFixed(2);
+      const ry = (pCurX * (l.depth * 0.08) * factor).toFixed(2);
+      const rx = (-pCurY * (l.depth * 0.06) * factor).toFixed(2);
       l.el.style.transform = `translate3d(${tx}px, ${ty}px, 0) rotateX(${rx}deg) rotateY(${ry}deg) scale(${l.scale})`;
     }
   })();
@@ -1748,7 +1356,7 @@ async function openGalleryByCode(rawCode, msgEl, onReady) {
     const ctx = c.getContext('2d');
     const resize = () => { c.width = window.innerWidth; c.height = window.innerHeight; };
     resize(); window.addEventListener('resize', resize);
-    const pts = Array.from({ length: 48 }, () => ({
+    const pts = Array.from({ length: isMobileViewport() ? 24 : 48 }, () => ({
       x: Math.random() * c.width, y: Math.random() * c.height, r: 1.5 + Math.random() * 4, vx: (Math.random() - 0.5) * 0.4, vy: (Math.random() - 0.5) * 0.4
     }));
     (function loop() {
@@ -1767,13 +1375,14 @@ async function openGalleryByCode(rawCode, msgEl, onReady) {
     try {
       const canvas = document.getElementById('bg-canvas');
       if (!canvas || typeof THREE === 'undefined') { startFallback2D(); return; }
+      const mobile = isMobileViewport();
       scene = new THREE.Scene(); scene.fog = new THREE.FogExp2(0x070709, 0.042);
       camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 100);
-      camera.position.z = 11.5;
+      camera.position.z = mobile ? 13.5 : 11.5;
 
-      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: !mobile, alpha: true });
       renderer.setSize(window.innerWidth, window.innerHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 1.5));
 
       scene.add(new THREE.AmbientLight(0xffffff, 0.45));
       goldLight = new THREE.PointLight(0xfacc15, 2.5, 32); goldLight.position.set(6, 5, 7); scene.add(goldLight);
@@ -1784,47 +1393,38 @@ async function openGalleryByCode(rawCode, msgEl, onReady) {
       const darkRingMat = new THREE.MeshStandardMaterial({ color: 0x27272a, metalness: 0.9, roughness: 0.35 });
       wireMat = new THREE.MeshBasicMaterial({ color: 0xfacc15, wireframe: true, transparent: true, opacity: 0.15 });
 
-      if (!lensCoreMesh) {
-        const lensGeo = new THREE.SphereGeometry(2.45, 72, 72); lensGeo.scale(1.0, 1.0, 0.24);
-        const lensShaderMat = new THREE.ShaderMaterial({
-          transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-          uniforms: { uTime: { value: 0 }, uAccent: { value: new THREE.Color(0xfacc15) }, uRim: { value: new THREE.Color(0x9ec5fe) } },
-          vertexShader: `varying vec3 vNormalW; varying vec3 vViewDir; void main() { vec4 worldPos = modelMatrix * vec4(position, 1.0); vNormalW = normalize(mat3(modelMatrix) * normal); vViewDir = normalize(cameraPosition - worldPos.xyz); gl_Position = projectionMatrix * viewMatrix * worldPos; }`,
-          fragmentShader: `uniform float uTime; uniform vec3 uAccent; uniform vec3 uRim; varying vec3 vNormalW; varying vec3 vViewDir; void main() { float ndotv = clamp(abs(dot(normalize(vNormalW), normalize(vViewDir))), 0.0, 1.0); float fresnel = pow(1.0 - ndotv, 2.6); float ringWave = 0.5 + 0.5 * sin(ndotv * 28.0 - uTime * 2.2); vec3 chroma = mix(uRim, uAccent, smoothstep(0.2, 0.9, fresnel)); chroma += vec3(0.16, 0.28, 0.42) * pow(fresnel, 3.0) * (0.65 + 0.35 * sin(uTime * 1.4)); float spec = pow(max(dot(reflect(-normalize(vec3(0.5, 0.7, 1.0)), normalize(vNormalW)), normalize(vViewDir)), 0.0), 36.0); vec3 col = chroma * (fresnel * 0.85 + ringWave * 0.08) + vec3(1.0, 0.96, 0.84) * spec * 0.9; float alpha = clamp(fresnel * 0.58 + spec * 0.55 + 0.04, 0.0, 0.85); gl_FragColor = vec4(col, alpha); }`
-        });
-        lensCoreMesh = new THREE.Mesh(lensGeo, lensShaderMat); lensGroup.add(lensCoreMesh);
-        const bladeGeo = new THREE.PlaneGeometry(1.35, 0.22);
-        const bladeMat = new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.11, side: THREE.DoubleSide, blending: THREE.AdditiveBlending });
-        for (let b = 0; b < 9; b++) {
-          const ang = (b / 9) * Math.PI * 2;
-          const blade = new THREE.Mesh(bladeGeo, bladeMat);
-          blade.position.set(Math.cos(ang) * 2.95, Math.sin(ang) * 2.95, -0.12);
-          blade.rotation.z = ang + Math.PI * 0.36;
-          lensGroup.add(blade);
-        }
-      }
+      const lensGeo = new THREE.SphereGeometry(2.45, mobile ? 40 : 72, mobile ? 40 : 72); lensGeo.scale(1.0, 1.0, 0.24);
+      const lensShaderMat = new THREE.ShaderMaterial({
+        transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+        uniforms: { uTime: { value: 0 }, uAccent: { value: new THREE.Color(0xfacc15) }, uRim: { value: new THREE.Color(0x9ec5fe) } },
+        vertexShader: `varying vec3 vNormalW; varying vec3 vViewDir; void main() { vec4 worldPos = modelMatrix * vec4(position, 1.0); vNormalW = normalize(mat3(modelMatrix) * normal); vViewDir = normalize(cameraPosition - worldPos.xyz); gl_Position = projectionMatrix * viewMatrix * worldPos; }`,
+        fragmentShader: `uniform float uTime; uniform vec3 uAccent; uniform vec3 uRim; varying vec3 vNormalW; varying vec3 vViewDir; void main() { float ndotv = clamp(abs(dot(normalize(vNormalW), normalize(vViewDir))), 0.0, 1.0); float fresnel = pow(1.0 - ndotv, 2.6); float ringWave = 0.5 + 0.5 * sin(ndotv * 28.0 - uTime * 2.2); vec3 chroma = mix(uRim, uAccent, smoothstep(0.2, 0.9, fresnel)); float spec = pow(max(dot(reflect(-normalize(vec3(0.5, 0.7, 1.0)), normalize(vNormalW)), normalize(vViewDir)), 0.0), 36.0); vec3 col = chroma * (fresnel * 0.85 + ringWave * 0.08) + vec3(1.0, 0.96, 0.84) * spec * 0.9; float alpha = clamp(fresnel * 0.58 + spec * 0.55 + 0.04, 0.0, 0.85); gl_FragColor = vec4(col, alpha); }`
+      });
+      lensCoreMesh = new THREE.Mesh(lensGeo, lensShaderMat); lensGroup.add(lensCoreMesh);
 
-      lensGroup.add(new THREE.Mesh(new THREE.TorusGeometry(4.5, 0.07, 16, 120), goldMat));
-      lensGroup.add(new THREE.Mesh(new THREE.TorusGeometry(4.95, 0.12, 8, 80), wireMat));
-      const midRing = new THREE.Mesh(new THREE.TorusGeometry(3.5, 0.14, 20, 100), darkRingMat); midRing.position.z = -0.35; lensGroup.add(midRing);
-      const innerRing = new THREE.Mesh(new THREE.TorusGeometry(2.65, 0.035, 12, 90), goldMat); innerRing.position.z = 0.25; lensGroup.add(innerRing);
+      lensGroup.add(new THREE.Mesh(new THREE.TorusGeometry(4.5, 0.07, 14, mobile ? 64 : 120), goldMat));
+      lensGroup.add(new THREE.Mesh(new THREE.TorusGeometry(4.95, 0.12, 8, mobile ? 48 : 80), wireMat));
+      const midRing = new THREE.Mesh(new THREE.TorusGeometry(3.5, 0.14, 14, mobile ? 56 : 100), darkRingMat); midRing.position.z = -0.35; lensGroup.add(midRing);
+      const innerRing = new THREE.Mesh(new THREE.TorusGeometry(2.65, 0.035, 10, mobile ? 48 : 90), goldMat); innerRing.position.z = 0.25; lensGroup.add(innerRing);
 
-      const goldPos = new Float32Array(200 * 3);
-      for (let i = 0; i < 200; i++) {
+      const particleCount = mobile ? 90 : 200;
+      const goldPos = new Float32Array(particleCount * 3);
+      for (let i = 0; i < particleCount; i++) {
         goldPos[i * 3] = (Math.random() - 0.5) * 34; goldPos[i * 3 + 1] = (Math.random() - 0.5) * 24; goldPos[i * 3 + 2] = (Math.random() - 0.5) * 22;
       }
       const goldGeo = new THREE.BufferGeometry();
       goldGeo.setAttribute('position', new THREE.BufferAttribute(goldPos, 3));
       bokehGold = new THREE.Points(goldGeo, new THREE.PointsMaterial({
-        size: 0.58, map: createBokehTexture('rgba(255,228,130,0.95)', 'rgba(250,204,21,0.3)'),
+        size: mobile ? 0.46 : 0.58, map: createBokehTexture('rgba(255,228,130,0.95)', 'rgba(250,204,21,0.3)'),
         transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.78
       }));
       scene.add(bokehGold);
 
-      window.addEventListener('mousemove', e => { targetMouseX = (e.clientX / window.innerWidth - 0.5) * 2; targetMouseY = (e.clientY / window.innerHeight - 0.5) * 2; });
+      window.addEventListener('mousemove', e => { targetMouseX = (e.clientX / window.innerWidth - 0.5) * 2; targetMouseY = (e.clientY / window.innerHeight - 0.5) * 2; }, { passive: true });
       window.addEventListener('resize', () => {
         if (!camera || !renderer) return;
         camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight);
+        syncEffectsUI();
       });
     } catch (_) { startFallback2D(); }
   }
@@ -1860,6 +1460,7 @@ async function openGalleryByCode(rawCode, msgEl, onReady) {
   document.addEventListener('DOMContentLoaded', async () => {
     const savedTheme = localStorage.getItem(THEME_KEY);
     if (savedTheme && THEMES[savedTheme]) setTheme(savedTheme);
+    syncEffectsUI();
     await syncFromSharedSources();
     initTiltCards();
     syncGalleriesFromSupabase();
@@ -1868,4 +1469,3 @@ async function openGalleryByCode(rawCode, msgEl, onReady) {
 </script>
 </body>
 </html>
-```[cite: 10]
