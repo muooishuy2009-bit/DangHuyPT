@@ -124,7 +124,7 @@
     @keyframes layerIntroFront { 0% { opacity: 0; transform: translate3d(0,72px,0) scale(1.22); filter: blur(10px) brightness(1.65); } 100% { opacity: 0.94; transform: translate3d(0,0,0) scale(1.04); } }
 
     /* =========================================================
-       BĂNG PHIM 35MM UỐN LƯỢN
+       BĂNG PHIM 35MM UỐN LƯỢN (DESKTOP)
        ========================================================= */
     .curved-ribbons-wrap { position: fixed; inset: 0; pointer-events: none; overflow: visible; }
     .curved-ribbon-svg {
@@ -172,14 +172,56 @@
 
     body:not([data-active-tab="home"]) .curved-ribbon-svg { display: none !important; }
 
+    /* =========================================================
+       DẢI PHIM CHẠY NGANG Ở DƯỚI (MOBILE)
+       ========================================================= */
+    .mobile-film-strip-section { display: none; }
+
     @media (max-width: 767px) {
-      .curved-ribbon-svg { height: 104px; left: -8%; width: 116%; }
-      #curved-ribbon-top { top: 52%; opacity: 0.55; }
-      #curved-ribbon-bot { bottom: 18%; opacity: 0.65; }
-      .film-strip-cell { width: 122px; height: 80px; padding: 12px 5px; }
+      .curved-ribbons-wrap { display: none !important; }
+      .mobile-film-strip-section { display: block; }
       .depth-layer-vid { opacity: 0.28; }
       .depth-layer-3   { opacity: 0.36; }
       .depth-layer-2   { opacity: 0.52; }
+    }
+
+    .mobile-film-viewport {
+      overflow: hidden;
+      width: 100%;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: rgba(6, 6, 8, 0.72);
+      padding: 10px 0;
+    }
+
+    .mobile-film-track {
+      display: flex;
+      gap: 10px;
+      width: max-content;
+      padding: 0 10px;
+      will-change: transform;
+    }
+
+    .mobile-film-card {
+      position: relative;
+      flex: 0 0 148px;
+      height: 100px;
+      background: #060608;
+      border: 1px solid color-mix(in srgb, var(--accent) 45%, rgba(255,255,255,0.2));
+      border-radius: 10px;
+      padding: 14px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .mobile-film-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 4px;
+      display: block;
     }
 
     #bg-canvas, #fallback-2d-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 1; pointer-events: none; display: block; }
@@ -250,7 +292,7 @@
       mix-blend-mode: screen;
     }
 
-    .logo-gold-frame.lucky-pulse, .corner-fx-logo.lucky-pulse { animation: luckyGoldPulse 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+    .logo-gold-frame.lucky-pulse { animation: luckyGoldPulse 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
     @keyframes luckyGoldPulse {
       0% { transform: scale(0.95); filter: brightness(1.5); }
       50% { transform: scale(1.04); filter: brightness(1.25); }
@@ -260,24 +302,6 @@
     .nav-logo-gold { position: relative; height: 38px; aspect-ratio: 485 / 202; width: auto; overflow: hidden; background: #09090b; }
     @media (min-width: 640px) { .nav-logo-gold { height: 46px; } }
     .nav-logo-gold img { display: block; width: 100%; height: 100%; object-fit: cover; }
-
-    .corner-fx-logo {
-      position: fixed;
-      left: max(12px, env(safe-area-inset-left, 12px));
-      bottom: max(12px, calc(var(--safe-bottom) + 12px));
-      z-index: 65;
-      width: 96px;
-      aspect-ratio: 485 / 202;
-      background: #09090b;
-      border: 1px solid color-mix(in srgb, var(--accent) 55%, rgba(255,255,255,0.22));
-      box-shadow: 0 10px 24px rgba(0,0,0,0.65), 0 0 16px var(--accent-soft);
-      overflow: hidden;
-      cursor: pointer;
-      user-select: none;
-      -webkit-tap-highlight-color: transparent;
-    }
-    @media (min-width: 640px) { .corner-fx-logo { left: 18px; bottom: 18px; width: 124px; } }
-    .corner-fx-logo img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
 
     #intro-overlay {
       position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 20px; overflow: hidden;
@@ -324,7 +348,7 @@
 
     #toast {
       position: fixed;
-      bottom: calc(var(--safe-bottom) + 76px);
+      bottom: calc(var(--safe-bottom) + 24px);
       left: 50%;
       transform: translateX(-50%) translateY(90px);
       opacity: 0;
@@ -333,7 +357,6 @@
       transition: all 0.32s cubic-bezier(0.22, 1, 0.36, 1);
       max-width: calc(100vw - 32px);
     }
-    @media (min-width: 640px) { #toast { bottom: 26px; } }
     #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
 
     .customer-public-backdrop { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
@@ -467,12 +490,13 @@
   </header>
 
   <!-- MAIN -->
-  <main class="content-layer pt-20 sm:pt-28 pb-24 sm:pb-16 px-3.5 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+  <main class="content-layer pt-20 sm:pt-28 pb-16 px-3.5 sm:px-6 lg:px-8 max-w-7xl mx-auto">
 
     <!-- TAB 1: TRANG CHỦ -->
     <section id="tab-home" class="tab-view active space-y-10 sm:space-y-24">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center min-h-[60dvh] sm:min-h-[68vh] pt-2 sm:pt-4 relative">
         <div class="home-ambient-photo-wrap" aria-hidden="true">
+          <img id="home-ambient-img" class="home-ambient-photo" alt="" />
         </div>
 
         <div class="lg:col-span-6 text-center lg:text-left space-y-4 sm:space-y-5 relative z-10">
@@ -500,7 +524,7 @@
         </div>
       </div>
 
-      <!-- 2 băng phim 35mm ảnh công khai uốn lượn -->
+      <!-- 2 băng phim 35mm ảnh công khai uốn lượn (Desktop) -->
       <div class="curved-ribbons-wrap" aria-label="Băng phim 35mm ảnh công khai uốn lượn">
         <svg id="curved-ribbon-top" class="curved-ribbon-svg" viewBox="0 0 1440 144" preserveAspectRatio="none">
           <defs><path id="ribbon-path-top" d="M -140 86 Q 360 16, 720 72 T 1580 58" fill="none" /></defs>
@@ -535,7 +559,7 @@
         <article class="glass-card rounded-3xl p-5 sm:p-7 tilt-card" data-tilt>
           <div class="tilt-inner">
             <h3 class="font-serif text-xl sm:text-2xl text-white font-semibold mb-2">Phong cách</h3>
-            <p class="text-sm sm:text-base text-zinc-300 font-light leading-relaxed">Tự nhiên, điện ảnh, giàu cảm xúc, Nàng thơ.</p>
+            <p class="text-sm sm:text-base text-zinc-300 font-light leading-relaxed">Tự nhiên, điện ảnh, giàu cảm xúc.</p>
           </div>
         </article>
         <article class="glass-card rounded-3xl p-5 sm:p-7 tilt-card" data-tilt>
@@ -555,10 +579,21 @@
       <div class="glass-card rounded-3xl p-5 sm:p-8 flex flex-col sm:flex-row items-center gap-5 sm:gap-6">
         <img src="5.png" alt="Tài nguyên 5.png" onerror="this.onerror=null;this.src='https://placehold.co/240x150/09090b/facc15?text=5.png';" class="w-full sm:w-56 aspect-[16/10] object-cover border border-white/15 bg-black rounded-xl" />
         <div class="space-y-1 text-center sm:text-left">
-          <p class="font-serif italic text-base sm:text-xl text-zinc-100">“Cảm ơn bạn đã ghé thăm portfolio của tôi. Hy vọng những khung hình tại đây sẽ giúp bạn cảm nhận được góc nhìn, sự sáng tạo và hành trình tôi đang theo đuổi qua nhiếp ảnh.”</p>
+          <p class="font-serif italic text-base sm:text-xl text-zinc-100">“Làm khoa học kỹ thuật và chụp ảnh cũng như Messi xử lý bóng: thông số, ánh sáng và thuật toán mở ra khung hình, nhưng trực giác và khoảnh khắc quyết định mới tạo nên cú sút để đời”</p>
           <p class="text-xs tracking-[0.22em] uppercase accent-text font-semibold pt-1">— Đặng Văn Huy —</p>
         </div>
       </div>
+
+      <!-- Dải phim 35mm chạy ngang thẳng hàng ở dưới (Mobile) -->
+      <section class="mobile-film-strip-section space-y-2.5" aria-label="Dải phim 35mm chạy ngang">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-[11px] tracking-[0.2em] uppercase accent-text font-semibold">35mm Film Strip</span>
+          <button type="button" onclick="switchTab('portfolio')" class="text-xs text-zinc-300 underline">Xem tất cả</button>
+        </div>
+        <div class="mobile-film-viewport">
+          <div id="mobile-film-track" class="mobile-film-track"></div>
+        </div>
+      </section>
     </section>
 
     <!-- TAB 2: PORTFOLIO CÔNG KHAI -->
@@ -583,9 +618,8 @@
     <section id="tab-customer" class="tab-view space-y-6 sm:space-y-8">
       <div class="glass-card rounded-3xl p-5 sm:p-10 max-w-3xl mx-auto">
         <span class="text-xs tracking-[0.24em] uppercase accent-text font-semibold block mb-1.5">Dành cho khách hàng</span>
-        <h2 class="font-serif text-2xl sm:text-4xl text-white font-semibold mb-2.5">Truy cập bộ ảnh bằng mã QR</h2>
-        <p class="text-xs sm:text-sm text-zinc-300 mb-5">Nhập mã truy cập do nhiếp ảnh gia cấp (ví dụ mã bạn tạo bên Admin).</p>
-
+        <h2 class="font-serif text-2xl sm:text-4xl text-white font-semibold mb-2.5">Truy cập bộ ảnh bằng mã CODE</h2>
+        <p class="text-xs sm:text-sm text-zinc-300 mb-5">Nhập mã truy cập Huy đã cung cấp.</p>
         <div class="flex flex-col sm:flex-row gap-3">
           <input type="text" id="access-code-input" autocapitalize="characters" autocomplete="off" placeholder="Nhập mã truy cập (VD: KH12A3)" onkeydown="if(event.key==='Enter') unlockGallery()" class="flex-1 min-h-[48px] bg-black/60 text-white border border-white/15 rounded-xl px-4 py-3 text-base sm:text-sm uppercase focus:outline-none focus:border-amber-400" />
           <button type="button" onclick="unlockGallery()" class="min-h-[48px] px-6 py-3 rounded-xl btn-accent font-semibold text-sm shrink-0">Mở bộ ảnh</button>
@@ -639,7 +673,7 @@
     </section>
   </main>
 
-  <footer class="content-layer border-t border-white/10 mt-10 pt-10 pb-24 sm:pb-10 px-4 sm:px-6 text-center bg-black/55 backdrop-blur-md">
+  <footer class="content-layer border-t border-white/10 mt-10 pt-10 pb-10 px-4 sm:px-6 text-center bg-black/55 backdrop-blur-md">
     <div class="max-w-4xl mx-auto flex flex-col items-center gap-4 sm:gap-5">
       <div class="logo-gold-frame">
         <img src="end.png" width="485" height="202" alt="DANGHUY Photographer End Logo" onerror="this.onerror=null;this.src='1.png';" />
@@ -841,21 +875,20 @@ async function openGalleryByCode(rawCode, msgEl, onReady) {
   }
 
   const ribbonControllers = [];
+  let mobileStripScrollX = 0;
+  let mobileStripHalfWidth = 0;
+
   function buildCurvedRibbon(pathId, groupId, speedPxPerSec, reverse = false) {
     const pathEl = document.getElementById(pathId);
     const groupEl = document.getElementById(groupId);
     if (!pathEl || !groupEl) return null;
 
-    const mobile = isMobileViewport();
     const pool = getPublicPortfolioItems().filter(x => Boolean(x.img));
     const items = pool.length ? pool : ['1.png', '2.png', '3.png', '4.png', '5.png'].map(img => ({ img, title: 'DANGHUY', desc: '' }));
     const totalLen = pathEl.getTotalLength();
-    const count = Math.max(mobile ? 5 : 8, Math.min(mobile ? 8 : 14, items.length * 2));
+    const count = Math.max(8, Math.min(14, items.length * 2));
     const spacing = totalLen / count;
     const nodes = [];
-
-    const foW = mobile ? 124 : 174;
-    const foH = mobile ? 82 : 112;
 
     groupEl.innerHTML = '';
     for (let i = 0; i < count; i++) {
@@ -863,8 +896,8 @@ async function openGalleryByCode(rawCode, msgEl, onReady) {
       const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
       g.style.cursor = 'pointer';
       const fo = document.createElementNS('http://www.w3.org/2000/svg', 'foreignObject');
-      fo.setAttribute('width', String(foW)); fo.setAttribute('height', String(foH));
-      fo.setAttribute('x', String(-foW / 2)); fo.setAttribute('y', String(-foH / 2));
+      fo.setAttribute('width', '174'); fo.setAttribute('height', '112');
+      fo.setAttribute('x', '-87'); fo.setAttribute('y', '-56');
 
       const cell = document.createElement('div');
       cell.className = 'film-strip-cell is-landscape';
@@ -894,15 +927,45 @@ async function openGalleryByCode(rawCode, msgEl, onReady) {
       groupEl.appendChild(g);
       nodes.push({ el: g, baseOffset: i * spacing });
     }
-    return { pathEl, totalLen, nodes, speedPxPerSec: mobile ? speedPxPerSec * 0.72 : speedPxPerSec, reverse, shift: 0 };
+    return { pathEl, totalLen, nodes, speedPxPerSec, reverse, shift: 0 };
+  }
+
+  function renderMobileFilmStrip() {
+    const track = document.getElementById('mobile-film-track');
+    if (!track) return;
+    const pool = getPublicPortfolioItems().filter(x => Boolean(x.img));
+    const items = pool.length ? pool : ['1.png', '2.png', '3.png', '4.png', '5.png'].map(img => ({ img, title: 'DANGHUY', desc: '' }));
+    const looped = [...items, ...items];
+
+    track.innerHTML = looped.map(item => {
+      const safeTitle = escapeJsSingle(item.title);
+      const safeDesc = escapeJsSingle(item.desc);
+      return `
+        <div class="mobile-film-card" onclick="openLightbox('${item.img}', '${safeTitle}', '${safeDesc}')">
+          <div class="film-sprocket-row top"></div>
+          <img src="${item.img}" alt="${item.title}" loading="lazy" decoding="async" />
+          <div class="film-sprocket-row bot"></div>
+        </div>
+      `;
+    }).join('');
+
+    requestAnimationFrame(() => {
+      mobileStripHalfWidth = track.scrollWidth / 2;
+      if (mobileStripHalfWidth > 0 && mobileStripScrollX >= mobileStripHalfWidth) {
+        mobileStripScrollX = 0;
+      }
+    });
   }
 
   function renderPublicRibbons() {
     ribbonControllers.length = 0;
-    const topCtrl = buildCurvedRibbon('ribbon-path-top', 'ribbon-top-items', 24, false);
-    const botCtrl = buildCurvedRibbon('ribbon-path-bot', 'ribbon-bot-items', 20, true);
-    if (topCtrl) ribbonControllers.push(topCtrl);
-    if (botCtrl) ribbonControllers.push(botCtrl);
+    if (!isMobileViewport()) {
+      const topCtrl = buildCurvedRibbon('ribbon-path-top', 'ribbon-top-items', 24, false);
+      const botCtrl = buildCurvedRibbon('ribbon-path-bot', 'ribbon-bot-items', 20, true);
+      if (topCtrl) ribbonControllers.push(topCtrl);
+      if (botCtrl) ribbonControllers.push(botCtrl);
+    }
+    renderMobileFilmStrip();
   }
 
   let lastRibbonTs = performance.now();
@@ -911,6 +974,17 @@ async function openGalleryByCode(rawCode, msgEl, onReady) {
     const dt = Math.min(0.05, (now - lastRibbonTs) / 1000);
     lastRibbonTs = now;
     if (!effectsEnabled || document.hidden) return;
+
+    if (isMobileViewport()) {
+      const track = document.getElementById('mobile-film-track');
+      if (track && mobileStripHalfWidth > 0) {
+        mobileStripScrollX += 34 * dt;
+        if (mobileStripScrollX >= mobileStripHalfWidth) mobileStripScrollX -= mobileStripHalfWidth;
+        track.style.transform = `translate3d(${(-mobileStripScrollX).toFixed(1)}px, 0, 0)`;
+      }
+      return;
+    }
+
     for (const c of ribbonControllers) {
       c.shift = (c.shift + c.speedPxPerSec * dt * (c.reverse ? -1 : 1)) % c.totalLen;
       for (const n of c.nodes) {
@@ -1066,7 +1140,7 @@ async function openGalleryByCode(rawCode, msgEl, onReady) {
     const cfg = THEMES[themeKey] || THEMES.default;
     currentThemeKey = themeKey;
     document.body.setAttribute('data-theme', themeKey);
-    ['site-logo', 'hero-banner', 'intro-logo', 'corner-logo-img'].forEach(id => {
+    ['site-logo', 'hero-banner', 'intro-logo'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.src = cfg.logo;
     });
@@ -1081,7 +1155,7 @@ async function openGalleryByCode(rawCode, msgEl, onReady) {
     const nextKey = THEME_ORDER[(THEME_ORDER.indexOf(currentThemeKey) + 1) % THEME_ORDER.length];
     setTheme(nextKey);
     try { localStorage.setItem(THEME_KEY, nextKey); } catch (_) {}
-    const origin = (event && event.currentTarget) || document.getElementById('corner-fx-logo') || document.getElementById('hero-logo-frame');
+    const origin = (event && event.currentTarget) || document.getElementById('hero-logo-frame');
     if (origin) {
       origin.classList.remove('lucky-pulse');
       void origin.offsetWidth;
@@ -1424,6 +1498,7 @@ async function openGalleryByCode(rawCode, msgEl, onReady) {
         if (!camera || !renderer) return;
         camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight);
         syncEffectsUI();
+        renderPublicRibbons();
       });
     } catch (_) { startFallback2D(); }
   }
