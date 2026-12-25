@@ -45,6 +45,10 @@
       --accent-text: #111111;
       --border: rgba(255, 255, 255, 0.12);
       --silver: #e4e4e7;
+      --text-muted: #a1a1aa;
+      --nav-bg: rgba(7, 7, 9, 0.84);
+      --vignette-inner: rgba(7, 7, 9, 0.08);
+      --vignette-outer: rgba(7, 7, 9, 0.94);
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
@@ -56,6 +60,7 @@
       --accent-soft: rgba(225, 29, 72, 0.22);
       --accent-text: #ffffff;
       --border: rgba(255, 180, 195, 0.18);
+      --nav-bg: rgba(17, 8, 10, 0.86);
     }
 
     body[data-theme="dalat"] {
@@ -65,6 +70,7 @@
       --accent-soft: rgba(217, 119, 6, 0.22);
       --accent-text: #ffffff;
       --border: rgba(167, 215, 197, 0.18);
+      --nav-bg: rgba(8, 18, 16, 0.86);
     }
 
     body[data-theme="tet"] {
@@ -74,6 +80,18 @@
       --accent-soft: rgba(251, 191, 36, 0.24);
       --accent-text: #7f1d1d;
       --border: rgba(251, 191, 36, 0.24);
+      --nav-bg: rgba(22, 8, 6, 0.88);
+    }
+
+    body[data-mode="light"] {
+      --bg: #f4f4f6;
+      --surface: rgba(255, 255, 255, 0.82);
+      --border: rgba(15, 23, 42, 0.14);
+      --silver: #18181b;
+      --text-muted: #52525b;
+      --nav-bg: rgba(255, 255, 255, 0.86);
+      --vignette-inner: rgba(244, 244, 246, 0.18);
+      --vignette-outer: rgba(244, 244, 246, 0.88);
     }
 
     * { box-sizing: border-box; }
@@ -86,20 +104,49 @@
       min-height: 100dvh;
       margin: 0;
       padding-bottom: var(--safe-bottom);
-      transition: background-color 0.45s ease;
+      transition: background-color 0.45s ease, color 0.35s ease;
       -webkit-text-size-adjust: 100%;
     }
 
+    body[data-mode="light"] .text-white { color: #111827 !important; }
+    body[data-mode="light"] .text-zinc-100,
+    body[data-mode="light"] .text-zinc-200 { color: #1f2937 !important; }
+    body[data-mode="light"] .text-zinc-300 { color: #374151 !important; }
+    body[data-mode="light"] .text-zinc-400,
+    body[data-mode="light"] .text-zinc-500 { color: #52525b !important; }
+    body[data-mode="light"] .nav-tab { color: #334155; }
+    body[data-mode="light"] .hero-gradient-text {
+      background: linear-gradient(118deg, #111827 5%, var(--accent) 56%, #78350f 96%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    body[data-mode="light"] footer {
+      background: rgba(255, 255, 255, 0.72) !important;
+      border-top-color: rgba(15, 23, 42, 0.12) !important;
+    }
+    body[data-mode="light"] #mobile-menu {
+      background: rgba(255, 255, 255, 0.95) !important;
+      border-top-color: rgba(15, 23, 42, 0.12) !important;
+    }
+
     /* =========================================================
-       4-LAYER 3D DEPTH STAGE
+       4-LAYER 3D DEPTH STAGE (SAU CHUYỂN ĐỘNG MẠNH HƠN TRƯỚC)
        ========================================================= */
     .depth-stage-4l {
       position: fixed;
-      inset: -6%;
+      inset: -14%;
       z-index: 0;
       pointer-events: none;
       overflow: hidden;
-      perspective: 1200px;
+      perspective: 1400px;
+      transform-style: preserve-3d;
+      animation: stage3DBreathe 11s ease-in-out infinite alternate;
+    }
+
+    @keyframes stage3DBreathe {
+      0% { transform: scale(1.01) rotate3d(0.4, -0.6, 0, 1.2deg); }
+      100% { transform: scale(1.05) rotate3d(-0.4, 0.6, 0, -1.2deg); }
     }
 
     .depth-layer {
@@ -110,18 +157,25 @@
       object-fit: cover;
       transform-origin: center center;
       will-change: transform, opacity, filter;
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    .depth-layer-vid { z-index: 1; opacity: 0.42; filter: saturate(1.12) contrast(1.05); animation: layerIntroVid 1.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
-    .depth-layer-3   { z-index: 3; opacity: 0.56; animation: layerIntroBack 1.35s cubic-bezier(0.16, 1, 0.3, 1) 0.14s both; }
+    .depth-layer-vid { z-index: 1; opacity: 0.44; filter: saturate(1.16) contrast(1.06); animation: layerIntroVid 1.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .depth-layer-4   { z-index: 2; opacity: 0.48; animation: layerIntroBack 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both; }
+    .depth-layer-3   { z-index: 3; opacity: 0.58; animation: layerIntroBack 1.35s cubic-bezier(0.16, 1, 0.3, 1) 0.16s both; }
     .depth-layer-2   { z-index: 5; opacity: 0.74; animation: layerIntroMid 1.25s cubic-bezier(0.16, 1, 0.3, 1) 0.28s both; }
     .depth-layer-1   { z-index: 6; opacity: 0.94; animation: layerIntroFront 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.42s both; }
 
-    @keyframes layerIntroVid   { 0% { opacity: 0; transform: scale(1.22); filter: blur(18px) brightness(0.4); } 100% { opacity: 0.42; transform: scale(1.08); } }
-    @keyframes layerIntroBack  { 0% { opacity: 0; transform: translate3d(0,36px,0) scale(1.16); filter: blur(14px) brightness(1.4); } 100% { opacity: 0.56; transform: translate3d(0,0,0) scale(1.06); } }
-    @keyframes layerIntroMid   { 0% { opacity: 0; transform: translate3d(0,52px,0) scale(1.18); filter: blur(12px); } 100% { opacity: 0.74; transform: translate3d(0,0,0) scale(1.05); } }
-    @keyframes layerIntroFront { 0% { opacity: 0; transform: translate3d(0,72px,0) scale(1.22); filter: blur(10px) brightness(1.65); } 100% { opacity: 0.94; transform: translate3d(0,0,0) scale(1.04); } }
+    body[data-mode="light"] .depth-layer-vid { opacity: 0.26; }
+    body[data-mode="light"] .depth-layer-4   { opacity: 0.30; }
+    body[data-mode="light"] .depth-layer-3   { opacity: 0.36; }
+    body[data-mode="light"] .depth-layer-2   { opacity: 0.50; }
+    body[data-mode="light"] .depth-layer-1   { opacity: 0.72; }
+
+    @keyframes layerIntroVid   { 0% { opacity: 0; transform: scale(1.24); filter: blur(18px) brightness(0.4); } 100% { opacity: 0.44; transform: scale(1.18); } }
+    @keyframes layerIntroBack  { 0% { opacity: 0; transform: translate3d(0,36px,0) scale(1.18); filter: blur(14px) brightness(1.35); } 100% { opacity: 0.58; transform: translate3d(0,0,0) scale(1.14); } }
+    @keyframes layerIntroMid   { 0% { opacity: 0; transform: translate3d(0,52px,0) scale(1.16); filter: blur(12px); } 100% { opacity: 0.74; transform: translate3d(0,0,0) scale(1.10); } }
+    @keyframes layerIntroFront { 0% { opacity: 0; transform: translate3d(0,72px,0) scale(1.14); filter: blur(10px) brightness(1.55); } 100% { opacity: 0.94; transform: translate3d(0,0,0) scale(1.06); } }
 
     /* =========================================================
        BĂNG PHIM 35MM UỐN LƯỢN (DESKTOP)
@@ -181,8 +235,9 @@
       .curved-ribbons-wrap { display: none !important; }
       .mobile-film-strip-section { display: block; }
       .depth-layer-vid { opacity: 0.28; }
-      .depth-layer-3   { opacity: 0.36; }
-      .depth-layer-2   { opacity: 0.52; }
+      .depth-layer-4   { opacity: 0.34; }
+      .depth-layer-3   { opacity: 0.42; }
+      .depth-layer-2   { opacity: 0.56; }
     }
 
     .mobile-film-viewport {
@@ -192,6 +247,10 @@
       border: 1px solid var(--border);
       background: rgba(6, 6, 8, 0.72);
       padding: 10px 0;
+    }
+
+    body[data-mode="light"] .mobile-film-viewport {
+      background: rgba(255, 255, 255, 0.76);
     }
 
     .mobile-film-track {
@@ -234,56 +293,64 @@
     body.effects-off .curved-ribbons-wrap,
     body.effects-off .curved-ribbon-svg { display: none !important; }
 
-    .cinema-vignette {
-      position: fixed; inset: 0; z-index: 2; pointer-events: none;
+
+    body[data-mode="light"] .cinema-vignette {
       background:
-        radial-gradient(circle at 50% 42%, rgba(7,7,9,0.08) 0%, rgba(7,7,9,0.68) 72%, rgba(7,7,9,0.95) 100%),
-        linear-gradient(180deg, rgba(7,7,9,0.52) 0%, rgba(7,7,9,0.06) 38%, rgba(7,7,9,0.78) 100%);
+        radial-gradient(circle at 50% 42%, rgba(255,255,255,0.24) 0%, rgba(244,244,246,0.62) 72%, var(--vignette-outer) 100%),
+        linear-gradient(180deg, rgba(255,255,255,0.48) 0%, rgba(255,255,255,0.08) 45%, rgba(244,244,246,0.82) 100%);
     }
 
     .content-layer { position: relative; z-index: 10; }
 
     .glass-card {
       background: var(--surface);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(18px) saturate(1.25);
+      -webkit-backdrop-filter: blur(18px) saturate(1.25);
       border: 1px solid var(--border);
-      box-shadow: 0 18px 44px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.12);
-      transition: transform 0.18s ease-out, border-color 0.3s ease, box-shadow 0.3s ease, background 0.4s ease;
+      box-shadow: 0 20px 48px rgba(0,0,0,0.42), inset 0 1px 0 rgba(255,255,255,0.16);
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, box-shadow 0.3s ease, background 0.4s ease;
       transform-style: preserve-3d;
       will-change: transform;
     }
 
     @media (hover: hover) {
-      .glass-card:hover { border-color: var(--accent); box-shadow: 0 24px 60px rgba(0,0,0,0.6), 0 0 26px var(--accent-soft); }
+      .glass-card:hover { border-color: var(--accent); box-shadow: 0 28px 66px rgba(0,0,0,0.58), 0 0 28px var(--accent-soft); }
     }
 
     .glass-nav {
-      background: color-mix(in srgb, var(--bg) 86%, transparent);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      background: var(--nav-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       border-bottom: 1px solid var(--border);
       padding-top: var(--safe-top);
+      transition: background 0.4s ease, border-color 0.35s ease;
     }
 
     .accent-text { color: var(--accent); }
-    .btn-accent { background: var(--accent); color: var(--accent-text); box-shadow: 0 0 22px var(--accent-soft); transition: transform 0.15s ease, filter 0.2s ease; }
-    .btn-accent:active { transform: scale(0.97); }
+    .btn-accent { background: var(--accent); color: var(--accent-text); box-shadow: 0 0 22px var(--accent-soft); transition: transform 0.16s ease, filter 0.2s ease; }
+    .btn-accent:active { transform: scale(0.96); }
 
-    .nav-tab { color: #d4d4d8; transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease; }
+    .nav-tab { color: #d4d4d8; transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease, transform 0.2s ease; }
     .nav-tab.active { color: var(--accent); background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
 
-    .tab-view { display: none; animation: viewFadeIn 0.34s cubic-bezier(0.22, 1, 0.36, 1); }
+    .tab-view { display: none; animation: view3DFadeIn 0.42s cubic-bezier(0.16, 1, 0.3, 1); transform-origin: center top; }
     .tab-view.active { display: block; }
-    @keyframes viewFadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes view3DFadeIn {
+      from { opacity: 0; transform: perspective(1000px) translate3d(0, 18px, -40px) rotateX(4deg); }
+      to { opacity: 1; transform: perspective(1000px) translate3d(0, 0, 0) rotateX(0deg); }
+    }
 
-    .tilt-inner { transform: translateZ(12px); }
+    .tilt-inner { transform: translateZ(18px); transform-style: preserve-3d; }
     .hero-gradient-text { background: linear-gradient(118deg, #ffffff 8%, var(--accent) 58%, #fff8dc 94%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
     .logo-gold-frame {
       position: relative; width: 485px; max-width: 100%; aspect-ratio: 485 / 202; overflow: hidden; background: #09090b;
       cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
       filter: drop-shadow(0 14px 28px rgba(212,175,55,0.32));
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @media (hover: hover) {
+      .logo-gold-frame:hover { transform: perspective(900px) rotateY(-6deg) rotateX(4deg) scale(1.02); }
     }
     .logo-gold-frame img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
     .logo-gold-frame::after {
@@ -375,11 +442,12 @@
     .filter-scroll::-webkit-scrollbar { display: none; }
   </style>
 </head>
-<body data-theme="default" data-active-tab="home" class="antialiased selection:bg-amber-400/30 selection:text-white">
+<body data-theme="default" data-mode="dark" data-active-tab="home" class="antialiased selection:bg-amber-400/30 selection:text-white">
 
-  <!-- 4 LAYER NỀN 3D -->
+  <!-- 4-LAYER 3D DEPTH STAGE (KHÔNG CÓ ỐNG KÍNH CAMERA) -->
   <div id="depth-stage-4l" class="depth-stage-4l" aria-hidden="true">
     <video id="layer-vid" class="depth-layer depth-layer-vid" src="./layer/layer_vid.mp4" autoplay muted loop playsinline preload="metadata"></video>
+    <img id="layer-4" class="depth-layer depth-layer-4" src="./layer/layer4.png" alt="" onerror="this.style.display='none'" />
     <img id="layer-3" class="depth-layer depth-layer-3" src="./layer/layer3.png" alt="" onerror="this.style.display='none'" />
     <img id="layer-2" class="depth-layer depth-layer-2" src="./layer/layer2.png" alt="" onerror="this.style.display='none'" />
     <img id="layer-1" class="depth-layer depth-layer-1" src="./layer/layer1.png" alt="" onerror="this.style.display='none'" />
@@ -468,6 +536,9 @@
       </nav>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button type="button" id="mode-toggle-btn" onclick="toggleLightDarkMode()" class="min-h-[38px] px-3 py-1.5 rounded-full border border-white/15 bg-black/55 text-xs text-zinc-200 hover:text-white font-medium">
+          Tối
+        </button>
         <button type="button" id="fx-toggle-btn" onclick="toggleEffects()" class="min-h-[38px] px-3 py-1.5 rounded-full border border-white/15 bg-black/55 text-xs text-zinc-200 hover:text-white">
           FX: Bật
         </button>
@@ -726,12 +797,14 @@ async function openGalleryByCode(rawCode, msgEl, onReady) {
   const IDB_STORE = 'albums';
   const SB_CFG_KEY = 'danghuy_supabase_cfg_v1';
   const THEME_KEY = 'danghuy_theme_v1';
+  const MODE_KEY = 'danghuy_mode_v1';
   const bc = ('BroadcastChannel' in window) ? new BroadcastChannel('danghuy_gallery_sync_v1') : null;
 
   const isMobileViewport = () => window.matchMedia('(max-width: 767px)').matches;
   const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   let currentThemeKey = 'default';
+  let currentMode = 'dark';
   let lastHeroTapTime = 0;
   let effectsEnabled = !prefersReducedMotion();
   let customerBgTimer = null;
@@ -751,6 +824,23 @@ async function openGalleryByCode(rawCode, msgEl, onReady) {
 
   function normCode(v) { return String(v || '').trim().toUpperCase().replace(/\s+/g, ''); }
   function escapeJsSingle(v) { return String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
+
+  function setColorMode(mode) {
+    currentMode = mode === 'light' ? 'light' : 'dark';
+    document.body.setAttribute('data-mode', currentMode);
+    const btn = document.getElementById('mode-toggle-btn');
+    if (btn) btn.textContent = currentMode === 'light' ? 'Sáng' : 'Tối';
+    if (scene && scene.fog) {
+      scene.fog.color.setHex(currentMode === 'light' ? 0xf4f4f6 : 0x070709);
+    }
+    try { localStorage.setItem(MODE_KEY, currentMode); } catch (_) {}
+  }
+
+  function toggleLightDarkMode() {
+    const next = currentMode === 'dark' ? 'light' : 'dark';
+    setColorMode(next);
+    showToast(next === 'light' ? 'Đã chuyển sang style Sáng' : 'Đã chuyển sang style Tối');
+  }
 
   function getSupabaseCfg() {
     const shared = window.DANGHUY_SUPABASE_CONFIG;
@@ -1146,8 +1236,6 @@ async function openGalleryByCode(rawCode, msgEl, onReady) {
     });
     if (goldLight) goldLight.color.setHex(cfg.accentHex);
     if (rimLight) rimLight.color.setHex(cfg.rimHex);
-    if (goldMat) goldMat.color.setHex(cfg.accentHex);
-    if (wireMat) wireMat.color.setHex(cfg.accentHex);
   }
 
   function cycleThemeWithLucky(event) {
@@ -1368,48 +1456,57 @@ async function openGalleryByCode(rawCode, msgEl, onReady) {
       card.dataset.tiltBound = '1';
       card.addEventListener('mousemove', e => {
         const r = card.getBoundingClientRect();
-        const rx = ((e.clientY - r.top - r.height / 2) / (r.height / 2)) * -5;
-        const ry = ((e.clientX - r.left - r.width / 2) / (r.width / 2)) * 5;
-        card.style.transform = `perspective(1000px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale3d(1.01, 1.01, 1.01)`;
+        const rx = ((e.clientY - r.top - r.height / 2) / (r.height / 2)) * -7;
+        const ry = ((e.clientX - r.left - r.width / 2) / (r.width / 2)) * 7;
+        card.style.transform = `perspective(1000px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translate3d(0, -4px, 12px) scale3d(1.015, 1.015, 1.015)`;
       });
-      card.addEventListener('mouseleave', () => { card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)'; });
+      card.addEventListener('mouseleave', () => { card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translate3d(0, 0, 0) scale3d(1, 1, 1)'; });
     });
   }
 
+  // Layer càng về sau (depth lớn hơn) càng dịch chuyển nhiều hơn layer phía trước
   const depthLayers4L = [
-    { el: document.getElementById('layer-vid'), depth: 6,  scale: 1.08 },
-    { el: document.getElementById('layer-3'),   depth: 14, scale: 1.06 },
-    { el: document.getElementById('layer-2'),   depth: 26, scale: 1.05 },
-    { el: document.getElementById('layer-1'),   depth: 42, scale: 1.04 }
+    { el: document.getElementById('layer-vid'), depth: 82, scale: 1.22 },
+    { el: document.getElementById('layer-4'),   depth: 64, scale: 1.18 },
+    { el: document.getElementById('layer-3'),   depth: 46, scale: 1.14 },
+    { el: document.getElementById('layer-2'),   depth: 28, scale: 1.10 },
+    { el: document.getElementById('layer-1'),   depth: 12, scale: 1.06 }
   ];
   let pTargetX = 0, pTargetY = 0, pCurX = 0, pCurY = 0;
   window.addEventListener('mousemove', (e) => {
     pTargetX = (e.clientX / window.innerWidth - 0.5) * 2;
     pTargetY = (e.clientY / window.innerHeight - 0.5) * 2;
   }, { passive: true });
+  window.addEventListener('touchmove', (e) => {
+    const t = e.touches && e.touches[0];
+    if (!t) return;
+    pTargetX = (t.clientX / window.innerWidth - 0.5) * 1.4;
+    pTargetY = (t.clientY / window.innerHeight - 0.5) * 1.4;
+  }, { passive: true });
   window.addEventListener('deviceorientation', (e) => {
-    if (isMobileViewport() || e.gamma == null || e.beta == null) return;
-    pTargetX = Math.max(-1, Math.min(1, e.gamma / 30));
-    pTargetY = Math.max(-1, Math.min(1, (e.beta - 45) / 30));
+    if (e.gamma == null || e.beta == null) return;
+    pTargetX = Math.max(-1, Math.min(1, e.gamma / 26));
+    pTargetY = Math.max(-1, Math.min(1, (e.beta - 45) / 26));
   }, { passive: true });
 
   (function tick4Layers() {
     requestAnimationFrame(tick4Layers);
     if (!effectsEnabled || document.hidden) return;
-    const factor = isMobileViewport() ? 0.3 : 1;
-    pCurX += (pTargetX - pCurX) * 0.06;
-    pCurY += (pTargetY - pCurY) * 0.06;
+    const factor = isMobileViewport() ? 0.58 : 1;
+    pCurX += (pTargetX - pCurX) * 0.08;
+    pCurY += (pTargetY - pCurY) * 0.08;
     for (const l of depthLayers4L) {
       if (!l.el) continue;
       const tx = (-pCurX * l.depth * factor).toFixed(2);
-      const ty = (-pCurY * l.depth * 0.65 * factor).toFixed(2);
-      const ry = (pCurX * (l.depth * 0.08) * factor).toFixed(2);
-      const rx = (-pCurY * (l.depth * 0.06) * factor).toFixed(2);
+      const ty = (-pCurY * l.depth * 0.72 * factor).toFixed(2);
+      const ry = (pCurX * (l.depth * 0.07) * factor).toFixed(2);
+      const rx = (-pCurY * (l.depth * 0.05) * factor).toFixed(2);
       l.el.style.transform = `translate3d(${tx}px, ${ty}px, 0) rotateX(${rx}deg) rotateY(${ry}deg) scale(${l.scale})`;
     }
   })();
 
-  let scene, camera, renderer, lensGroup, bokehGold, lensCoreMesh, goldLight, rimLight, goldMat, wireMat;
+  // Bokeh 3D nền (không có ống kính camera)
+  let scene, camera, renderer, bokehGold, goldLight, rimLight;
   let mouseX = 0, mouseY = 0, targetMouseX = 0, targetMouseY = 0;
 
   function createBokehTexture(innerColor, outerColor) {
@@ -1449,47 +1546,32 @@ async function openGalleryByCode(rawCode, msgEl, onReady) {
       const canvas = document.getElementById('bg-canvas');
       if (!canvas || typeof THREE === 'undefined') { startFallback2D(); return; }
       const mobile = isMobileViewport();
-      scene = new THREE.Scene(); scene.fog = new THREE.FogExp2(0x070709, 0.042);
+      scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(currentMode === 'light' ? 0xf4f4f6 : 0x070709, 0.038);
       camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 100);
       camera.position.z = mobile ? 13.5 : 11.5;
 
       renderer = new THREE.WebGLRenderer({ canvas, antialias: !mobile, alpha: true });
       renderer.setSize(window.innerWidth, window.innerHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 1.5));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.2 : 1.5));
 
       scene.add(new THREE.AmbientLight(0xffffff, 0.45));
-      goldLight = new THREE.PointLight(0xfacc15, 2.5, 32); goldLight.position.set(6, 5, 7); scene.add(goldLight);
-      rimLight = new THREE.PointLight(0x9ec5fe, 1.5, 32); rimLight.position.set(-7, -5, 4); scene.add(rimLight);
+      goldLight = new THREE.PointLight(0xfacc15, 2.2, 32); goldLight.position.set(6, 5, 7); scene.add(goldLight);
+      rimLight = new THREE.PointLight(0x9ec5fe, 1.4, 32); rimLight.position.set(-7, -5, 4); scene.add(rimLight);
 
-      lensGroup = new THREE.Group(); scene.add(lensGroup);
-      goldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.88, roughness: 0.24, transparent: true, opacity: 0.72 });
-      const darkRingMat = new THREE.MeshStandardMaterial({ color: 0x27272a, metalness: 0.9, roughness: 0.35 });
-      wireMat = new THREE.MeshBasicMaterial({ color: 0xfacc15, wireframe: true, transparent: true, opacity: 0.15 });
-
-      const lensGeo = new THREE.SphereGeometry(2.45, mobile ? 40 : 72, mobile ? 40 : 72); lensGeo.scale(1.0, 1.0, 0.24);
-      const lensShaderMat = new THREE.ShaderMaterial({
-        transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-        uniforms: { uTime: { value: 0 }, uAccent: { value: new THREE.Color(0xfacc15) }, uRim: { value: new THREE.Color(0x9ec5fe) } },
-        vertexShader: `varying vec3 vNormalW; varying vec3 vViewDir; void main() { vec4 worldPos = modelMatrix * vec4(position, 1.0); vNormalW = normalize(mat3(modelMatrix) * normal); vViewDir = normalize(cameraPosition - worldPos.xyz); gl_Position = projectionMatrix * viewMatrix * worldPos; }`,
-        fragmentShader: `uniform float uTime; uniform vec3 uAccent; uniform vec3 uRim; varying vec3 vNormalW; varying vec3 vViewDir; void main() { float ndotv = clamp(abs(dot(normalize(vNormalW), normalize(vViewDir))), 0.0, 1.0); float fresnel = pow(1.0 - ndotv, 2.6); float ringWave = 0.5 + 0.5 * sin(ndotv * 28.0 - uTime * 2.2); vec3 chroma = mix(uRim, uAccent, smoothstep(0.2, 0.9, fresnel)); float spec = pow(max(dot(reflect(-normalize(vec3(0.5, 0.7, 1.0)), normalize(vNormalW)), normalize(vViewDir)), 0.0), 36.0); vec3 col = chroma * (fresnel * 0.85 + ringWave * 0.08) + vec3(1.0, 0.96, 0.84) * spec * 0.9; float alpha = clamp(fresnel * 0.58 + spec * 0.55 + 0.04, 0.0, 0.85); gl_FragColor = vec4(col, alpha); }`
-      });
-      lensCoreMesh = new THREE.Mesh(lensGeo, lensShaderMat); lensGroup.add(lensCoreMesh);
-
-      lensGroup.add(new THREE.Mesh(new THREE.TorusGeometry(4.5, 0.07, 14, mobile ? 64 : 120), goldMat));
-      lensGroup.add(new THREE.Mesh(new THREE.TorusGeometry(4.95, 0.12, 8, mobile ? 48 : 80), wireMat));
-      const midRing = new THREE.Mesh(new THREE.TorusGeometry(3.5, 0.14, 14, mobile ? 56 : 100), darkRingMat); midRing.position.z = -0.35; lensGroup.add(midRing);
-      const innerRing = new THREE.Mesh(new THREE.TorusGeometry(2.65, 0.035, 10, mobile ? 48 : 90), goldMat); innerRing.position.z = 0.25; lensGroup.add(innerRing);
-
-      const particleCount = mobile ? 90 : 200;
+      const particleCount = mobile ? 75 : 180;
       const goldPos = new Float32Array(particleCount * 3);
       for (let i = 0; i < particleCount; i++) {
-        goldPos[i * 3] = (Math.random() - 0.5) * 34; goldPos[i * 3 + 1] = (Math.random() - 0.5) * 24; goldPos[i * 3 + 2] = (Math.random() - 0.5) * 22;
+        goldPos[i * 3] = (Math.random() - 0.5) * 36;
+        goldPos[i * 3 + 1] = (Math.random() - 0.5) * 26;
+        goldPos[i * 3 + 2] = (Math.random() - 0.5) * 24;
       }
       const goldGeo = new THREE.BufferGeometry();
       goldGeo.setAttribute('position', new THREE.BufferAttribute(goldPos, 3));
       bokehGold = new THREE.Points(goldGeo, new THREE.PointsMaterial({
-        size: mobile ? 0.46 : 0.58, map: createBokehTexture('rgba(255,228,130,0.95)', 'rgba(250,204,21,0.3)'),
-        transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.78
+        size: mobile ? 0.48 : 0.62,
+        map: createBokehTexture('rgba(255,228,130,0.95)', 'rgba(250,204,21,0.32)'),
+        transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.72
       }));
       scene.add(bokehGold);
 
@@ -1508,20 +1590,17 @@ async function openGalleryByCode(rawCode, msgEl, onReady) {
     if (!effectsEnabled || document.hidden || !renderer || !scene || !camera) return;
     const t = performance.now() * 0.0005;
     mouseX += (targetMouseX - mouseX) * 0.045; mouseY += (targetMouseY - mouseY) * 0.045;
-    if (lensGroup) { lensGroup.rotation.z = t * 0.2; lensGroup.rotation.x = Math.sin(t * 0.45) * 0.16 + mouseY * 0.25; lensGroup.rotation.y = Math.cos(t * 0.4) * 0.18 + mouseX * 0.32; }
-    if (lensCoreMesh && lensCoreMesh.material && lensCoreMesh.material.uniforms) {
-      lensCoreMesh.material.uniforms.uTime.value = performance.now() * 0.001;
-      const cfg = THEMES[currentThemeKey] || THEMES.default;
-      lensCoreMesh.material.uniforms.uAccent.value.setHex(cfg.accentHex);
-      lensCoreMesh.material.uniforms.uRim.value.setHex(cfg.rimHex);
+    if (bokehGold) {
+      bokehGold.rotation.y = t * 0.065 + mouseX * 0.18;
+      bokehGold.rotation.x = Math.sin(t * 0.5) * 0.08 + mouseY * 0.14;
     }
-    if (bokehGold) { bokehGold.rotation.y = t * 0.055 + mouseX * 0.1; bokehGold.rotation.x = mouseY * 0.07; }
     renderer.render(scene, camera);
   }
 
   window.addEventListener('storage', (e) => {
     if (e.key === BRIDGE_KEY || e.key === LOCAL_KEY) syncFromSharedSources();
     if (e.key === THEME_KEY && e.newValue) setTheme(e.newValue);
+    if (e.key === MODE_KEY && e.newValue) setColorMode(e.newValue);
   });
   if (bc) {
     bc.addEventListener('message', (ev) => {
@@ -1534,6 +1613,8 @@ async function openGalleryByCode(rawCode, msgEl, onReady) {
   document.addEventListener('DOMContentLoaded', async () => {
     const savedTheme = localStorage.getItem(THEME_KEY);
     if (savedTheme && THEMES[savedTheme]) setTheme(savedTheme);
+    const savedMode = localStorage.getItem(MODE_KEY);
+    if (savedMode) setColorMode(savedMode);
     syncEffectsUI();
     await syncFromSharedSources();
     initTiltCards();
