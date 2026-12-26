@@ -125,28 +125,79 @@
       background: rgba(255, 255, 255, 0.72) !important;
       border-top-color: rgba(15, 23, 42, 0.12) !important;
     }
+    /* Sửa lỗi gradient + dấu tiếng Việt cho chữ "ĐẶNG VĂN HUY" ở Trang chủ */
+    #tab-home h1.hero-gradient-text {
+      background: none !important;
+      -webkit-background-clip: initial !important;
+      background-clip: initial !important;
+      color: transparent !important;
+      line-height: 1.18 !important;
+      overflow: visible;
+    }
+
+    #tab-home h1.hero-gradient-text .fly-char {
+      background: linear-gradient(118deg, #ffffff 8%, var(--accent) 58%, #fff8dc 94%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      padding-bottom: 0.08em;
+    }
+
+    body[data-mode="light"] #tab-home h1.hero-gradient-text .fly-char {
+      background: linear-gradient(118deg, #111827 5%, var(--accent) 56%, #78350f 96%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
     body[data-mode="light"] #mobile-menu {
       background: rgba(255, 255, 255, 0.95) !important;
       border-top-color: rgba(15, 23, 42, 0.12) !important;
     }
 
     /* =========================================================
-       4-LAYER 3D DEPTH STAGE (SAU CHUYỂN ĐỘNG MẠNH HƠN TRƯỚC)
+       HIỆU ỨNG CHỮ BAY VÀO 3D (INTRO + TRANG CHỦ)
+       ========================================================= */
+    .fly-char {
+      display: inline-block;
+      opacity: 0;
+      will-change: transform, opacity, filter;
+      animation: charFlyIn3D 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation-delay: var(--d, 0s);
+    }
+    .fly-space {
+      display: inline-block;
+      width: 0.28em;
+    }
+    @keyframes charFlyIn3D {
+      0% {
+        opacity: 0;
+        transform: translate3d(var(--fx, 0px), var(--fy, 42px), 120px) scale(1.24) rotate(var(--fr, 0deg));
+        filter: blur(7px);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+        filter: blur(0);
+      }
+    }
+    body.effects-off .fly-char {
+      opacity: 1;
+      animation: none;
+      filter: none;
+      transform: none;
+    }
+
+    /* =========================================================
+       4-LAYER 3D DEPTH STAGE (LỚP CHỒNG LỚP CÓ TRƯỜNG SÂU)
        ========================================================= */
     .depth-stage-4l {
       position: fixed;
-      inset: -14%;
+      inset: -16%;
       z-index: 0;
       pointer-events: none;
       overflow: hidden;
       perspective: 1400px;
       transform-style: preserve-3d;
-      animation: stage3DBreathe 11s ease-in-out infinite alternate;
-    }
-
-    @keyframes stage3DBreathe {
-      0% { transform: scale(1.01) rotate3d(0.4, -0.6, 0, 1.2deg); }
-      100% { transform: scale(1.05) rotate3d(-0.4, 0.6, 0, -1.2deg); }
     }
 
     .depth-layer {
@@ -157,25 +208,31 @@
       object-fit: cover;
       transform-origin: center center;
       will-change: transform, opacity, filter;
-      transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1);
+      backface-visibility: hidden;
     }
 
-    .depth-layer-vid { z-index: 1; opacity: 0.44; filter: saturate(1.16) contrast(1.06); animation: layerIntroVid 1.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
-    .depth-layer-4   { z-index: 2; opacity: 0.48; animation: layerIntroBack 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both; }
-    .depth-layer-3   { z-index: 3; opacity: 0.58; animation: layerIntroBack 1.35s cubic-bezier(0.16, 1, 0.3, 1) 0.16s both; }
-    .depth-layer-2   { z-index: 5; opacity: 0.74; animation: layerIntroMid 1.25s cubic-bezier(0.16, 1, 0.3, 1) 0.28s both; }
-    .depth-layer-1   { z-index: 6; opacity: 0.94; animation: layerIntroFront 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.42s both; }
+    .depth-layer-vid { z-index: 1; opacity: 0.42; filter: saturate(1.14) contrast(1.06); }
+    .depth-layer-4   { z-index: 2; opacity: 0.48; }
+    .depth-layer-3   { z-index: 3; opacity: 0.58; }
+    .depth-layer-2   { z-index: 5; opacity: 0.74; }
+    .depth-layer-1   { z-index: 6; opacity: 0.94; }
 
-    body[data-mode="light"] .depth-layer-vid { opacity: 0.26; }
+    body[data-mode="light"] .depth-layer-vid { opacity: 0.24; }
     body[data-mode="light"] .depth-layer-4   { opacity: 0.30; }
     body[data-mode="light"] .depth-layer-3   { opacity: 0.36; }
     body[data-mode="light"] .depth-layer-2   { opacity: 0.50; }
     body[data-mode="light"] .depth-layer-1   { opacity: 0.72; }
 
-    @keyframes layerIntroVid   { 0% { opacity: 0; transform: scale(1.24); filter: blur(18px) brightness(0.4); } 100% { opacity: 0.44; transform: scale(1.18); } }
-    @keyframes layerIntroBack  { 0% { opacity: 0; transform: translate3d(0,36px,0) scale(1.18); filter: blur(14px) brightness(1.35); } 100% { opacity: 0.58; transform: translate3d(0,0,0) scale(1.14); } }
-    @keyframes layerIntroMid   { 0% { opacity: 0; transform: translate3d(0,52px,0) scale(1.16); filter: blur(12px); } 100% { opacity: 0.74; transform: translate3d(0,0,0) scale(1.10); } }
-    @keyframes layerIntroFront { 0% { opacity: 0; transform: translate3d(0,72px,0) scale(1.14); filter: blur(10px) brightness(1.55); } 100% { opacity: 0.94; transform: translate3d(0,0,0) scale(1.06); } }
+    /* Scroll reveal */
+    .scroll-reveal {
+      opacity: 0;
+      transform: perspective(1000px) translate3d(0, 28px, -24px) rotateX(4deg);
+      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .scroll-reveal.is-revealed {
+      opacity: 1;
+      transform: perspective(1000px) translate3d(0, 0, 0) rotateX(0deg);
+    }
 
     /* =========================================================
        BĂNG PHIM 35MM UỐN LƯỢN (DESKTOP)
@@ -293,6 +350,15 @@
     body.effects-off .curved-ribbons-wrap,
     body.effects-off .curved-ribbon-svg { display: none !important; }
 
+    .cinema-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 42%, var(--vignette-inner) 0%, rgba(7,7,9,0.52) 72%, var(--vignette-outer) 100%),
+        linear-gradient(180deg, rgba(7,7,9,0.45) 0%, rgba(7,7,9,0.06) 45%, rgba(7,7,9,0.82) 100%);
+    }
 
     body[data-mode="light"] .cinema-vignette {
       background:
@@ -346,23 +412,23 @@
     .logo-gold-frame {
       position: relative; width: 485px; max-width: 100%; aspect-ratio: 485 / 202; overflow: hidden; background: #09090b;
       cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
-      filter: drop-shadow(0 14px 28px rgba(212,175,55,0.32));
+      border: 1px solid color-mix(in srgb, var(--accent) 32%, rgba(255,255,255,0.12));
+      box-shadow: 0 14px 32px rgba(0,0,0,0.45), 0 0 24px var(--accent-soft);
       transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
     }
     @media (hover: hover) {
-      .logo-gold-frame:hover { transform: perspective(900px) rotateY(-6deg) rotateX(4deg) scale(1.02); }
+      .logo-gold-frame:hover { transform: perspective(900px) rotateY(-5deg) rotateX(3deg) scale(1.02); }
     }
     .logo-gold-frame img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
     .logo-gold-frame::after {
       content: ""; position: absolute; inset: 0; pointer-events: none;
-      background: linear-gradient(125deg, rgba(255,240,168,0.42) 0%, rgba(212,175,55,0.14) 35%, rgba(180,132,24,0.28) 100%);
-      mix-blend-mode: screen;
+      background: linear-gradient(125deg, rgba(255,245,200,0.22) 0%, transparent 55%, color-mix(in srgb, var(--accent) 18%, transparent) 100%);
     }
 
     .logo-gold-frame.lucky-pulse { animation: luckyGoldPulse 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
     @keyframes luckyGoldPulse {
-      0% { transform: scale(0.95); filter: brightness(1.5); }
-      50% { transform: scale(1.04); filter: brightness(1.25); }
+      0% { transform: scale(0.96); filter: brightness(1.35); }
+      50% { transform: scale(1.03); filter: brightness(1.18); }
       100% { transform: scale(1); }
     }
 
@@ -440,11 +506,62 @@
 
     .filter-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
     .filter-scroll::-webkit-scrollbar { display: none; }
+
+    /* =========================================================
+       3 CHẾ ĐỘ XEM PORTFOLIO: CHUẨN / 3D / MẶT PHẲNG TRẢI DÀI
+       ========================================================= */
+    #portfolio-grid.view-standard {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 1rem;
+    }
+    @media (min-width: 640px) {
+      #portfolio-grid.view-standard { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+    }
+    @media (min-width: 1024px) {
+      #portfolio-grid.view-standard { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    #portfolio-grid.view-3d {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 1.5rem;
+      perspective: 1500px;
+    }
+    @media (min-width: 640px) {
+      #portfolio-grid.view-3d { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1024px) {
+      #portfolio-grid.view-3d { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    #portfolio-grid.view-3d .portfolio-card {
+      box-shadow: 0 26px 56px rgba(0,0,0,0.58), 0 0 22px var(--accent-soft);
+    }
+    @media (hover: hover) {
+      #portfolio-grid.view-3d .portfolio-card:hover {
+        transform: perspective(1200px) rotateY(-7deg) rotateX(5deg) translate3d(0, -10px, 34px);
+      }
+    }
+
+    #portfolio-grid.view-flat-pan {
+      display: flex;
+      flex-direction: row;
+      gap: 1.15rem;
+      overflow-x: auto;
+      padding: 0.75rem 0.25rem 1.5rem;
+      scroll-snap-type: x proximity;
+      -webkit-overflow-scrolling: touch;
+    }
+    #portfolio-grid.view-flat-pan .portfolio-card {
+      flex: 0 0 min(82vw, 410px);
+      scroll-snap-align: start;
+      transform: none !important;
+    }
   </style>
 </head>
 <body data-theme="default" data-mode="dark" data-active-tab="home" class="antialiased selection:bg-amber-400/30 selection:text-white">
 
-  <!-- 4-LAYER 3D DEPTH STAGE (KHÔNG CÓ ỐNG KÍNH CAMERA) -->
+  <!-- 4-LAYER 3D DEPTH STAGE -->
   <div id="depth-stage-4l" class="depth-stage-4l" aria-hidden="true">
     <video id="layer-vid" class="depth-layer depth-layer-vid" src="./layer/layer_vid.mp4" autoplay muted loop playsinline preload="metadata"></video>
     <img id="layer-4" class="depth-layer depth-layer-4" src="./layer/layer4.png" alt="" onerror="this.style.display='none'" />
@@ -467,8 +584,8 @@
       </div>
 
       <div class="space-y-1">
-        <h2 class="font-serif text-2xl sm:text-3xl text-white font-semibold tracking-wide">ĐẶNG VĂN HUY</h2>
-        <p class="text-[11px] sm:text-sm tracking-[0.2em] uppercase text-zinc-400">Photographer &nbsp;|&nbsp; Visual Storyteller</p>
+        <h2 data-fly-text class="font-serif text-2xl sm:text-3xl text-white font-semibold tracking-wide">ĐẶNG VĂN HUY</h2>
+        <p data-fly-text class="text-[11px] sm:text-sm tracking-[0.2em] uppercase text-zinc-400">Photographer | Visual Storyteller</p>
       </div>
 
       <div class="intro-progress-track" aria-hidden="true">
@@ -484,11 +601,46 @@
   <script src="./config.js"></script>
   <script>
     (function () {
+      function runFlyLettersInContainer(root) {
+        if (!root) return;
+        const targets = root.querySelectorAll('[data-fly-text]');
+        targets.forEach((el, groupIdx) => {
+          if (!el.dataset.rawText) el.dataset.rawText = el.textContent.trim();
+          const text = el.dataset.rawText;
+          el.innerHTML = '';
+          let i = 0;
+          for (const ch of text) {
+            if (ch === ' ') {
+              const sp = document.createElement('span');
+              sp.className = 'fly-space';
+              sp.innerHTML = '&nbsp;';
+              el.appendChild(sp);
+              continue;
+            }
+            const span = document.createElement('span');
+            span.className = 'fly-char';
+            span.textContent = ch;
+            const angle = Math.random() * Math.PI * 2;
+            const dist = 36 + Math.random() * 68;
+            span.style.setProperty('--fx', (Math.cos(angle) * dist).toFixed(1) + 'px');
+            span.style.setProperty('--fy', (Math.sin(angle) * dist + 18).toFixed(1) + 'px');
+            span.style.setProperty('--fr', ((Math.random() - 0.5) * 28).toFixed(1) + 'deg');
+            span.style.setProperty('--d', (groupIdx * 0.14 + i * 0.032).toFixed(3) + 's');
+            el.appendChild(span);
+            i++;
+          }
+        });
+      }
+      window.__runFlyLettersInContainer = runFlyLettersInContainer;
+      runFlyLettersInContainer(document.getElementById('intro-overlay'));
+
       var dismissed = false;
       function dismissIntro() {
         if (dismissed) return;
         dismissed = true;
         var overlay = document.getElementById('intro-overlay');
+        if (window.__replayHomeDepthIntro) window.__replayHomeDepthIntro();
+        runFlyLettersInContainer(document.getElementById('tab-home'));
         if (!overlay) return;
         overlay.classList.add('intro-hidden');
         setTimeout(function () { overlay.style.display = 'none'; }, 700);
@@ -573,11 +725,11 @@
         <div class="lg:col-span-6 text-center lg:text-left space-y-4 sm:space-y-5 relative z-10">
           <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-white/15 bg-black/50 backdrop-blur-md">
             <span class="w-2 h-2 rounded-full animate-pulse" style="background: var(--accent);"></span>
-            <span class="text-[11px] sm:text-sm tracking-[0.16em] sm:tracking-[0.2em] uppercase accent-text font-medium">Photographer &nbsp;|&nbsp; Visual Storyteller</span>
+            <span data-fly-text class="text-[11px] sm:text-sm tracking-[0.16em] sm:tracking-[0.2em] uppercase accent-text font-medium">Photographer | Visual Storyteller</span>
           </div>
 
-          <h1 class="font-serif text-3xl sm:text-6xl font-bold leading-[1.08] hero-gradient-text">ĐẶNG VĂN HUY</h1>
-          <p class="font-serif italic text-lg sm:text-2xl text-zinc-100/95">“Lưu giữ khoảnh khắc, kể chuyện bằng hình ảnh.”</p>
+          <h1 data-fly-text class="font-serif text-3xl sm:text-6xl font-bold leading-[1.08] hero-gradient-text">ĐẶNG VĂN HUY</h1>
+          <p data-fly-text class="font-serif italic text-lg sm:text-2xl text-zinc-100/95">“Lưu giữ khoảnh khắc, kể chuyện bằng hình ảnh.”</p>
           <p class="max-w-2xl mx-auto lg:mx-0 text-sm sm:text-base text-zinc-300/90 font-light leading-relaxed">
             Tôi là Đặng Văn Huy, một người yêu nhiếp ảnh và đam mê kể chuyện bằng hình ảnh. Tôi tìm kiếm vẻ đẹp trong ánh sáng, màu sắc và những khoảnh khắc đời thường, để biến mỗi khung hình thành một kỷ niệm có thể lưu giữ lâu dài.
           </p>
@@ -607,7 +759,7 @@
         </svg>
       </div>
 
-      <div class="glass-card rounded-3xl p-5 sm:p-12 tilt-card" data-tilt>
+      <div class="glass-card rounded-3xl p-5 sm:p-12 tilt-card scroll-reveal" data-tilt>
         <div class="tilt-inner max-w-4xl">
           <div class="flex items-center gap-3 mb-3 sm:mb-4">
             <span class="h-px w-8 sm:w-10" style="background: var(--accent);"></span>
@@ -621,25 +773,25 @@
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-        <article class="glass-card rounded-3xl p-5 sm:p-7 tilt-card" data-tilt>
+        <article class="glass-card rounded-3xl p-5 sm:p-7 tilt-card scroll-reveal" data-tilt>
           <div class="tilt-inner">
             <h3 class="font-serif text-xl sm:text-2xl text-white font-semibold mb-2">Lĩnh vực quan tâm</h3>
             <p class="text-sm sm:text-base text-zinc-300 font-light leading-relaxed">Chân dung, đời sống, thiên nhiên và khoảnh khắc thường ngày.</p>
           </div>
         </article>
-        <article class="glass-card rounded-3xl p-5 sm:p-7 tilt-card" data-tilt>
+        <article class="glass-card rounded-3xl p-5 sm:p-7 tilt-card scroll-reveal" data-tilt>
           <div class="tilt-inner">
             <h3 class="font-serif text-xl sm:text-2xl text-white font-semibold mb-2">Phong cách</h3>
             <p class="text-sm sm:text-base text-zinc-300 font-light leading-relaxed">Tự nhiên, điện ảnh, giàu cảm xúc.</p>
           </div>
         </article>
-        <article class="glass-card rounded-3xl p-5 sm:p-7 tilt-card" data-tilt>
+        <article class="glass-card rounded-3xl p-5 sm:p-7 tilt-card scroll-reveal" data-tilt>
           <div class="tilt-inner">
             <h3 class="font-serif text-xl sm:text-2xl text-white font-semibold mb-2">Định hướng</h3>
             <p class="text-sm sm:text-base text-zinc-300 font-light leading-relaxed">Hướng đến hình ảnh tự nhiên, có chiều sâu; không ngừng học hỏi, thử nghiệm cách chụp, ánh sáng, bố cục và hậu kỳ.</p>
           </div>
         </article>
-        <article class="glass-card rounded-3xl p-5 sm:p-7 tilt-card" data-tilt>
+        <article class="glass-card rounded-3xl p-5 sm:p-7 tilt-card scroll-reveal" data-tilt>
           <div class="tilt-inner">
             <h3 class="font-serif text-xl sm:text-2xl text-white font-semibold mb-2">Điều tôi theo đuổi</h3>
             <p class="text-sm sm:text-base text-zinc-300 font-light leading-relaxed">Một bức ảnh giá trị không chỉ ở kỹ thuật mà ở cảm xúc nó truyền tải — chỉn chu, chân thật và ý nghĩa với người trong khung hình.</p>
@@ -647,7 +799,7 @@
         </article>
       </div>
 
-      <div class="glass-card rounded-3xl p-5 sm:p-8 flex flex-col sm:flex-row items-center gap-5 sm:gap-6">
+      <div class="glass-card rounded-3xl p-5 sm:p-8 flex flex-col sm:flex-row items-center gap-5 sm:gap-6 scroll-reveal">
         <img src="5.png" alt="Tài nguyên 5.png" onerror="this.onerror=null;this.src='https://placehold.co/240x150/09090b/facc15?text=5.png';" class="w-full sm:w-56 aspect-[16/10] object-cover border border-white/15 bg-black rounded-xl" />
         <div class="space-y-1 text-center sm:text-left">
           <p class="font-serif italic text-base sm:text-xl text-zinc-100">“Làm khoa học kỹ thuật và chụp ảnh cũng như Messi xử lý bóng: thông số, ánh sáng và thuật toán mở ra khung hình, nhưng trực giác và khoảnh khắc quyết định mới tạo nên cú sút để đời”</p>
@@ -656,7 +808,7 @@
       </div>
 
       <!-- Dải phim 35mm chạy ngang thẳng hàng ở dưới (Mobile) -->
-      <section class="mobile-film-strip-section space-y-2.5" aria-label="Dải phim 35mm chạy ngang">
+      <section class="mobile-film-strip-section space-y-2.5 scroll-reveal" aria-label="Dải phim 35mm chạy ngang">
         <div class="flex items-center justify-between px-1">
           <span class="text-[11px] tracking-[0.2em] uppercase accent-text font-semibold">35mm Film Strip</span>
           <button type="button" onclick="switchTab('portfolio')" class="text-xs text-zinc-300 underline">Xem tất cả</button>
@@ -674,15 +826,22 @@
           <span class="text-xs tracking-[0.24em] uppercase accent-text font-semibold block mb-1.5">Portfolio</span>
           <h2 class="font-serif text-2xl sm:text-4xl text-white font-semibold">Những khung hình được chọn lọc</h2>
         </div>
-        <div id="portfolio-filters" class="filter-scroll flex gap-2 pb-1">
-          <button type="button" onclick="filterPortfolio('Tất cả')" class="filter-btn active shrink-0 min-h-[38px] px-4 py-1.5 rounded-full text-xs font-medium border border-white/15 btn-accent">Tất cả</button>
-          <button type="button" onclick="filterPortfolio('Chân dung')" class="filter-btn shrink-0 min-h-[38px] px-4 py-1.5 rounded-full text-xs font-medium border border-white/15 bg-black/45 text-zinc-300 hover:text-white">Chân dung</button>
-          <button type="button" onclick="filterPortfolio('Nàng thơ')" class="filter-btn shrink-0 min-h-[38px] px-4 py-1.5 rounded-full text-xs font-medium border border-white/15 bg-black/45 text-zinc-300 hover:text-white">Nàng thơ</button>
-          <button type="button" onclick="filterPortfolio('Đời sống')" class="filter-btn shrink-0 min-h-[38px] px-4 py-1.5 rounded-full text-xs font-medium border border-white/15 bg-black/45 text-zinc-300 hover:text-white">Đời sống</button>
-          <button type="button" onclick="filterPortfolio('Thiên nhiên')" class="filter-btn shrink-0 min-h-[38px] px-4 py-1.5 rounded-full text-xs font-medium border border-white/15 bg-black/45 text-zinc-300 hover:text-white">Thiên nhiên</button>
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
+          <div id="portfolio-view-modes" class="inline-flex items-center gap-1 p-1 rounded-full border border-white/15 bg-black/45 w-fit">
+            <button type="button" data-view="standard" onclick="setPortfolioView('standard')" class="view-btn active min-h-[34px] px-3.5 py-1 rounded-full text-xs font-medium btn-accent">Chuẩn</button>
+            <button type="button" data-view="3d" onclick="setPortfolioView('3d')" class="view-btn min-h-[34px] px-3.5 py-1 rounded-full text-xs font-medium text-zinc-300 hover:text-white">3D</button>
+            <button type="button" data-view="flat-pan" onclick="setPortfolioView('flat-pan')" class="view-btn min-h-[34px] px-3.5 py-1 rounded-full text-xs font-medium text-zinc-300 hover:text-white">Mặt phẳng trải dài</button>
+          </div>
+          <div id="portfolio-filters" class="filter-scroll flex gap-2 pb-1">
+            <button type="button" onclick="filterPortfolio('Tất cả')" class="filter-btn active shrink-0 min-h-[38px] px-4 py-1.5 rounded-full text-xs font-medium border border-white/15 btn-accent">Tất cả</button>
+            <button type="button" onclick="filterPortfolio('Chân dung')" class="filter-btn shrink-0 min-h-[38px] px-4 py-1.5 rounded-full text-xs font-medium border border-white/15 bg-black/45 text-zinc-300 hover:text-white">Chân dung</button>
+            <button type="button" onclick="filterPortfolio('Nàng thơ')" class="filter-btn shrink-0 min-h-[38px] px-4 py-1.5 rounded-full text-xs font-medium border border-white/15 bg-black/45 text-zinc-300 hover:text-white">Nàng thơ</button>
+            <button type="button" onclick="filterPortfolio('Đời sống')" class="filter-btn shrink-0 min-h-[38px] px-4 py-1.5 rounded-full text-xs font-medium border border-white/15 bg-black/45 text-zinc-300 hover:text-white">Đời sống</button>
+            <button type="button" onclick="filterPortfolio('Thiên nhiên')" class="filter-btn shrink-0 min-h-[38px] px-4 py-1.5 rounded-full text-xs font-medium border border-white/15 bg-black/45 text-zinc-300 hover:text-white">Thiên nhiên</button>
+          </div>
         </div>
       </div>
-      <div id="portfolio-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6"></div>
+      <div id="portfolio-grid" class="view-standard"></div>
     </section>
 
     <!-- TAB 3: BỘ ẢNH CỦA TÔI -->
@@ -759,868 +918,946 @@
   </footer>
 
   <script>
-async function openGalleryByCode(rawCode, msgEl, onReady) {
-  const CFG = window.DANGHUY_SUPABASE_CONFIG || {};
-  const baseUrl = String(CFG.url || '').replace(/\/+$/, '');
-  const key = String(CFG.anonKey || '');
-  const table = CFG.table || 'galleries';
-  const code = String(rawCode || '').trim().toUpperCase().replace(/\s+/g, '');
+  async function openGalleryByCode(rawCode, msgEl, onReady) {
+    const CFG = window.DANGHUY_SUPABASE_CONFIG || {};
+    const baseUrl = String(CFG.url || '').replace(/\/+$/, '');
+    const key = String(CFG.anonKey || '');
+    const table = CFG.table || 'galleries';
+    const code = String(rawCode || '').trim().toUpperCase().replace(/\s+/g, '');
 
-  if (!code) { if (msgEl) msgEl.textContent = 'Nhập mã truy cập.'; return; }
-  if (msgEl) msgEl.textContent = 'Đang tải...';
+    if (!code) { if (msgEl) msgEl.textContent = 'Nhập mã truy cập.'; return; }
+    if (!baseUrl || !key) { if (msgEl) msgEl.textContent = 'Chưa cấu hình Supabase.'; return; }
+    if (msgEl) msgEl.textContent = 'Đang tải...';
 
-  const res = await fetch(
-    `${baseUrl}/rest/v1/${table}?code=eq.${encodeURIComponent(code)}&select=id,code,title,category,date,status,desc,img,photos,code_locked&limit=1`,
-    { headers: { apikey: key, Authorization: `Bearer ${key}` } }
-  );
-  if (!res.ok) { if (msgEl) msgEl.textContent = `Lỗi máy chủ (${res.status}).`; return; }
+    const res = await fetch(
+      `${baseUrl}/rest/v1/${table}?code=eq.${encodeURIComponent(code)}&select=id,code,title,category,date,status,desc,img,photos,code_locked&limit=1`,
+      { headers: { apikey: key, Authorization: `Bearer ${key}` } }
+    );
+    if (!res.ok) { if (msgEl) msgEl.textContent = `Lỗi máy chủ (${res.status}).`; return; }
 
-  const [row] = await res.json();
-  if (!row) { if (msgEl) msgEl.textContent = 'Mã truy cập không hợp lệ.'; return; }
-  if (row.code_locked) { if (msgEl) msgEl.textContent = 'Mã đang bị khóa.'; return; }
+    const [row] = await res.json();
+    if (!row) { if (msgEl) msgEl.textContent = 'Mã truy cập không hợp lệ.'; return; }
+    if (row.code_locked) { if (msgEl) msgEl.textContent = 'Mã đang bị khóa.'; return; }
 
-  if (msgEl) msgEl.textContent = '';
-  onReady({ ...row, photos: Array.isArray(row.photos) ? row.photos : [] });
-}
-</script>
-<script>
-  const THEMES = {
-    default: { logo: '1.png', banner: '1.png', accentHex: 0xfacc15, rimHex: 0x9ec5fe, sparkColors: ['#facc15', '#fef08a', '#ffffff', '#f59e0b'] },
-    noel:    { logo: '2.png', banner: '2.png', accentHex: 0xe11d48, rimHex: 0x34d399, sparkColors: ['#e11d48', '#fb7185', '#ffffff', '#34d399'] },
-    dalat:   { logo: '3.png', banner: '3.png', accentHex: 0xd97706, rimHex: 0x2dd4bf, sparkColors: ['#d97706', '#fbbf24', '#ffffff', '#2dd4bf'] },
-    tet:     { logo: '4.png', banner: '4.png', accentHex: 0xfbbf24, rimHex: 0xef4444, sparkColors: ['#fbbf24', '#ef4444', '#fef08a', '#ffffff'] }
-  };
-  const THEME_ORDER = ['default', 'noel', 'dalat', 'tet'];
-  const BRIDGE_KEY = 'danghuy_shared_galleries_v1';
-  const LOCAL_KEY = 'danghuy_albums_local_v1';
-  const IDB_NAME = 'danghuy_gallery_idb_v1';
-  const IDB_STORE = 'albums';
-  const SB_CFG_KEY = 'danghuy_supabase_cfg_v1';
-  const THEME_KEY = 'danghuy_theme_v1';
-  const MODE_KEY = 'danghuy_mode_v1';
-  const bc = ('BroadcastChannel' in window) ? new BroadcastChannel('danghuy_gallery_sync_v1') : null;
-
-  const isMobileViewport = () => window.matchMedia('(max-width: 767px)').matches;
-  const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  let currentThemeKey = 'default';
-  let currentMode = 'dark';
-  let lastHeroTapTime = 0;
-  let effectsEnabled = !prefersReducedMotion();
-  let customerBgTimer = null;
-  let homeAmbientTimer = null;
-  let homeAmbientFadeTimer = null;
-  let activeCategory = 'Tất cả';
-  const customerPhotoMap = new Map();
-
-  let galleries = [
-    { id: 1, title: 'Nắng sớm cao nguyên', category: 'Thiên nhiên', date: '2026-10-15', img: 'photo1.jpg', code: 'DALAT2026', status: 'public', desc: 'Ánh nắng xuyên qua rừng thông sáng sớm.', fav: false },
-    { id: 2, title: 'Sắc xuân đoàn viên', category: 'Đời sống', date: '2026-01-20', img: 'photo2.jpg', code: 'TET2026', status: 'public', desc: 'Khoảnh khắc ấm áp ngày Tết cổ truyền.', fav: false },
-    { id: 3, title: 'Chân dung Nàng thơ', category: 'Nàng thơ', date: '2026-09-12', img: 'photo3.jpg', code: 'MUSE2026', status: 'public', desc: 'Tự nhiên, mềm mại và giàu cảm xúc điện ảnh.', fav: false },
-    { id: 4, title: 'Đêm Giáng Sinh lung linh', category: 'Chân dung', date: '2026-12-20', img: 'photo4.jpg', code: 'NOEL2026', status: 'public', desc: 'Ánh đèn bokeh ấm áp mùa lễ hội.', fav: false },
-    { id: 5, title: 'Góc phố bình yên', category: 'Đời sống', date: '2026-08-05', img: 'photo5.jpg', code: 'STREET26', status: 'public', desc: 'Những khoảnh khắc đời thường giản dị.', fav: false },
-    { id: 6, title: 'Concept Studio riêng', category: 'Chân dung', date: '2026-11-02', img: 'photo6.jpg', code: 'STUDIO26', status: 'link', desc: 'Chỉ xem qua đường dẫn/mã QR được cấp quyền.', fav: false }
-  ];
-
-  function normCode(v) { return String(v || '').trim().toUpperCase().replace(/\s+/g, ''); }
-  function escapeJsSingle(v) { return String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
-
-  function setColorMode(mode) {
-    currentMode = mode === 'light' ? 'light' : 'dark';
-    document.body.setAttribute('data-mode', currentMode);
-    const btn = document.getElementById('mode-toggle-btn');
-    if (btn) btn.textContent = currentMode === 'light' ? 'Sáng' : 'Tối';
-    if (scene && scene.fog) {
-      scene.fog.color.setHex(currentMode === 'light' ? 0xf4f4f6 : 0x070709);
-    }
-    try { localStorage.setItem(MODE_KEY, currentMode); } catch (_) {}
+    if (msgEl) msgEl.textContent = '';
+    onReady({ ...row, photos: Array.isArray(row.photos) ? row.photos : [] });
   }
-
-  function toggleLightDarkMode() {
-    const next = currentMode === 'dark' ? 'light' : 'dark';
-    setColorMode(next);
-    showToast(next === 'light' ? 'Đã chuyển sang style Sáng' : 'Đã chuyển sang style Tối');
-  }
-
-  function getSupabaseCfg() {
-    const shared = window.DANGHUY_SUPABASE_CONFIG;
-    let saved = null;
-    try { saved = JSON.parse(localStorage.getItem(SB_CFG_KEY) || 'null'); } catch (_) {}
-    const base = (shared && shared.url && shared.anonKey) ? shared : saved;
-    if (!base?.url || !base?.anonKey) return null;
-    return {
-      url: String(base.url).trim().replace(/\/+$/, '').replace(/\/rest\/v1$/i, ''),
-      anonKey: String(base.anonKey).trim(),
-      table: (base.table || 'galleries').trim(),
-      bucket: (base.bucket || 'photos').trim()
+  </script>
+  <script>
+    const THEMES = {
+      default: { logo: '1.png', banner: '1.png', accentHex: 0xfacc15, rimHex: 0x9ec5fe, sparkColors: ['#facc15', '#fef08a', '#ffffff', '#f59e0b'] },
+      noel:    { logo: '2.png', banner: '2.png', accentHex: 0xe11d48, rimHex: 0x34d399, sparkColors: ['#e11d48', '#fb7185', '#ffffff', '#34d399'] },
+      dalat:   { logo: '3.png', banner: '3.png', accentHex: 0xd97706, rimHex: 0x2dd4bf, sparkColors: ['#d97706', '#fbbf24', '#ffffff', '#2dd4bf'] },
+      tet:     { logo: '4.png', banner: '4.png', accentHex: 0xfbbf24, rimHex: 0xef4444, sparkColors: ['#fbbf24', '#ef4444', '#fef08a', '#ffffff'] }
     };
-  }
+    const THEME_ORDER = ['default', 'noel', 'dalat', 'tet'];
+    const BRIDGE_KEY = 'danghuy_shared_galleries_v1';
+    const LOCAL_KEY = 'danghuy_albums_local_v1';
+    const IDB_NAME = 'danghuy_gallery_idb_v1';
+    const IDB_STORE = 'albums';
+    const SB_CFG_KEY = 'danghuy_supabase_cfg_v1';
+    const THEME_KEY = 'danghuy_theme_v1';
+    const MODE_KEY = 'danghuy_mode_v1';
+    const bc = ('BroadcastChannel' in window) ? new BroadcastChannel('danghuy_gallery_sync_v1') : null;
 
-  function readLocalGalleries() {
-    for (const k of [BRIDGE_KEY, LOCAL_KEY]) {
-      try {
-        const arr = JSON.parse(localStorage.getItem(k) || '[]');
-        if (Array.isArray(arr) && arr.length) return arr;
-      } catch (_) {}
-    }
-    return [];
-  }
+    const isMobileViewport = () => window.matchMedia('(max-width: 767px)').matches;
+    const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  function readIDBGalleries() {
-    return new Promise((resolve) => {
-      try {
-        const req = indexedDB.open(IDB_NAME, 1);
-        req.onupgradeneeded = () => {
-          if (!req.result.objectStoreNames.contains(IDB_STORE)) req.result.createObjectStore(IDB_STORE, { keyPath: 'id' });
-        };
-        req.onsuccess = () => {
-          try {
-            const tx = req.result.transaction(IDB_STORE, 'readonly');
-            const g = tx.objectStore(IDB_STORE).getAll();
-            g.onsuccess = () => resolve(Array.isArray(g.result) ? g.result : []);
-            g.onerror = () => resolve([]);
-          } catch (_) { resolve([]); }
-        };
-        req.onerror = () => resolve([]);
-      } catch (_) { resolve([]); }
-    });
-  }
+    let currentThemeKey = 'default';
+    let currentMode = 'dark';
+    let portfolioViewMode = 'standard';
+    let lastHeroTapTime = 0;
+    let effectsEnabled = !prefersReducedMotion();
+    let customerBgTimer = null;
+    let homeAmbientTimer = null;
+    let homeAmbientFadeTimer = null;
+    let activeCategory = 'Tất cả';
+    let scrollRevealObserver = null;
+    const customerPhotoMap = new Map();
 
-  function mergeGalleries(baseList, extraList) {
-    const byKey = new Map();
-    [...(baseList || []), ...(extraList || [])].forEach((g, idx) => {
-      if (!g) return;
-      const code = normCode(g.code);
-      const key = code || String(g.id ?? `idx_${idx}`);
-      const prev = byKey.get(key);
-      const curPhotos = Array.isArray(g.photos) ? g.photos : [];
-      const prevPhotos = Array.isArray(prev?.photos) ? prev.photos : [];
-      const photos = curPhotos.length ? curPhotos.map((p, i) => ({
-        ...prevPhotos[i], ...p, img: p.img || prevPhotos[i]?.img || g.img || '', ext: p.ext || prevPhotos[i]?.ext || 'jpg'
-      })) : prevPhotos;
-      const locked = Boolean(g.code_locked ?? g.codeLocked ?? prev?.code_locked ?? prev?.codeLocked);
-      byKey.set(key, {
-        ...prev, ...g, id: g.id ?? prev?.id ?? `idx_${idx}`, code, code_locked: locked, codeLocked: locked,
-        img: g.img || photos[0]?.img || prev?.img || '', photos
-      });
-    });
-    return Array.from(byKey.values());
-  }
+    let galleries = [
+      { id: 1, title: 'Nắng sớm cao nguyên', category: 'Thiên nhiên', date: '2026-10-15', img: 'photo1.jpg', code: 'DALAT2026', status: 'public', desc: 'Ánh nắng xuyên qua rừng thông sáng sớm.', fav: false },
+      { id: 2, title: 'Sắc xuân đoàn viên', category: 'Đời sống', date: '2026-01-20', img: 'photo2.jpg', code: 'TET2026', status: 'public', desc: 'Khoảnh khắc ấm áp ngày Tết cổ truyền.', fav: false },
+      { id: 3, title: 'Chân dung Nàng thơ', category: 'Nàng thơ', date: '2026-09-12', img: 'photo3.jpg', code: 'MUSE2026', status: 'public', desc: 'Tự nhiên, mềm mại và giàu cảm xúc điện ảnh.', fav: false },
+      { id: 4, title: 'Đêm Giáng Sinh lung linh', category: 'Chân dung', date: '2026-12-20', img: 'photo4.jpg', code: 'NOEL2026', status: 'public', desc: 'Ánh đèn bokeh ấm áp mùa lễ hội.', fav: false },
+      { id: 5, title: 'Góc phố bình yên', category: 'Đời sống', date: '2026-08-05', img: 'photo5.jpg', code: 'STREET26', status: 'public', desc: 'Những khoảnh khắc đời thường giản dị.', fav: false },
+      { id: 6, title: 'Concept Studio riêng', category: 'Chân dung', date: '2026-11-02', img: 'photo6.jpg', code: 'STUDIO26', status: 'link', desc: 'Chỉ xem qua đường dẫn/mã QR được cấp quyền.', fav: false }
+    ];
 
-  async function syncGalleriesFromSupabase() {
-    try {
-      const cfg = getSupabaseCfg();
-      if (!cfg) return;
-      const res = await fetch(`${cfg.url}/rest/v1/${encodeURIComponent(cfg.table)}?select=*&order=updated_at.desc.nullslast&limit=100`, {
-        headers: { 'apikey': cfg.anonKey, 'Authorization': `Bearer ${cfg.anonKey}` }, cache: 'no-store'
-      });
-      if (!res.ok) return;
-      const rows = await res.json();
-      if (Array.isArray(rows) && rows.length) {
-        const remote = rows.map((r, i) => ({
-          id: r.id ?? (i + 1), title: r.title || 'Bộ ảnh', category: r.category || 'Chân dung', date: r.date || '2026-01-01',
-          img: r.img || '', code: normCode(r.code), status: r.status || 'private', desc: r.desc || '', fav: Boolean(r.fav),
-          code_locked: Boolean(r.code_locked), codeLocked: Boolean(r.code_locked),
-          photos: Array.isArray(r.photos) ? r.photos : (r.img ? [{ img: r.img, title: r.title || 'Ảnh', desc: r.desc || '', visibility: r.status || 'private' }] : [])
-        }));
-        galleries = mergeGalleries(remote, galleries);
-        renderPortfolio(); renderPublicRibbons(); startHomeAmbientCycle();
+    function normCode(v) { return String(v || '').trim().toUpperCase().replace(/\s+/g, ''); }
+    function escapeJsSingle(v) { return String(v || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
+
+    function setColorMode(mode) {
+      currentMode = mode === 'light' ? 'light' : 'dark';
+      document.body.setAttribute('data-mode', currentMode);
+      const btn = document.getElementById('mode-toggle-btn');
+      if (btn) btn.textContent = currentMode === 'light' ? 'Sáng' : 'Tối';
+      if (scene && scene.fog) {
+        scene.fog.color.setHex(currentMode === 'light' ? 0xf4f4f6 : 0x070709);
       }
-    } catch (_) {}
-  }
+      try { localStorage.setItem(MODE_KEY, currentMode); } catch (_) {}
+    }
 
-  function getPublicPortfolioItems() {
-    const items = [];
-    galleries.forEach((g) => {
-      const albumCat = g.category || 'Chân dung';
-      const albumDate = g.date || '';
-      const albumStatus = g.status || 'public';
-      const photos = Array.isArray(g.photos) && g.photos.length
-        ? g.photos
-        : (g.img ? [{ img: g.img, title: g.title, desc: g.desc, visibility: albumStatus === 'public' ? 'public' : 'private' }] : []);
-      photos.forEach((p, idx) => {
-        const vis = p.visibility || (albumStatus === 'public' ? 'public' : 'private');
-        if (vis !== 'public' || !p.img) return;
-        items.push({
-          id: `${g.id}_${idx}`, albumId: g.id, albumTitle: g.title || 'Bộ ảnh',
-          title: (p.title || g.title || `Ảnh ${idx + 1}`).trim(), desc: (p.desc || g.desc || '').trim(),
-          img: p.img, ext: p.ext || 'jpg', category: p.category || albumCat, date: p.date || albumDate, status: 'public'
+    function toggleLightDarkMode() {
+      const next = currentMode === 'dark' ? 'light' : 'dark';
+      setColorMode(next);
+      showToast(next === 'light' ? 'Đã chuyển sang style Sáng' : 'Đã chuyển sang style Tối');
+    }
+
+    function getSupabaseCfg() {
+      const shared = window.DANGHUY_SUPABASE_CONFIG;
+      let saved = null;
+      try { saved = JSON.parse(localStorage.getItem(SB_CFG_KEY) || 'null'); } catch (_) {}
+      const base = (shared && shared.url && shared.anonKey) ? shared : saved;
+      if (!base?.url || !base?.anonKey) return null;
+      return {
+        url: String(base.url).trim().replace(/\/+$/, '').replace(/\/rest\/v1$/i, ''),
+        anonKey: String(base.anonKey).trim(),
+        table: (base.table || 'galleries').trim(),
+        bucket: (base.bucket || 'photos').trim()
+      };
+    }
+
+    function readLocalGalleries() {
+      for (const k of [BRIDGE_KEY, LOCAL_KEY]) {
+        try {
+          const arr = JSON.parse(localStorage.getItem(k) || '[]');
+          if (Array.isArray(arr) && arr.length) return arr;
+        } catch (_) {}
+      }
+      return [];
+    }
+
+    function readIDBGalleries() {
+      return new Promise((resolve) => {
+        try {
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = () => {
+            if (!req.result.objectStoreNames.contains(IDB_STORE)) req.result.createObjectStore(IDB_STORE, { keyPath: 'id' });
+          };
+          req.onsuccess = () => {
+            try {
+              const tx = req.result.transaction(IDB_STORE, 'readonly');
+              const g = tx.objectStore(IDB_STORE).getAll();
+              g.onsuccess = () => resolve(Array.isArray(g.result) ? g.result : []);
+              g.onerror = () => resolve([]);
+            } catch (_) { resolve([]); }
+          };
+          req.onerror = () => resolve([]);
+        } catch (_) { resolve([]); }
+      });
+    }
+
+    function mergeGalleries(baseList, extraList) {
+      const byKey = new Map();
+      [...(baseList || []), ...(extraList || [])].forEach((g, idx) => {
+        if (!g) return;
+        const code = normCode(g.code);
+        const key = code || String(g.id ?? `idx_${idx}`);
+        const prev = byKey.get(key);
+        const curPhotos = Array.isArray(g.photos) ? g.photos : [];
+        const prevPhotos = Array.isArray(prev?.photos) ? prev.photos : [];
+        const photos = curPhotos.length ? curPhotos.map((p, i) => ({
+          ...prevPhotos[i], ...p, img: p.img || prevPhotos[i]?.img || g.img || '', ext: p.ext || prevPhotos[i]?.ext || 'jpg'
+        })) : prevPhotos;
+        const locked = Boolean(g.code_locked ?? g.codeLocked ?? prev?.code_locked ?? prev?.codeLocked);
+        byKey.set(key, {
+          ...prev, ...g, id: g.id ?? prev?.id ?? `idx_${idx}`, code, code_locked: locked, codeLocked: locked,
+          img: g.img || photos[0]?.img || prev?.img || '', photos
         });
       });
-    });
-    return items;
-  }
-
-  async function syncFromSharedSources() {
-    const localList = readLocalGalleries();
-    const idbList = await readIDBGalleries();
-    const shared = mergeGalleries(localList, idbList);
-    if (shared.length) {
-      const sharedIds = new Set(shared.map(x => String(x.id)));
-      const sharedCodes = new Set(shared.map(x => normCode(x.code)).filter(Boolean));
-      const keptDefaults = galleries.filter(d => !sharedIds.has(String(d.id)) && !sharedCodes.has(normCode(d.code)));
-      galleries = [...shared, ...keptDefaults];
-    }
-    renderPortfolio(); renderPublicRibbons(); startHomeAmbientCycle();
-  }
-
-  const ribbonControllers = [];
-  let mobileStripScrollX = 0;
-  let mobileStripHalfWidth = 0;
-
-  function buildCurvedRibbon(pathId, groupId, speedPxPerSec, reverse = false) {
-    const pathEl = document.getElementById(pathId);
-    const groupEl = document.getElementById(groupId);
-    if (!pathEl || !groupEl) return null;
-
-    const pool = getPublicPortfolioItems().filter(x => Boolean(x.img));
-    const items = pool.length ? pool : ['1.png', '2.png', '3.png', '4.png', '5.png'].map(img => ({ img, title: 'DANGHUY', desc: '' }));
-    const totalLen = pathEl.getTotalLength();
-    const count = Math.max(8, Math.min(14, items.length * 2));
-    const spacing = totalLen / count;
-    const nodes = [];
-
-    groupEl.innerHTML = '';
-    for (let i = 0; i < count; i++) {
-      const item = items[i % items.length];
-      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-      g.style.cursor = 'pointer';
-      const fo = document.createElementNS('http://www.w3.org/2000/svg', 'foreignObject');
-      fo.setAttribute('width', '174'); fo.setAttribute('height', '112');
-      fo.setAttribute('x', '-87'); fo.setAttribute('y', '-56');
-
-      const cell = document.createElement('div');
-      cell.className = 'film-strip-cell is-landscape';
-
-      const topSprocket = document.createElement('div');
-      topSprocket.className = 'film-sprocket-row top';
-      const botSprocket = document.createElement('div');
-      botSprocket.className = 'film-sprocket-row bot';
-
-      const img = document.createElement('img');
-      img.className = 'ribbon-tile-img';
-      img.src = item.img;
-      img.alt = item.title;
-      img.decoding = 'async';
-      img.addEventListener('load', () => {
-        const isPortrait = img.naturalHeight > img.naturalWidth;
-        cell.classList.toggle('is-portrait', isPortrait);
-        cell.classList.toggle('is-landscape', !isPortrait);
-      });
-
-      cell.appendChild(topSprocket);
-      cell.appendChild(img);
-      cell.appendChild(botSprocket);
-      fo.appendChild(cell);
-      g.appendChild(fo);
-      g.addEventListener('click', () => openLightbox(item.img, item.title, item.desc));
-      groupEl.appendChild(g);
-      nodes.push({ el: g, baseOffset: i * spacing });
-    }
-    return { pathEl, totalLen, nodes, speedPxPerSec, reverse, shift: 0 };
-  }
-
-  function renderMobileFilmStrip() {
-    const track = document.getElementById('mobile-film-track');
-    if (!track) return;
-    const pool = getPublicPortfolioItems().filter(x => Boolean(x.img));
-    const items = pool.length ? pool : ['1.png', '2.png', '3.png', '4.png', '5.png'].map(img => ({ img, title: 'DANGHUY', desc: '' }));
-    const looped = [...items, ...items];
-
-    track.innerHTML = looped.map(item => {
-      const safeTitle = escapeJsSingle(item.title);
-      const safeDesc = escapeJsSingle(item.desc);
-      return `
-        <div class="mobile-film-card" onclick="openLightbox('${item.img}', '${safeTitle}', '${safeDesc}')">
-          <div class="film-sprocket-row top"></div>
-          <img src="${item.img}" alt="${item.title}" loading="lazy" decoding="async" />
-          <div class="film-sprocket-row bot"></div>
-        </div>
-      `;
-    }).join('');
-
-    requestAnimationFrame(() => {
-      mobileStripHalfWidth = track.scrollWidth / 2;
-      if (mobileStripHalfWidth > 0 && mobileStripScrollX >= mobileStripHalfWidth) {
-        mobileStripScrollX = 0;
-      }
-    });
-  }
-
-  function renderPublicRibbons() {
-    ribbonControllers.length = 0;
-    if (!isMobileViewport()) {
-      const topCtrl = buildCurvedRibbon('ribbon-path-top', 'ribbon-top-items', 24, false);
-      const botCtrl = buildCurvedRibbon('ribbon-path-bot', 'ribbon-bot-items', 20, true);
-      if (topCtrl) ribbonControllers.push(topCtrl);
-      if (botCtrl) ribbonControllers.push(botCtrl);
-    }
-    renderMobileFilmStrip();
-  }
-
-  let lastRibbonTs = performance.now();
-  function animateRibbons(now) {
-    requestAnimationFrame(animateRibbons);
-    const dt = Math.min(0.05, (now - lastRibbonTs) / 1000);
-    lastRibbonTs = now;
-    if (!effectsEnabled || document.hidden) return;
-
-    if (isMobileViewport()) {
-      const track = document.getElementById('mobile-film-track');
-      if (track && mobileStripHalfWidth > 0) {
-        mobileStripScrollX += 34 * dt;
-        if (mobileStripScrollX >= mobileStripHalfWidth) mobileStripScrollX -= mobileStripHalfWidth;
-        track.style.transform = `translate3d(${(-mobileStripScrollX).toFixed(1)}px, 0, 0)`;
-      }
-      return;
+      return Array.from(byKey.values());
     }
 
-    for (const c of ribbonControllers) {
-      c.shift = (c.shift + c.speedPxPerSec * dt * (c.reverse ? -1 : 1)) % c.totalLen;
-      for (const n of c.nodes) {
-        const dist = (n.baseOffset + c.shift + c.totalLen) % c.totalLen;
-        const pt = c.pathEl.getPointAtLength(dist);
-        const ptNext = c.pathEl.getPointAtLength((dist + 2) % c.totalLen);
-        const angle = (Math.atan2(ptNext.y - pt.y, ptNext.x - pt.x) * 180) / Math.PI;
-        n.el.setAttribute('transform', `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)}) rotate(${angle.toFixed(2)})`);
-      }
-    }
-  }
-  requestAnimationFrame(animateRibbons);
-
-  function startHomeAmbientCycle() {
-    if (homeAmbientTimer) clearInterval(homeAmbientTimer);
-    if (homeAmbientFadeTimer) clearTimeout(homeAmbientFadeTimer);
-    const img = document.getElementById('home-ambient-img');
-    if (!img || !effectsEnabled) return;
-    const pool = getPublicPortfolioItems();
-    if (!pool.length) { img.classList.remove('is-visible'); return; }
-    let idx = 0;
-    const step = () => {
-      if (!effectsEnabled || document.hidden) return;
-      const item = pool[idx % pool.length];
-      img.classList.remove('is-visible');
-      const nextSrc = item.img;
-      const probe = new Image();
-      probe.onload = () => {
-        if (!effectsEnabled) return;
-        img.src = nextSrc;
-        requestAnimationFrame(() => img.classList.add('is-visible'));
-        homeAmbientFadeTimer = setTimeout(() => img.classList.remove('is-visible'), 4200);
-      };
-      probe.src = nextSrc;
-      idx++;
-    };
-    step();
-    homeAmbientTimer = setInterval(step, 6200);
-  }
-
-  function showToast(text) {
-    const toast = document.getElementById('toast');
-    if (!toast) return;
-    const t = document.getElementById('toast-text');
-    if (t) t.textContent = text;
-    toast.classList.add('show');
-    clearTimeout(toast._timer);
-    toast._timer = setTimeout(() => toast.classList.remove('show'), 2500);
-  }
-
-  function copyText(text, message) {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(() => showToast(message)).catch(() => fallbackCopy(text, message));
-    } else fallbackCopy(text, message);
-  }
-
-  function fallbackCopy(text, message) {
-    try {
-      const el = document.createElement('textarea');
-      el.value = text; el.style.position = 'fixed'; el.style.opacity = '0';
-      document.body.appendChild(el); el.select(); document.execCommand('copy'); document.body.removeChild(el);
-      showToast(message);
-    } catch (_) { showToast('Không thể sao chép.'); }
-  }
-
-  function toggleMobileMenu(force) {
-    const menu = document.getElementById('mobile-menu');
-    if (!menu) return;
-    if (typeof force === 'boolean') menu.classList.toggle('hidden', !force);
-    else menu.classList.toggle('hidden');
-  }
-
-  function switchTab(tabKey) {
-    document.body.setAttribute('data-active-tab', tabKey);
-    document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
-    document.getElementById('tab-' + tabKey)?.classList.add('active');
-    document.querySelectorAll('.nav-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tabKey));
-    if (tabKey === 'portfolio' || tabKey === 'customer') { syncFromSharedSources(); syncGalleriesFromSupabase(); }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  function openLightbox(src, title, desc) {
-    const img = document.getElementById('lightbox-img');
-    if (img) {
-      img.onerror = function () { this.onerror = null; this.src = 'https://placehold.co/900x600/09090b/facc15?text=' + encodeURIComponent(title || 'Photo'); };
-      img.src = src;
-    }
-    const t = document.getElementById('lightbox-title');
-    const d = document.getElementById('lightbox-desc');
-    if (t) t.textContent = title;
-    if (d) d.textContent = desc || '';
-    document.getElementById('lightbox')?.classList.add('open');
-  }
-
-  function closeLightbox() { document.getElementById('lightbox')?.classList.remove('open'); }
-
-  function syncEffectsUI() {
-    document.body.classList.toggle('effects-off', !effectsEnabled);
-    const btn = document.getElementById('fx-toggle-btn');
-    if (btn) btn.textContent = effectsEnabled ? (isMobileViewport() ? 'FX: Bật' : 'Hiệu ứng: Bật') : (isMobileViewport() ? 'FX: Tắt' : 'Hiệu ứng: Tắt');
-    const vid = document.getElementById('layer-vid');
-    if (vid) { if (effectsEnabled) vid.play().catch(() => {}); else vid.pause(); }
-  }
-
-  function toggleEffects() {
-    effectsEnabled = !effectsEnabled;
-    syncEffectsUI();
-    if (!effectsEnabled) {
-      clearInterval(customerBgTimer); customerBgTimer = null;
-      clearInterval(homeAmbientTimer); homeAmbientTimer = null;
-      clearTimeout(homeAmbientFadeTimer); homeAmbientFadeTimer = null;
-      document.getElementById('home-ambient-img')?.classList.remove('is-visible');
-    } else startHomeAmbientCycle();
-  }
-
-  function triggerLuckyBurst(originEl, colors) {
-    if (!effectsEnabled) return;
-    const layer = document.getElementById('lucky-burst-layer');
-    if (!layer || !originEl) return;
-    const rect = originEl.getBoundingClientRect();
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
-
-    const flash = document.createElement('div');
-    flash.className = 'lucky-flash';
-    flash.style.left = cx + 'px'; flash.style.top = cy + 'px';
-    layer.appendChild(flash);
-    setTimeout(() => flash.remove(), 750);
-
-    const count = isMobileViewport() ? 14 : 24;
-    const starSVG = '<svg viewBox="0 0 24 24" fill="currentColor" class="w-full h-full"><path d="M12 1.5l2.8 7.7 7.7 2.8-7.7 2.8L12 22.5l-2.8-7.7L1.5 12l7.7-2.8L12 1.5z"/></svg>';
-    for (let i = 0; i < count; i++) {
-      const p = document.createElement('div');
-      p.className = 'lucky-particle';
-      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
-      const dist = (isMobileViewport() ? 65 : 90) + Math.random() * (isMobileViewport() ? 110 : 185);
-      const color = colors[i % colors.length];
-      const dur = 680 + Math.random() * 420;
-      p.style.left = cx + 'px'; p.style.top = cy + 'px'; p.style.color = color;
-      p.style.setProperty('--p-size', (8 + Math.random() * 12).toFixed(1) + 'px');
-      p.style.setProperty('--dx', (Math.cos(angle) * dist).toFixed(1) + 'px');
-      p.style.setProperty('--dy', (Math.sin(angle) * dist - 14).toFixed(1) + 'px');
-      p.style.setProperty('--p-dur', dur.toFixed(0) + 'ms');
-      p.style.setProperty('--rot', ((Math.random() > 0.5 ? 1 : -1) * (120 + Math.random() * 240)).toFixed(0) + 'deg');
-      if (i % 3 === 0) p.innerHTML = starSVG;
-      else { p.style.borderRadius = '999px'; p.style.background = color; }
-      layer.appendChild(p);
-      setTimeout(() => p.remove(), dur + 60);
-    }
-  }
-
-  function setTheme(themeKey) {
-    const cfg = THEMES[themeKey] || THEMES.default;
-    currentThemeKey = themeKey;
-    document.body.setAttribute('data-theme', themeKey);
-    ['site-logo', 'hero-banner', 'intro-logo'].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.src = cfg.logo;
-    });
-    if (goldLight) goldLight.color.setHex(cfg.accentHex);
-    if (rimLight) rimLight.color.setHex(cfg.rimHex);
-  }
-
-  function cycleThemeWithLucky(event) {
-    if (event) { event.preventDefault(); event.stopPropagation(); }
-    const nextKey = THEME_ORDER[(THEME_ORDER.indexOf(currentThemeKey) + 1) % THEME_ORDER.length];
-    setTheme(nextKey);
-    try { localStorage.setItem(THEME_KEY, nextKey); } catch (_) {}
-    const origin = (event && event.currentTarget) || document.getElementById('hero-logo-frame');
-    if (origin) {
-      origin.classList.remove('lucky-pulse');
-      void origin.offsetWidth;
-      origin.classList.add('lucky-pulse');
-      triggerLuckyBurst(origin, THEMES[nextKey].sparkColors);
-    }
-    showToast(`Đã chuyển màu & hiệu ứng: ${nextKey.toUpperCase()}`);
-  }
-
-  function handleHeroLogoTap(event) {
-    const now = Date.now();
-    if (now - lastHeroTapTime < 340 && now - lastHeroTapTime > 0) {
-      cycleThemeWithLucky(event);
-      lastHeroTapTime = 0;
-      return;
-    }
-    lastHeroTapTime = now;
-  }
-
-  function statusBadge(status) {
-    if (status === 'public') return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">CÔNG KHAI</span>';
-    if (status === 'link') return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/30">CÓ QUYỀN QR</span>';
-    return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-zinc-500/25 text-zinc-200 border border-white/15">RIÊNG TƯ</span>';
-  }
-
-  function filterPortfolio(category) {
-    activeCategory = category;
-    document.querySelectorAll('#portfolio-filters .filter-btn').forEach(btn => {
-      const isActive = btn.textContent.trim() === category;
-      btn.className = isActive
-        ? 'filter-btn active shrink-0 min-h-[38px] px-4 py-1.5 rounded-full text-xs font-medium border border-white/15 btn-accent'
-        : 'filter-btn shrink-0 min-h-[38px] px-4 py-1.5 rounded-full text-xs font-medium border border-white/15 bg-black/45 text-zinc-300 hover:text-white';
-    });
-    renderPortfolio();
-  }
-
-  function renderPortfolio() {
-    const grid = document.getElementById('portfolio-grid');
-    if (!grid) return;
-    const items = getPublicPortfolioItems().filter(it => activeCategory === 'Tất cả' || it.category === activeCategory);
-    if (!items.length) {
-      grid.innerHTML = '<div class="col-span-full glass-card rounded-2xl p-10 text-center text-zinc-400">Chưa có ảnh công khai nào từ các tệp hiện hành.</div>';
-      return;
-    }
-    grid.innerHTML = items.map(g => {
-      const safeTitle = escapeJsSingle(g.title);
-      const safeDesc = escapeJsSingle(g.desc);
-      return `
-        <article class="glass-card rounded-3xl overflow-hidden flex flex-col group tilt-card" data-tilt>
-          <div class="relative overflow-hidden bg-black cursor-pointer" onclick="openLightbox('${g.img}', '${safeTitle}', '${safeDesc}')">
-            <img src="${g.img}" alt="${g.title}" loading="lazy" onerror="this.closest('article').style.display='none';" class="w-full aspect-[16/10] object-cover group-hover:scale-105 transition-transform duration-500" />
-            <span class="absolute top-3 left-3 px-2.5 py-1 bg-black/65 text-[11px] text-zinc-200 border border-white/10 rounded-md">${g.category}</span>
-          </div>
-          <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3">
-            <div>
-              <div class="flex items-center justify-between gap-2 mb-2">${statusBadge('public')}<span class="text-xs text-zinc-400">${g.date || g.albumTitle}</span></div>
-              <h3 class="font-serif text-lg sm:text-xl text-white font-bold">${g.title}</h3>
-              <p class="text-xs sm:text-sm text-zinc-300 mt-1">${g.desc}</p>
-            </div>
-            <div class="text-[11px] text-zinc-500 pt-2 border-t border-white/5 flex items-center justify-between">
-              <span class="truncate">${g.albumTitle}</span>
-              <button type="button" onclick="openLightbox('${g.img}', '${safeTitle}', '${safeDesc}')" class="accent-text font-medium hover:underline py-1">Xem lớn →</button>
-            </div>
-          </div>
-        </article>
-      `;
-    }).join('');
-    initTiltCards();
-  }
-
-  async function downloadPhotoByKey(key, fallbackName = 'danghuy-photo.jpg') {
-    const item = customerPhotoMap.get(key);
-    const src = item ? item.img : key;
-    if (!src) return;
-    const ext = (item && item.ext) ? item.ext : 'jpg';
-    const baseName = String(fallbackName || 'danghuy-photo').replace(/\.[^.]+$/, '');
-    const safeName = `${baseName}.${ext}`.replace(/[^\w.-]+/g, '_');
-    try {
-      const res = await fetch(src, { mode: 'cors' });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url; a.download = safeName; document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 2000);
-    } catch (_) {
-      const a = document.createElement('a');
-      a.href = src; a.download = safeName; a.target = '_blank'; a.rel = 'noopener';
-      document.body.appendChild(a); a.click(); a.remove();
-    }
-  }
-
-  async function unlockGallery() {
-    const code = normCode(document.getElementById('access-code-input')?.value);
-    const msg = document.getElementById('customer-msg');
-    const out = document.getElementById('customer-gallery-result');
-    if (customerBgTimer) { clearInterval(customerBgTimer); customerBgTimer = null; }
-
-    if (!code) {
-      if (msg) msg.textContent = 'Vui lòng nhập mã truy cập. Liên hệ 0915639044.';
-      if (out) out.innerHTML = '';
-      return;
-    }
-
-    let found = null;
-    const cfg = getSupabaseCfg();
-    if (cfg) {
+    async function syncGalleriesFromSupabase() {
       try {
-        const res = await fetch(`${cfg.url}/rest/v1/${encodeURIComponent(cfg.table)}?code=eq.${encodeURIComponent(code)}&select=*&limit=1`, {
+        const cfg = getSupabaseCfg();
+        if (!cfg) return;
+        const res = await fetch(`${cfg.url}/rest/v1/${encodeURIComponent(cfg.table)}?select=*&order=updated_at.desc.nullslast&limit=100`, {
           headers: { 'apikey': cfg.anonKey, 'Authorization': `Bearer ${cfg.anonKey}` }, cache: 'no-store'
         });
-        if (res.ok) {
-          const rows = await res.json();
-          if (Array.isArray(rows) && rows[0]) {
-            const r = rows[0];
-            found = {
-              id: r.id, title: r.title || 'Bộ ảnh', category: r.category || 'Chân dung', date: r.date || '', img: r.img || '',
-              code: normCode(r.code), status: r.status || 'private', desc: r.desc || '', fav: Boolean(r.fav),
-              code_locked: Boolean(r.code_locked), codeLocked: Boolean(r.code_locked), photos: Array.isArray(r.photos) ? r.photos : []
-            };
-          }
+        if (!res.ok) return;
+        const rows = await res.json();
+        if (Array.isArray(rows) && rows.length) {
+          const remote = rows.map((r, i) => ({
+            id: r.id ?? (i + 1), title: r.title || 'Bộ ảnh', category: r.category || 'Chân dung', date: r.date || '2026-01-01',
+            img: r.img || '', code: normCode(r.code), status: r.status || 'private', desc: r.desc || '', fav: Boolean(r.fav),
+            code_locked: Boolean(r.code_locked), codeLocked: Boolean(r.code_locked),
+            photos: Array.isArray(r.photos) ? r.photos : (r.img ? [{ img: r.img, title: r.title || 'Ảnh', desc: r.desc || '', visibility: r.status || 'private' }] : [])
+          }));
+          galleries = mergeGalleries(remote, galleries);
+          renderPortfolio(); renderPublicRibbons(); startHomeAmbientCycle();
         }
       } catch (_) {}
     }
 
-    if (!found) {
-      await syncFromSharedSources();
-      found = galleries.find(g => normCode(g.code) === code) || null;
-    }
-
-    if (!found || Boolean(found.code_locked ?? found.codeLocked)) {
-      if (msg) msg.textContent = (found && (found.code_locked ?? found.codeLocked))
-        ? 'Mã truy cập đang bị khóa. Liên hệ 0915639044.'
-        : 'Mã truy cập không hợp lệ hoặc đã hết hạn. Liên hệ 0915639044.';
-      if (out) out.innerHTML = '';
-      return;
-    }
-    if (msg) msg.textContent = '';
-
-    const publicPool = getPublicPortfolioItems().map(p => p.img);
-    const items = Array.isArray(found.photos) && found.photos.length
-      ? found.photos.filter(p => (p.visibility || 'private') !== 'hidden' && p.img)
-      : (found.img ? [{ img: found.img, title: found.title, desc: found.desc, visibility: found.status || 'private', ext: 'jpg' }] : []);
-
-    customerPhotoMap.clear();
-    const fallback = `https://placehold.co/800x500/09090b/facc15?text=${encodeURIComponent(found.code || 'PHOTO')}`;
-    const safeAlbumId = String(found.id || found.code).replace(/[^\w-]/g, '_');
-
-    if (out) {
-      out.innerHTML = `
-        <div class="glass-card rounded-3xl overflow-hidden relative p-5 sm:p-8 space-y-5">
-          <div class="customer-public-backdrop"><img id="customer-bg-img" src="${publicPool[0] || found.img || ''}" alt="" onerror="this.style.display='none';" /></div>
-          <div class="relative z-10 flex flex-wrap items-center justify-between gap-3">
-            <div class="space-y-1.5">
-              ${statusBadge(found.status || 'private')}
-              <h3 class="font-serif text-xl sm:text-3xl text-white font-semibold">${found.title}</h3>
-              <p class="text-xs sm:text-sm text-zinc-200 leading-relaxed">${found.desc || ''}</p>
-              <p class="text-xs text-zinc-400">Ngày chụp: <span class="text-zinc-200">${found.date || ''}</span> • ${found.category || ''}</p>
-            </div>
-            <button type="button" onclick="toggleFavorite('${escapeJsSingle(String(found.id))}')" class="min-h-[42px] px-4 py-2 rounded-xl border border-white/15 bg-black/45 text-sm font-medium ${found.fav ? 'text-rose-400 border-rose-400/50' : 'text-zinc-200'}">${found.fav ? '♥ Đã thích' : '♡ Yêu thích'}</button>
-          </div>
-          <div class="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            ${items.map((p, idx) => {
-              const key = `${safeAlbumId}_${idx}`;
-              const ext = (p.ext || 'jpg').replace(/[^\w]+/g, '') || 'jpg';
-              customerPhotoMap.set(key, { img: p.img, ext });
-              const isPub = (p.visibility || 'private') === 'public';
-              const pTitle = escapeJsSingle(p.title || found.title || `Anh_${idx + 1}`);
-              const pDesc = escapeJsSingle(p.desc || '');
-              const fname = `${found.code || 'album'}_${idx + 1}.${ext}`;
-              return `
-                <article class="rounded-2xl overflow-hidden bg-black/60 border border-white/10 flex flex-col">
-                  <img src="${p.img}" alt="${p.title || found.title}" loading="lazy" onerror="this.onerror=null;this.src='${fallback}';" onclick="openLightbox('${p.img}', '${pTitle}', '${pDesc}')" class="w-full aspect-[16/10] object-cover cursor-pointer bg-black" />
-                  <div class="p-4 flex-1 flex flex-col justify-between gap-3">
-                    <div class="space-y-1">
-                      <h4 class="font-serif text-base sm:text-lg text-white ${isPub ? 'font-bold' : 'font-semibold'}">${p.title || ''}</h4>
-                      <p class="text-xs sm:text-sm text-zinc-300">${p.desc || ''}</p>
-                    </div>
-                    <button type="button" onclick="downloadPhotoByKey('${key}', '${fname}')" class="min-h-[44px] w-full px-4 py-2.5 rounded-xl btn-accent font-semibold text-sm">Tải ảnh (${fname})</button>
-                  </div>
-                </article>
-              `;
-            }).join('')}
-          </div>
-        </div>
-      `;
-    }
-    if (effectsEnabled && publicPool.length > 1) {
-      let idx = 0;
-      customerBgTimer = setInterval(() => {
-        idx = (idx + 1) % publicPool.length;
-        const bgImg = document.getElementById('customer-bg-img');
-        if (bgImg) bgImg.src = publicPool[idx];
-      }, 4500);
-    }
-  }
-
-  function toggleFavorite(id) {
-    const g = galleries.find(item => String(item.id) === String(id));
-    if (!g) return;
-    g.fav = !g.fav;
-    showToast(g.fav ? 'Đã thêm vào ảnh yêu thích!' : 'Đã bỏ yêu thích.');
-    unlockGallery();
-  }
-
-  function initTiltCards() {
-    if (isMobileViewport() || !window.matchMedia('(hover: hover)').matches) return;
-    document.querySelectorAll('[data-tilt]').forEach(card => {
-      if (card.dataset.tiltBound) return;
-      card.dataset.tiltBound = '1';
-      card.addEventListener('mousemove', e => {
-        const r = card.getBoundingClientRect();
-        const rx = ((e.clientY - r.top - r.height / 2) / (r.height / 2)) * -7;
-        const ry = ((e.clientX - r.left - r.width / 2) / (r.width / 2)) * 7;
-        card.style.transform = `perspective(1000px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translate3d(0, -4px, 12px) scale3d(1.015, 1.015, 1.015)`;
+    function getPublicPortfolioItems() {
+      const items = [];
+      galleries.forEach((g) => {
+        const albumCat = g.category || 'Chân dung';
+        const albumDate = g.date || '';
+        const albumStatus = g.status || 'public';
+        const photos = Array.isArray(g.photos) && g.photos.length
+          ? g.photos
+          : (g.img ? [{ img: g.img, title: g.title, desc: g.desc, visibility: albumStatus === 'public' ? 'public' : 'private' }] : []);
+        photos.forEach((p, idx) => {
+          const vis = p.visibility || (albumStatus === 'public' ? 'public' : 'private');
+          if (vis !== 'public' || !p.img) return;
+          items.push({
+            id: `${g.id}_${idx}`, albumId: g.id, albumTitle: g.title || 'Bộ ảnh',
+            title: (p.title || g.title || `Ảnh ${idx + 1}`).trim(), desc: (p.desc || g.desc || '').trim(),
+            img: p.img, ext: p.ext || 'jpg', category: p.category || albumCat, date: p.date || albumDate, status: 'public'
+          });
+        });
       });
-      card.addEventListener('mouseleave', () => { card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translate3d(0, 0, 0) scale3d(1, 1, 1)'; });
-    });
-  }
-
-  // Layer càng về sau (depth lớn hơn) càng dịch chuyển nhiều hơn layer phía trước
-  const depthLayers4L = [
-    { el: document.getElementById('layer-vid'), depth: 82, scale: 1.22 },
-    { el: document.getElementById('layer-4'),   depth: 64, scale: 1.18 },
-    { el: document.getElementById('layer-3'),   depth: 46, scale: 1.14 },
-    { el: document.getElementById('layer-2'),   depth: 28, scale: 1.10 },
-    { el: document.getElementById('layer-1'),   depth: 12, scale: 1.06 }
-  ];
-  let pTargetX = 0, pTargetY = 0, pCurX = 0, pCurY = 0;
-  window.addEventListener('mousemove', (e) => {
-    pTargetX = (e.clientX / window.innerWidth - 0.5) * 2;
-    pTargetY = (e.clientY / window.innerHeight - 0.5) * 2;
-  }, { passive: true });
-  window.addEventListener('touchmove', (e) => {
-    const t = e.touches && e.touches[0];
-    if (!t) return;
-    pTargetX = (t.clientX / window.innerWidth - 0.5) * 1.4;
-    pTargetY = (t.clientY / window.innerHeight - 0.5) * 1.4;
-  }, { passive: true });
-  window.addEventListener('deviceorientation', (e) => {
-    if (e.gamma == null || e.beta == null) return;
-    pTargetX = Math.max(-1, Math.min(1, e.gamma / 26));
-    pTargetY = Math.max(-1, Math.min(1, (e.beta - 45) / 26));
-  }, { passive: true });
-
-  (function tick4Layers() {
-    requestAnimationFrame(tick4Layers);
-    if (!effectsEnabled || document.hidden) return;
-    const factor = isMobileViewport() ? 0.58 : 1;
-    pCurX += (pTargetX - pCurX) * 0.08;
-    pCurY += (pTargetY - pCurY) * 0.08;
-    for (const l of depthLayers4L) {
-      if (!l.el) continue;
-      const tx = (-pCurX * l.depth * factor).toFixed(2);
-      const ty = (-pCurY * l.depth * 0.72 * factor).toFixed(2);
-      const ry = (pCurX * (l.depth * 0.07) * factor).toFixed(2);
-      const rx = (-pCurY * (l.depth * 0.05) * factor).toFixed(2);
-      l.el.style.transform = `translate3d(${tx}px, ${ty}px, 0) rotateX(${rx}deg) rotateY(${ry}deg) scale(${l.scale})`;
+      return items;
     }
-  })();
 
-  // Bokeh 3D nền (không có ống kính camera)
-  let scene, camera, renderer, bokehGold, goldLight, rimLight;
-  let mouseX = 0, mouseY = 0, targetMouseX = 0, targetMouseY = 0;
-
-  function createBokehTexture(innerColor, outerColor) {
-    const c = document.createElement('canvas');
-    c.width = c.height = 128;
-    const ctx = c.getContext('2d');
-    const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
-    g.addColorStop(0, innerColor); g.addColorStop(0.35, outerColor); g.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128);
-    return new THREE.CanvasTexture(c);
-  }
-
-  function startFallback2D() {
-    const c = document.getElementById('fallback-2d-canvas');
-    if (!c) return;
-    c.style.display = 'block';
-    const ctx = c.getContext('2d');
-    const resize = () => { c.width = window.innerWidth; c.height = window.innerHeight; };
-    resize(); window.addEventListener('resize', resize);
-    const pts = Array.from({ length: isMobileViewport() ? 24 : 48 }, () => ({
-      x: Math.random() * c.width, y: Math.random() * c.height, r: 1.5 + Math.random() * 4, vx: (Math.random() - 0.5) * 0.4, vy: (Math.random() - 0.5) * 0.4
-    }));
-    (function loop() {
-      requestAnimationFrame(loop);
-      if (!effectsEnabled) return;
-      ctx.clearRect(0, 0, c.width, c.height);
-      ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#facc15';
-      pts.forEach(p => {
-        p.x = (p.x + p.vx + c.width) % c.width; p.y = (p.y + p.vy + c.height) % c.height;
-        ctx.globalAlpha = 0.35; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
-      });
-    })();
-  }
-
-  function initThreeScene() {
-    try {
-      const canvas = document.getElementById('bg-canvas');
-      if (!canvas || typeof THREE === 'undefined') { startFallback2D(); return; }
-      const mobile = isMobileViewport();
-      scene = new THREE.Scene();
-      scene.fog = new THREE.FogExp2(currentMode === 'light' ? 0xf4f4f6 : 0x070709, 0.038);
-      camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 100);
-      camera.position.z = mobile ? 13.5 : 11.5;
-
-      renderer = new THREE.WebGLRenderer({ canvas, antialias: !mobile, alpha: true });
-      renderer.setSize(window.innerWidth, window.innerHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.2 : 1.5));
-
-      scene.add(new THREE.AmbientLight(0xffffff, 0.45));
-      goldLight = new THREE.PointLight(0xfacc15, 2.2, 32); goldLight.position.set(6, 5, 7); scene.add(goldLight);
-      rimLight = new THREE.PointLight(0x9ec5fe, 1.4, 32); rimLight.position.set(-7, -5, 4); scene.add(rimLight);
-
-      const particleCount = mobile ? 75 : 180;
-      const goldPos = new Float32Array(particleCount * 3);
-      for (let i = 0; i < particleCount; i++) {
-        goldPos[i * 3] = (Math.random() - 0.5) * 36;
-        goldPos[i * 3 + 1] = (Math.random() - 0.5) * 26;
-        goldPos[i * 3 + 2] = (Math.random() - 0.5) * 24;
+    async function syncFromSharedSources() {
+      const localList = readLocalGalleries();
+      const idbList = await readIDBGalleries();
+      const shared = mergeGalleries(localList, idbList);
+      if (shared.length) {
+        const sharedIds = new Set(shared.map(x => String(x.id)));
+        const sharedCodes = new Set(shared.map(x => normCode(x.code)).filter(Boolean));
+        const keptDefaults = galleries.filter(d => !sharedIds.has(String(d.id)) && !sharedCodes.has(normCode(d.code)));
+        galleries = [...shared, ...keptDefaults];
       }
-      const goldGeo = new THREE.BufferGeometry();
-      goldGeo.setAttribute('position', new THREE.BufferAttribute(goldPos, 3));
-      bokehGold = new THREE.Points(goldGeo, new THREE.PointsMaterial({
-        size: mobile ? 0.48 : 0.62,
-        map: createBokehTexture('rgba(255,228,130,0.95)', 'rgba(250,204,21,0.32)'),
-        transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.72
-      }));
-      scene.add(bokehGold);
-
-      window.addEventListener('mousemove', e => { targetMouseX = (e.clientX / window.innerWidth - 0.5) * 2; targetMouseY = (e.clientY / window.innerHeight - 0.5) * 2; }, { passive: true });
-      window.addEventListener('resize', () => {
-        if (!camera || !renderer) return;
-        camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight);
-        syncEffectsUI();
-        renderPublicRibbons();
-      });
-    } catch (_) { startFallback2D(); }
-  }
-
-  function animate() {
-    requestAnimationFrame(animate);
-    if (!effectsEnabled || document.hidden || !renderer || !scene || !camera) return;
-    const t = performance.now() * 0.0005;
-    mouseX += (targetMouseX - mouseX) * 0.045; mouseY += (targetMouseY - mouseY) * 0.045;
-    if (bokehGold) {
-      bokehGold.rotation.y = t * 0.065 + mouseX * 0.18;
-      bokehGold.rotation.x = Math.sin(t * 0.5) * 0.08 + mouseY * 0.14;
+      renderPortfolio(); renderPublicRibbons(); startHomeAmbientCycle();
     }
-    renderer.render(scene, camera);
-  }
 
-  window.addEventListener('storage', (e) => {
-    if (e.key === BRIDGE_KEY || e.key === LOCAL_KEY) syncFromSharedSources();
-    if (e.key === THEME_KEY && e.newValue) setTheme(e.newValue);
-    if (e.key === MODE_KEY && e.newValue) setColorMode(e.newValue);
-  });
-  if (bc) {
-    bc.addEventListener('message', (ev) => {
-      if (!ev || !ev.data) return;
-      if (ev.data.type === 'galleries_updated') syncFromSharedSources();
-      if (ev.data.type === 'theme_updated' && ev.data.theme) setTheme(ev.data.theme);
+    const ribbonControllers = [];
+    let mobileStripScrollX = 0;
+    let mobileStripHalfWidth = 0;
+
+    function buildCurvedRibbon(pathId, groupId, speedPxPerSec, reverse = false) {
+      const pathEl = document.getElementById(pathId);
+      const groupEl = document.getElementById(groupId);
+      if (!pathEl || !groupEl) return null;
+
+      const pool = getPublicPortfolioItems().filter(x => Boolean(x.img));
+      const items = pool.length ? pool : ['1.png', '2.png', '3.png', '4.png', '5.png'].map(img => ({ img, title: 'DANGHUY', desc: '' }));
+      const totalLen = pathEl.getTotalLength();
+      const count = Math.max(8, Math.min(14, items.length * 2));
+      const spacing = totalLen / count;
+      const nodes = [];
+
+      groupEl.innerHTML = '';
+      for (let i = 0; i < count; i++) {
+        const item = items[i % items.length];
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.style.cursor = 'pointer';
+        const fo = document.createElementNS('http://www.w3.org/2000/svg', 'foreignObject');
+        fo.setAttribute('width', '174'); fo.setAttribute('height', '112');
+        fo.setAttribute('x', '-87'); fo.setAttribute('y', '-56');
+
+        const cell = document.createElement('div');
+        cell.className = 'film-strip-cell is-landscape';
+
+        const topSprocket = document.createElement('div');
+        topSprocket.className = 'film-sprocket-row top';
+        const botSprocket = document.createElement('div');
+        botSprocket.className = 'film-sprocket-row bot';
+
+        const img = document.createElement('img');
+        img.className = 'ribbon-tile-img';
+        img.src = item.img;
+        img.alt = item.title;
+        img.decoding = 'async';
+        img.addEventListener('load', () => {
+          const isPortrait = img.naturalHeight > img.naturalWidth;
+          cell.classList.toggle('is-portrait', isPortrait);
+          cell.classList.toggle('is-landscape', !isPortrait);
+        });
+
+        cell.appendChild(topSprocket);
+        cell.appendChild(img);
+        cell.appendChild(botSprocket);
+        fo.appendChild(cell);
+        g.appendChild(fo);
+        g.addEventListener('click', () => openLightbox(item.img, item.title, item.desc));
+        groupEl.appendChild(g);
+        nodes.push({ el: g, baseOffset: i * spacing });
+      }
+      return { pathEl, totalLen, nodes, speedPxPerSec, reverse, shift: 0 };
+    }
+
+    function renderMobileFilmStrip() {
+      const track = document.getElementById('mobile-film-track');
+      if (!track) return;
+      const pool = getPublicPortfolioItems().filter(x => Boolean(x.img));
+      const items = pool.length ? pool : ['1.png', '2.png', '3.png', '4.png', '5.png'].map(img => ({ img, title: 'DANGHUY', desc: '' }));
+      const looped = [...items, ...items];
+
+      track.innerHTML = looped.map(item => {
+        const safeTitle = escapeJsSingle(item.title);
+        const safeDesc = escapeJsSingle(item.desc);
+        return `
+          <div class="mobile-film-card" onclick="openLightbox('${item.img}', '${safeTitle}', '${safeDesc}')">
+            <div class="film-sprocket-row top"></div>
+            <img src="${item.img}" alt="${item.title}" loading="lazy" decoding="async" />
+            <div class="film-sprocket-row bot"></div>
+          </div>
+        `;
+      }).join('');
+
+      requestAnimationFrame(() => {
+        mobileStripHalfWidth = track.scrollWidth / 2;
+        if (mobileStripHalfWidth > 0 && mobileStripScrollX >= mobileStripHalfWidth) {
+          mobileStripScrollX = 0;
+        }
+      });
+    }
+
+    function renderPublicRibbons() {
+      ribbonControllers.length = 0;
+      if (!isMobileViewport()) {
+        const topCtrl = buildCurvedRibbon('ribbon-path-top', 'ribbon-top-items', 24, false);
+        const botCtrl = buildCurvedRibbon('ribbon-path-bot', 'ribbon-bot-items', 20, true);
+        if (topCtrl) ribbonControllers.push(topCtrl);
+        if (botCtrl) ribbonControllers.push(botCtrl);
+      }
+      renderMobileFilmStrip();
+    }
+
+    let lastRibbonTs = performance.now();
+    function animateRibbons(now) {
+      requestAnimationFrame(animateRibbons);
+      const dt = Math.min(0.05, (now - lastRibbonTs) / 1000);
+      lastRibbonTs = now;
+      if (!effectsEnabled || document.hidden) return;
+
+      if (isMobileViewport()) {
+        const track = document.getElementById('mobile-film-track');
+        if (track && mobileStripHalfWidth > 0) {
+          mobileStripScrollX += 34 * dt;
+          if (mobileStripScrollX >= mobileStripHalfWidth) mobileStripScrollX -= mobileStripHalfWidth;
+          track.style.transform = `translate3d(${(-mobileStripScrollX).toFixed(1)}px, 0, 0)`;
+        }
+        return;
+      }
+
+      for (const c of ribbonControllers) {
+        c.shift = (c.shift + c.speedPxPerSec * dt * (c.reverse ? -1 : 1)) % c.totalLen;
+        for (const n of c.nodes) {
+          const dist = (n.baseOffset + c.shift + c.totalLen) % c.totalLen;
+          const pt = c.pathEl.getPointAtLength(dist);
+          const ptNext = c.pathEl.getPointAtLength((dist + 2) % c.totalLen);
+          const angle = (Math.atan2(ptNext.y - pt.y, ptNext.x - pt.x) * 180) / Math.PI;
+          n.el.setAttribute('transform', `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)}) rotate(${angle.toFixed(2)})`);
+        }
+      }
+    }
+    requestAnimationFrame(animateRibbons);
+
+    function startHomeAmbientCycle() {
+      if (homeAmbientTimer) clearInterval(homeAmbientTimer);
+      if (homeAmbientFadeTimer) clearTimeout(homeAmbientFadeTimer);
+      const img = document.getElementById('home-ambient-img');
+      if (!img || !effectsEnabled) return;
+      const pool = getPublicPortfolioItems();
+      if (!pool.length) { img.classList.remove('is-visible'); return; }
+      let idx = 0;
+      const step = () => {
+        if (!effectsEnabled || document.hidden) return;
+        const item = pool[idx % pool.length];
+        img.classList.remove('is-visible');
+        const nextSrc = item.img;
+        const probe = new Image();
+        probe.onload = () => {
+          if (!effectsEnabled) return;
+          img.src = nextSrc;
+          requestAnimationFrame(() => img.classList.add('is-visible'));
+          homeAmbientFadeTimer = setTimeout(() => img.classList.remove('is-visible'), 4200);
+        };
+        probe.src = nextSrc;
+        idx++;
+      };
+      step();
+      homeAmbientTimer = setInterval(step, 6200);
+    }
+
+    function showToast(text) {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      const t = document.getElementById('toast-text');
+      if (t) t.textContent = text;
+      toast.classList.add('show');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    function copyText(text, message) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(message)).catch(() => fallbackCopy(text, message));
+      } else fallbackCopy(text, message);
+    }
+
+    function fallbackCopy(text, message) {
+      try {
+        const el = document.createElement('textarea');
+        el.value = text; el.style.position = 'fixed'; el.style.opacity = '0';
+        document.body.appendChild(el); el.select(); document.execCommand('copy'); document.body.removeChild(el);
+        showToast(message);
+      } catch (_) { showToast('Không thể sao chép.'); }
+    }
+
+    function toggleMobileMenu(force) {
+      const menu = document.getElementById('mobile-menu');
+      if (!menu) return;
+      if (typeof force === 'boolean') menu.classList.toggle('hidden', !force);
+      else menu.classList.toggle('hidden');
+    }
+
+    function switchTab(tabKey) {
+      document.body.setAttribute('data-active-tab', tabKey);
+      document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+      const sec = document.getElementById('tab-' + tabKey);
+      if (sec) sec.classList.add('active');
+      document.querySelectorAll('.nav-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tabKey));
+      if (tabKey === 'home') {
+        if (window.__replayHomeDepthIntro) window.__replayHomeDepthIntro();
+        if (window.__runFlyLettersInContainer) window.__runFlyLettersInContainer(sec);
+      }
+      if (tabKey === 'portfolio' || tabKey === 'customer') { syncFromSharedSources(); syncGalleriesFromSupabase(); }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      initScrollReveal();
+    }
+
+    function openLightbox(src, title, desc) {
+      const img = document.getElementById('lightbox-img');
+      if (img) {
+        img.onerror = function () { this.onerror = null; this.src = 'https://placehold.co/900x600/09090b/facc15?text=' + encodeURIComponent(title || 'Photo'); };
+        img.src = src;
+      }
+      const t = document.getElementById('lightbox-title');
+      const d = document.getElementById('lightbox-desc');
+      if (t) t.textContent = title;
+      if (d) d.textContent = desc || '';
+      document.getElementById('lightbox')?.classList.add('open');
+    }
+
+    function closeLightbox() { document.getElementById('lightbox')?.classList.remove('open'); }
+
+    function syncEffectsUI() {
+      document.body.classList.toggle('effects-off', !effectsEnabled);
+      const btn = document.getElementById('fx-toggle-btn');
+      if (btn) btn.textContent = effectsEnabled ? (isMobileViewport() ? 'FX: Bật' : 'Hiệu ứng: Bật') : (isMobileViewport() ? 'FX: Tắt' : 'Hiệu ứng: Tắt');
+      const vid = document.getElementById('layer-vid');
+      if (vid) { if (effectsEnabled) vid.play().catch(() => {}); else vid.pause(); }
+    }
+
+    function toggleEffects() {
+      effectsEnabled = !effectsEnabled;
+      syncEffectsUI();
+      if (!effectsEnabled) {
+        clearInterval(customerBgTimer); customerBgTimer = null;
+        clearInterval(homeAmbientTimer); homeAmbientTimer = null;
+        clearTimeout(homeAmbientFadeTimer); homeAmbientFadeTimer = null;
+        document.getElementById('home-ambient-img')?.classList.remove('is-visible');
+      } else {
+        startHomeAmbientCycle();
+        if (window.__replayHomeDepthIntro) window.__replayHomeDepthIntro();
+        if (window.__runFlyLettersInContainer) window.__runFlyLettersInContainer(document.getElementById('tab-home'));
+      }
+    }
+
+    function triggerLuckyBurst(originEl, colors) {
+      if (!effectsEnabled) return;
+      const layer = document.getElementById('lucky-burst-layer');
+      if (!layer || !originEl) return;
+      const rect = originEl.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+
+      const flash = document.createElement('div');
+      flash.className = 'lucky-flash';
+      flash.style.left = cx + 'px'; flash.style.top = cy + 'px';
+      layer.appendChild(flash);
+      setTimeout(() => flash.remove(), 750);
+
+      const count = isMobileViewport() ? 14 : 24;
+      const starSVG = '<svg viewBox="0 0 24 24" fill="currentColor" class="w-full h-full"><path d="M12 1.5l2.8 7.7 7.7 2.8-7.7 2.8L12 22.5l-2.8-7.7L1.5 12l7.7-2.8L12 1.5z"/></svg>';
+      for (let i = 0; i < count; i++) {
+        const p = document.createElement('div');
+        p.className = 'lucky-particle';
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const dist = (isMobileViewport() ? 65 : 90) + Math.random() * (isMobileViewport() ? 110 : 185);
+        const color = colors[i % colors.length];
+        const dur = 680 + Math.random() * 420;
+        p.style.left = cx + 'px'; p.style.top = cy + 'px'; p.style.color = color;
+        p.style.setProperty('--p-size', (8 + Math.random() * 12).toFixed(1) + 'px');
+        p.style.setProperty('--dx', (Math.cos(angle) * dist).toFixed(1) + 'px');
+        p.style.setProperty('--dy', (Math.sin(angle) * dist - 14).toFixed(1) + 'px');
+        p.style.setProperty('--p-dur', dur.toFixed(0) + 'ms');
+        p.style.setProperty('--rot', ((Math.random() > 0.5 ? 1 : -1) * (120 + Math.random() * 240)).toFixed(0) + 'deg');
+        if (i % 3 === 0) p.innerHTML = starSVG;
+        else { p.style.borderRadius = '999px'; p.style.background = color; }
+        layer.appendChild(p);
+        setTimeout(() => p.remove(), dur + 60);
+      }
+    }
+
+    function setTheme(themeKey) {
+      const cfg = THEMES[themeKey] || THEMES.default;
+      currentThemeKey = themeKey;
+      document.body.setAttribute('data-theme', themeKey);
+      ['site-logo', 'hero-banner', 'intro-logo'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.src = cfg.logo;
+      });
+      if (goldLight) goldLight.color.setHex(cfg.accentHex);
+      if (rimLight) rimLight.color.setHex(cfg.rimHex);
+    }
+
+    function cycleThemeWithLucky(event) {
+      if (event) { event.preventDefault(); event.stopPropagation(); }
+      const nextKey = THEME_ORDER[(THEME_ORDER.indexOf(currentThemeKey) + 1) % THEME_ORDER.length];
+      setTheme(nextKey);
+      try { localStorage.setItem(THEME_KEY, nextKey); } catch (_) {}
+      const origin = (event && event.currentTarget) || document.getElementById('hero-logo-frame');
+      if (origin) {
+        origin.classList.remove('lucky-pulse');
+        void origin.offsetWidth;
+        origin.classList.add('lucky-pulse');
+        triggerLuckyBurst(origin, THEMES[nextKey].sparkColors);
+      }
+      showToast(`Đã chuyển màu & hiệu ứng: ${nextKey.toUpperCase()}`);
+    }
+
+    function handleHeroLogoTap(event) {
+      const now = Date.now();
+      if (now - lastHeroTapTime < 340 && now - lastHeroTapTime > 0) {
+        cycleThemeWithLucky(event);
+        lastHeroTapTime = 0;
+        return;
+      }
+      lastHeroTapTime = now;
+    }
+
+    function statusBadge(status) {
+      if (status === 'public') return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">CÔNG KHAI</span>';
+      if (status === 'link') return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/30">CÓ QUYỀN QR</span>';
+      return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-zinc-500/25 text-zinc-200 border border-white/15">RIÊNG TƯ</span>';
+    }
+
+    function setPortfolioView(mode) {
+      portfolioViewMode = ['standard', '3d', 'flat-pan'].includes(mode) ? mode : 'standard';
+      const grid = document.getElementById('portfolio-grid');
+      if (grid) grid.className = 'view-' + portfolioViewMode;
+      document.querySelectorAll('#portfolio-view-modes .view-btn').forEach(btn => {
+        const isActive = btn.dataset.view === portfolioViewMode;
+        btn.className = isActive
+          ? 'view-btn active min-h-[34px] px-3.5 py-1 rounded-full text-xs font-medium btn-accent'
+          : 'view-btn min-h-[34px] px-3.5 py-1 rounded-full text-xs font-medium text-zinc-300 hover:text-white';
+      });
+      initTiltCards();
+    }
+
+    function filterPortfolio(category) {
+      activeCategory = category;
+      document.querySelectorAll('#portfolio-filters .filter-btn').forEach(btn => {
+        const isActive = btn.textContent.trim() === category;
+        btn.className = isActive
+          ? 'filter-btn active shrink-0 min-h-[38px] px-4 py-1.5 rounded-full text-xs font-medium border border-white/15 btn-accent'
+          : 'filter-btn shrink-0 min-h-[38px] px-4 py-1.5 rounded-full text-xs font-medium border border-white/15 bg-black/45 text-zinc-300 hover:text-white';
+      });
+      renderPortfolio();
+    }
+
+    function renderPortfolio() {
+      const grid = document.getElementById('portfolio-grid');
+      if (!grid) return;
+      grid.className = 'view-' + portfolioViewMode;
+      const items = getPublicPortfolioItems().filter(it => activeCategory === 'Tất cả' || it.category === activeCategory);
+      if (!items.length) {
+        grid.innerHTML = '<div class="col-span-full glass-card rounded-2xl p-10 text-center text-zinc-400">Chưa có ảnh công khai nào từ các tệp hiện hành.</div>';
+        return;
+      }
+      grid.innerHTML = items.map(g => {
+        const safeTitle = escapeJsSingle(g.title);
+        const safeDesc = escapeJsSingle(g.desc);
+        return `
+          <article class="portfolio-card glass-card rounded-3xl overflow-hidden flex flex-col group tilt-card" data-tilt>
+            <div class="relative overflow-hidden bg-black cursor-pointer" onclick="openLightbox('${g.img}', '${safeTitle}', '${safeDesc}')">
+              <img src="${g.img}" alt="${g.title}" loading="lazy" onerror="this.closest('article').style.display='none';" class="w-full aspect-[16/10] object-cover group-hover:scale-105 transition-transform duration-500" />
+              <span class="absolute top-3 left-3 px-2.5 py-1 bg-black/65 text-[11px] text-zinc-200 border border-white/10 rounded-md">${g.category}</span>
+            </div>
+            <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2">${statusBadge('public')}<span class="text-xs text-zinc-400">${g.date || g.albumTitle}</span></div>
+                <h3 class="font-serif text-lg sm:text-xl text-white font-bold">${g.title}</h3>
+                <p class="text-xs sm:text-sm text-zinc-300 mt-1">${g.desc}</p>
+              </div>
+              <div class="text-[11px] text-zinc-500 pt-2 border-t border-white/5 flex items-center justify-between">
+                <span class="truncate">${g.albumTitle}</span>
+                <button type="button" onclick="openLightbox('${g.img}', '${safeTitle}', '${safeDesc}')" class="accent-text font-medium hover:underline py-1">Xem lớn →</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+      initTiltCards();
+    }
+
+    async function downloadPhotoByKey(key, fallbackName = 'danghuy-photo.jpg') {
+      const item = customerPhotoMap.get(key);
+      const src = item ? item.img : key;
+      if (!src) return;
+      const ext = (item && item.ext) ? item.ext : 'jpg';
+      const baseName = String(fallbackName || 'danghuy-photo').replace(/\.[^.]+$/, '');
+      const safeName = `${baseName}.${ext}`.replace(/[^\w.-]+/g, '_');
+      try {
+        const res = await fetch(src, { mode: 'cors' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = safeName; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+      } catch (_) {
+        const a = document.createElement('a');
+        a.href = src; a.download = safeName; a.target = '_blank'; a.rel = 'noopener';
+        document.body.appendChild(a); a.click(); a.remove();
+      }
+    }
+
+    async function unlockGallery() {
+      const code = normCode(document.getElementById('access-code-input')?.value);
+      const msg = document.getElementById('customer-msg');
+      const out = document.getElementById('customer-gallery-result');
+      if (customerBgTimer) { clearInterval(customerBgTimer); customerBgTimer = null; }
+
+      if (!code) {
+        if (msg) msg.textContent = 'Vui lòng nhập mã truy cập. Liên hệ 0915639044.';
+        if (out) out.innerHTML = '';
+        return;
+      }
+
+      let found = null;
+      const cfg = getSupabaseCfg();
+      if (cfg) {
+        try {
+          const res = await fetch(`${cfg.url}/rest/v1/${encodeURIComponent(cfg.table)}?code=eq.${encodeURIComponent(code)}&select=*&limit=1`, {
+            headers: { 'apikey': cfg.anonKey, 'Authorization': `Bearer ${cfg.anonKey}` }, cache: 'no-store'
+          });
+          if (res.ok) {
+            const rows = await res.json();
+            if (Array.isArray(rows) && rows[0]) {
+              const r = rows[0];
+              found = {
+                id: r.id, title: r.title || 'Bộ ảnh', category: r.category || 'Chân dung', date: r.date || '', img: r.img || '',
+                code: normCode(r.code), status: r.status || 'private', desc: r.desc || '', fav: Boolean(r.fav),
+                code_locked: Boolean(r.code_locked), codeLocked: Boolean(r.code_locked), photos: Array.isArray(r.photos) ? r.photos : []
+              };
+            }
+          }
+        } catch (_) {}
+      }
+
+      if (!found) {
+        await syncFromSharedSources();
+        found = galleries.find(g => normCode(g.code) === code) || null;
+      }
+
+      if (!found || Boolean(found.code_locked ?? found.codeLocked)) {
+        if (msg) msg.textContent = (found && (found.code_locked ?? found.codeLocked))
+          ? 'Mã truy cập đang bị khóa. Liên hệ 0915639044.'
+          : 'Mã truy cập không hợp lệ hoặc đã hết hạn. Liên hệ 0915639044.';
+        if (out) out.innerHTML = '';
+        return;
+      }
+      if (msg) msg.textContent = '';
+
+      const publicPool = getPublicPortfolioItems().map(p => p.img);
+      const items = Array.isArray(found.photos) && found.photos.length
+        ? found.photos.filter(p => (p.visibility || 'private') !== 'hidden' && p.img)
+        : (found.img ? [{ img: found.img, title: found.title, desc: found.desc, visibility: found.status || 'private', ext: 'jpg' }] : []);
+
+      customerPhotoMap.clear();
+      const fallback = `https://placehold.co/800x500/09090b/facc15?text=${encodeURIComponent(found.code || 'PHOTO')}`;
+      const safeAlbumId = String(found.id || found.code).replace(/[^\w-]/g, '_');
+
+      if (out) {
+        out.innerHTML = `
+          <div class="glass-card rounded-3xl overflow-hidden relative p-5 sm:p-8 space-y-5">
+            <div class="customer-public-backdrop"><img id="customer-bg-img" src="${publicPool[0] || found.img || ''}" alt="" onerror="this.style.display='none';" /></div>
+            <div class="relative z-10 flex flex-wrap items-center justify-between gap-3">
+              <div class="space-y-1.5">
+                ${statusBadge(found.status || 'private')}
+                <h3 class="font-serif text-xl sm:text-3xl text-white font-semibold">${found.title}</h3>
+                <p class="text-xs sm:text-sm text-zinc-200 leading-relaxed">${found.desc || ''}</p>
+                <p class="text-xs text-zinc-400">Ngày chụp: <span class="text-zinc-200">${found.date || ''}</span> • ${found.category || ''}</p>
+              </div>
+              <button type="button" onclick="toggleFavorite('${escapeJsSingle(String(found.id))}')" class="min-h-[42px] px-4 py-2 rounded-xl border border-white/15 bg-black/45 text-sm font-medium ${found.fav ? 'text-rose-400 border-rose-400/50' : 'text-zinc-200'}">${found.fav ? '♥ Đã thích' : '♡ Yêu thích'}</button>
+            </div>
+            <div class="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              ${items.map((p, idx) => {
+                const key = `${safeAlbumId}_${idx}`;
+                const ext = (p.ext || 'jpg').replace(/[^\w]+/g, '') || 'jpg';
+                customerPhotoMap.set(key, { img: p.img, ext });
+                const isPub = (p.visibility || 'private') === 'public';
+                const pTitle = escapeJsSingle(p.title || found.title || `Anh_${idx + 1}`);
+                const pDesc = escapeJsSingle(p.desc || '');
+                const fname = `${found.code || 'album'}_${idx + 1}.${ext}`;
+                return `
+                  <article class="rounded-2xl overflow-hidden bg-black/60 border border-white/10 flex flex-col">
+                    <img src="${p.img}" alt="${p.title || found.title}" loading="lazy" onerror="this.onerror=null;this.src='${fallback}';" onclick="openLightbox('${p.img}', '${pTitle}', '${pDesc}')" class="w-full aspect-[16/10] object-cover cursor-pointer bg-black" />
+                    <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+                      <div class="space-y-1">
+                        <h4 class="font-serif text-base sm:text-lg text-white ${isPub ? 'font-bold' : 'font-semibold'}">${p.title || ''}</h4>
+                        <p class="text-xs sm:text-sm text-zinc-300">${p.desc || ''}</p>
+                      </div>
+                      <button type="button" onclick="downloadPhotoByKey('${key}', '${fname}')" class="min-h-[44px] w-full px-4 py-2.5 rounded-xl btn-accent font-semibold text-sm">Tải ảnh (${fname})</button>
+                    </div>
+                  </article>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+      if (effectsEnabled && publicPool.length > 1) {
+        let idx = 0;
+        customerBgTimer = setInterval(() => {
+          idx = (idx + 1) % publicPool.length;
+          const bgImg = document.getElementById('customer-bg-img');
+          if (bgImg) bgImg.src = publicPool[idx];
+        }, 4500);
+      }
+    }
+
+    function toggleFavorite(id) {
+      const g = galleries.find(item => String(item.id) === String(id));
+      if (!g) return;
+      g.fav = !g.fav;
+      showToast(g.fav ? 'Đã thêm vào ảnh yêu thích!' : 'Đã bỏ yêu thích.');
+      unlockGallery();
+    }
+
+    function initScrollReveal() {
+      const els = document.querySelectorAll('.scroll-reveal');
+      if (!els.length) return;
+      if (scrollRevealObserver) scrollRevealObserver.disconnect();
+      if (!('IntersectionObserver' in window)) {
+        els.forEach(el => el.classList.add('is-revealed'));
+        return;
+      }
+      scrollRevealObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-revealed');
+            scrollRevealObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
+      els.forEach(el => scrollRevealObserver.observe(el));
+    }
+
+    function initTiltCards() {
+      if (isMobileViewport() || !window.matchMedia('(hover: hover)').matches) return;
+      document.querySelectorAll('[data-tilt]').forEach(card => {
+        if (card.dataset.tiltBound) return;
+        card.dataset.tiltBound = '1';
+        card.addEventListener('mousemove', e => {
+          if (portfolioViewMode === 'flat-pan' && card.classList.contains('portfolio-card')) return;
+          const r = card.getBoundingClientRect();
+          const maxTilt = portfolioViewMode === '3d' ? 12 : 7;
+          const liftZ = portfolioViewMode === '3d' ? 32 : 12;
+          const rx = ((e.clientY - r.top - r.height / 2) / (r.height / 2)) * -maxTilt;
+          const ry = ((e.clientX - r.left - r.width / 2) / (r.width / 2)) * maxTilt;
+          card.style.transform = `perspective(1100px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translate3d(0, -6px, ${liftZ}px) scale3d(1.018, 1.018, 1.018)`;
+        });
+        card.addEventListener('mouseleave', () => {
+          card.style.transform = 'perspective(1100px) rotateX(0deg) rotateY(0deg) translate3d(0, 0, 0) scale3d(1, 1, 1)';
+        });
+      });
+    }
+
+    // 4-Layer 3D Depth Parallax (lớp càng xa càng dịch chuyển nhiều & có trục Z)
+    const depthLayers4L = [
+      { el: document.getElementById('layer-vid'), depth: 86, scale: 1.24, z: -260, introOffset: 68 },
+      { el: document.getElementById('layer-4'),   depth: 68, scale: 1.19, z: -190, introOffset: 54 },
+      { el: document.getElementById('layer-3'),   depth: 48, scale: 1.14, z: -120, introOffset: 40 },
+      { el: document.getElementById('layer-2'),   depth: 28, scale: 1.09, z: -60,  introOffset: 26 },
+      { el: document.getElementById('layer-1'),   depth: 12, scale: 1.05, z: 0,    introOffset: 14 }
+    ];
+    let pTargetX = 0, pTargetY = 0, pCurX = 0, pCurY = 0;
+    let layerIntroProgress = 0;
+
+    function replayHomeDepthIntro() {
+      if (!effectsEnabled) { layerIntroProgress = 1; return; }
+      layerIntroProgress = 0;
+      const start = performance.now();
+      const dur = 1150;
+      function step(now) {
+        const t = Math.min(1, (now - start) / dur);
+        layerIntroProgress = 1 - Math.pow(1 - t, 3);
+        if (t < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+    window.__replayHomeDepthIntro = replayHomeDepthIntro;
+
+    window.addEventListener('mousemove', (e) => {
+      pTargetX = (e.clientX / window.innerWidth - 0.5) * 2;
+      pTargetY = (e.clientY / window.innerHeight - 0.5) * 2;
+    }, { passive: true });
+    window.addEventListener('touchmove', (e) => {
+      const t = e.touches && e.touches[0];
+      if (!t) return;
+      pTargetX = (t.clientX / window.innerWidth - 0.5) * 1.4;
+      pTargetY = (t.clientY / window.innerHeight - 0.5) * 1.4;
+    }, { passive: true });
+    window.addEventListener('deviceorientation', (e) => {
+      if (e.gamma == null || e.beta == null) return;
+      pTargetX = Math.max(-1, Math.min(1, e.gamma / 26));
+      pTargetY = Math.max(-1, Math.min(1, (e.beta - 45) / 26));
+    }, { passive: true });
+
+    (function tick4Layers() {
+      requestAnimationFrame(tick4Layers);
+      if (!effectsEnabled || document.hidden) return;
+      const factor = isMobileViewport() ? 0.58 : 1;
+      pCurX += (pTargetX - pCurX) * 0.085;
+      pCurY += (pTargetY - pCurY) * 0.085;
+      const introRem = 1 - layerIntroProgress;
+      for (const l of depthLayers4L) {
+        if (!l.el) continue;
+        const tx = (-pCurX * l.depth * factor).toFixed(2);
+        const ty = (-pCurY * l.depth * 0.72 * factor + introRem * l.introOffset).toFixed(2);
+        const ry = (pCurX * (l.depth * 0.075) * factor).toFixed(2);
+        const rx = (-pCurY * (l.depth * 0.055) * factor).toFixed(2);
+        const sc = (l.scale + introRem * 0.08).toFixed(3);
+        l.el.style.transform = `translate3d(${tx}px, ${ty}px, ${l.z}px) rotateX(${rx}deg) rotateY(${ry}deg) scale(${sc})`;
+      }
+    })();
+
+    // Bokeh 3D nền
+    let scene, camera, renderer, bokehGold, goldLight, rimLight;
+    let mouseX = 0, mouseY = 0, targetMouseX = 0, targetMouseY = 0;
+
+    function createBokehTexture(innerColor, outerColor) {
+      const c = document.createElement('canvas');
+      c.width = c.height = 128;
+      const ctx = c.getContext('2d');
+      const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+      g.addColorStop(0, innerColor); g.addColorStop(0.35, outerColor); g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128);
+      return new THREE.CanvasTexture(c);
+    }
+
+    function startFallback2D() {
+      const c = document.getElementById('fallback-2d-canvas');
+      if (!c) return;
+      c.style.display = 'block';
+      const ctx = c.getContext('2d');
+      const resize = () => { c.width = window.innerWidth; c.height = window.innerHeight; };
+      resize(); window.addEventListener('resize', resize);
+      const pts = Array.from({ length: isMobileViewport() ? 24 : 48 }, () => ({
+        x: Math.random() * c.width, y: Math.random() * c.height, r: 1.5 + Math.random() * 4, vx: (Math.random() - 0.5) * 0.4, vy: (Math.random() - 0.5) * 0.4
+      }));
+      (function loop() {
+        requestAnimationFrame(loop);
+        if (!effectsEnabled) return;
+        ctx.clearRect(0, 0, c.width, c.height);
+        ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#facc15';
+        pts.forEach(p => {
+          p.x = (p.x + p.vx + c.width) % c.width; p.y = (p.y + p.vy + c.height) % c.height;
+          ctx.globalAlpha = 0.35; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+        });
+      })();
+    }
+
+    function initThreeScene() {
+      try {
+        const canvas = document.getElementById('bg-canvas');
+        if (!canvas || typeof THREE === 'undefined') { startFallback2D(); return; }
+        const mobile = isMobileViewport();
+        scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(currentMode === 'light' ? 0xf4f4f6 : 0x070709, 0.038);
+        camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 100);
+        camera.position.z = mobile ? 13.5 : 11.5;
+
+        renderer = new THREE.WebGLRenderer({ canvas, antialias: !mobile, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.2 : 1.5));
+
+        const themeCfg = THEMES[currentThemeKey] || THEMES.default;
+        scene.add(new THREE.AmbientLight(0xffffff, 0.45));
+        goldLight = new THREE.PointLight(themeCfg.accentHex, 2.2, 32); goldLight.position.set(6, 5, 7); scene.add(goldLight);
+        rimLight = new THREE.PointLight(themeCfg.rimHex, 1.4, 32); rimLight.position.set(-7, -5, 4); scene.add(rimLight);
+
+        const particleCount = mobile ? 75 : 180;
+        const goldPos = new Float32Array(particleCount * 3);
+        for (let i = 0; i < particleCount; i++) {
+          goldPos[i * 3] = (Math.random() - 0.5) * 36;
+          goldPos[i * 3 + 1] = (Math.random() - 0.5) * 26;
+          goldPos[i * 3 + 2] = (Math.random() - 0.5) * 24;
+        }
+        const goldGeo = new THREE.BufferGeometry();
+        goldGeo.setAttribute('position', new THREE.BufferAttribute(goldPos, 3));
+        bokehGold = new THREE.Points(goldGeo, new THREE.PointsMaterial({
+          size: mobile ? 0.48 : 0.62,
+          map: createBokehTexture('rgba(255,228,130,0.95)', 'rgba(250,204,21,0.32)'),
+          transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.72
+        }));
+        scene.add(bokehGold);
+
+        window.addEventListener('mousemove', e => { targetMouseX = (e.clientX / window.innerWidth - 0.5) * 2; targetMouseY = (e.clientY / window.innerHeight - 0.5) * 2; }, { passive: true });
+        window.addEventListener('resize', () => {
+          if (!camera || !renderer) return;
+          camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight);
+          syncEffectsUI();
+          renderPublicRibbons();
+        });
+      } catch (_) { startFallback2D(); }
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (!effectsEnabled || document.hidden || !renderer || !scene || !camera) return;
+      const t = performance.now() * 0.0005;
+      mouseX += (targetMouseX - mouseX) * 0.045; mouseY += (targetMouseY - mouseY) * 0.045;
+      if (bokehGold) {
+        bokehGold.rotation.y = t * 0.065 + mouseX * 0.18;
+        bokehGold.rotation.x = Math.sin(t * 0.5) * 0.08 + mouseY * 0.14;
+      }
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === BRIDGE_KEY || e.key === LOCAL_KEY) syncFromSharedSources();
+      if (e.key === THEME_KEY && e.newValue) setTheme(e.newValue);
+      if (e.key === MODE_KEY && e.newValue) setColorMode(e.newValue);
     });
-  }
+    if (bc) {
+      bc.addEventListener('message', (ev) => {
+        if (!ev || !ev.data) return;
+        if (ev.data.type === 'galleries_updated') syncFromSharedSources();
+        if (ev.data.type === 'theme_updated' && ev.data.theme) setTheme(ev.data.theme);
+      });
+    }
 
-  document.addEventListener('DOMContentLoaded', async () => {
-    const savedTheme = localStorage.getItem(THEME_KEY);
-    if (savedTheme && THEMES[savedTheme]) setTheme(savedTheme);
-    const savedMode = localStorage.getItem(MODE_KEY);
-    if (savedMode) setColorMode(savedMode);
-    syncEffectsUI();
-    await syncFromSharedSources();
-    initTiltCards();
-    syncGalleriesFromSupabase();
-  });
-  window.addEventListener('load', () => { initThreeScene(); animate(); });
-</script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      if (savedTheme && THEMES[savedTheme]) setTheme(savedTheme);
+      const savedMode = localStorage.getItem(MODE_KEY);
+      if (savedMode) setColorMode(savedMode);
+      syncEffectsUI();
+      if (window.__runFlyLettersInContainer) {
+        window.__runFlyLettersInContainer(document.getElementById('intro-overlay'));
+        window.__runFlyLettersInContainer(document.getElementById('tab-home'));
+      }
+      renderPortfolio();
+      renderPublicRibbons();
+      initScrollReveal();
+      initTiltCards();
+      replayHomeDepthIntro();
+      await syncFromSharedSources();
+      syncGalleriesFromSupabase();
+    });
+    window.addEventListener('load', () => { initThreeScene(); animate(); });
+  </script>
 </body>
 </html>
